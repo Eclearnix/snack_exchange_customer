@@ -1,0 +1,60 @@
+import User from '../models/User.js';
+import { ApiError } from '../utils/ApiError.js';
+import { verifyAccessToken } from '../utils/jwt.js';
+
+/**
+ * Authenticate requests using a Bearer JWT token.
+ * Loads the fresh user record and ensures the account is active.
+ */
+export const authenticate = async (req, _res, next) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      throw new ApiError(401, 'Authentication required. Missing Bearer token.');
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      throw new ApiError(401, 'Authentication required. Empty token.');
+    }
+
+    const decoded = verifyAccessToken(token);
+    const user = await User.findById(decoded.sub);
+
+    if (!user) {
+      throw new ApiError(401, 'User account no longer exists.');
+    }
+
+    if (user.status !== 'active') {
+      throw new ApiError(403, 'Your account is inactive. Please contact an administrator.');
+    }
+
+    req.user = user;
+    return next();
+  } catch (error) {
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return next(new ApiError(401, 'Invalid or expired authentication token.'));
+    }
+    return next(error);
+  }
+};
+
+/**
+ * Restrict route access to users matching one of the allowed roles.
+ */
+export const authorizeRoles = (...allowedRoles) => (req, _res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, 'Authentication required.'));
+  }
+
+  if (!allowedRoles.includes(req.user.role)) {
+    return next(
+      new ApiError(
+        403,
+        `Access denied. Required role: ${allowedRoles.join(' or ')}.`
+      )
+    );
+  }
+
+  return next();
+};

@@ -1,0 +1,68 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import { env } from './config/env.js';
+import healthRoutes from './routes/health.routes.js';
+import authRoutes from './routes/auth.routes.js';
+import productRoutes from './routes/product.routes.js';
+import ownerProductRoutes from './routes/ownerProduct.routes.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { sendSuccess } from './utils/apiResponse.js';
+
+const app = express();
+
+// Security HTTP headers
+app.use(helmet());
+
+// CORS configuration for frontend communication
+app.use(
+  cors({
+    origin: env.clientUrl,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
+);
+
+// Request body parsing
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// HTTP request logging
+app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
+
+// API rate limiting
+const apiLimiter = rateLimit({
+  windowMs: env.rateLimitWindowMs,
+  max: env.rateLimitMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+app.use('/api', apiLimiter);
+
+// Root info endpoint
+app.get('/', (req, res) => {
+  return sendSuccess(res, {
+    message: 'Welcome to Snack Exchange API',
+    data: {
+      healthEndpoint: '/api/health',
+    },
+  });
+});
+
+// Modular API routes
+app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/owner/products', ownerProductRoutes);
+
+// 404 & centralized error handling
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;
