@@ -1,11 +1,18 @@
-import { getDbStatus } from '../config/db.js';
+import { connectDB, getDbStatus } from '../config/db.js';
 import { sendError } from '../utils/apiResponse.js';
 
 /**
- * Fail fast when MongoDB Atlas is not connected instead of letting Mongoose buffer queries until timeout.
+ * Ensure MongoDB Atlas is connected (attempting a fast reconnect if disconnected)
+ * instead of letting Mongoose buffer queries until Axios times out.
  */
-export const requireDatabase = (_req, res, next) => {
-  const status = getDbStatus();
+export const requireDatabase = async (_req, res, next) => {
+  let status = getDbStatus();
+
+  if (!status.connected && status.configured) {
+    await connectDB();
+    status = getDbStatus();
+  }
+
   if (!status.connected) {
     return sendError(res, {
       statusCode: 503,

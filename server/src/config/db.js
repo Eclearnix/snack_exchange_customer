@@ -9,11 +9,19 @@ const READY_STATES = {
 };
 
 let lastDbError = null;
+let connectingPromise = null;
+
+mongoose.connection.on('connected', () => {
+  lastDbError = null;
+});
+
+mongoose.connection.on('error', (err) => {
+  lastDbError = err.message;
+});
 
 /**
  * Connect to MongoDB Atlas using Mongoose.
- * If MONGO_URI is not configured yet, logs a clear warning without crashing the server
- * so the API health endpoint can still report the configuration state during setup.
+ * Deduplicates concurrent connection attempts so middleware retries remain safe.
  */
 export const connectDB = async () => {
   if (!env.mongoUri) {
@@ -22,18 +30,33 @@ export const connectDB = async () => {
     return false;
   }
 
-  try {
-    const conn = await mongoose.connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    });
-    lastDbError = null;
-    console.log(`[DB] MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+  if (mongoose.connection.readyState === 1) {
     return true;
-  } catch (error) {
-    lastDbError = error.message;
-    console.error(`[DB] MongoDB connection error: ${error.message}`);
-    return false;
   }
+
+  if (connectingPromise) {
+    return connectingPromise;
+  }
+
+  connectingPromise = mongoose
+    .connect(env.mongoUri, {
+      serverSelectionTimeoutMS: 5000,
+    })
+    .then((conn) => {
+      lastDbError = null;
+      console.log(`[DB] MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+      return true;
+    })
+    .catch((error) => {
+      lastDbError = error.message;
+      console.error(`[DB] MongoDB connection error: ${error.message}`);
+      return false;
+    })
+    .finally(() => {
+      connectingPromise = null;
+    });
+
+  return connectingPromise;
 };
 
 /**
