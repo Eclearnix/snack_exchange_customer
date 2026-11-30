@@ -1,11 +1,10 @@
 .pageWrapper {
   min-height: 100vh;
   width: 100%;
-  background-color: #f6f7fb;
+  background-color: #ffffff;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
+  padding: 0;
+  margin: 0;
   box-sizing: border-box;
   overflow-x: hidden;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -14,12 +13,11 @@
 .loginCard {
   position: relative;
   width: 100%;
-  max-width: 1000px;
-  min-height: 540px;
+  min-height: 100vh;
   background-color: #ffffff;
-  border-radius: 20px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 20px 50px -12px rgba(30, 27, 75, 0.12), 0 4px 16px -4px rgba(91, 43, 214, 0.08);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
   display: grid;
   grid-template-columns: 50% 50%;
   overflow: hidden;
@@ -33,7 +31,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px 56px 0 38px;
+  padding: 48px 56px 0 48px;
   overflow: hidden;
 }
 
@@ -44,7 +42,7 @@
 
 .promoHeading {
   margin: 0;
-  font-size: 1.875rem;
+  font-size: 2.25rem;
   line-height: 1.18;
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -52,12 +50,12 @@
 }
 
 .promoSubtitle {
-  margin: 12px 0 0 0;
-  font-size: 0.875rem;
+  margin: 14px 0 0 0;
+  font-size: 0.95rem;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.85);
   font-weight: 400;
-  max-width: 290px;
+  max-width: 340px;
 }
 
 .promoDivider {
@@ -65,43 +63,27 @@
   height: 3px;
   border-radius: 9999px;
   background-color: #ffffff;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .showcaseWrap {
   position: relative;
   z-index: 1;
-  margin: 16px -24px 0 -38px;
+  margin: 16px -56px 0 -48px;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
-}
-
-.showcaseWrap::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
-  background: linear-gradient(to bottom, #6a3be8 0%, rgba(106, 59, 232, 0) 100%);
-  z-index: 1;
-  pointer-events: none;
+  justify-content: center;
 }
 
 .showcaseImage {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 310px;
-  object-fit: contain;
+  max-height: 440px;
+  object-fit: cover;
   object-position: bottom center;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%),
-    linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%),
-    linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
 }
 
 /* Right Panel (Form Side) */
@@ -169,7 +151,7 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 320px;
+  max-width: 360px;
   display: flex;
   flex-direction: column;
 }
@@ -504,15 +486,19 @@
 /* Tablet */
 @media (max-width: 960px) {
   .loginCard {
-    max-width: 820px;
+    min-height: 100vh;
   }
 
   .promoPanel {
-    padding: 32px 44px 0 28px;
+    padding: 36px 44px 0 32px;
+  }
+
+  .showcaseWrap {
+    margin: 16px -44px 0 -32px;
   }
 
   .promoHeading {
-    font-size: 1.6rem;
+    font-size: 1.75rem;
   }
 
   .formPanel {
@@ -523,14 +509,14 @@
 /* Mobile */
 @media (max-width: 767px) {
   .pageWrapper {
-    padding: 16px 12px;
+    padding: 0;
     align-items: flex-start;
   }
 
   .loginCard {
     grid-template-columns: 1fr;
-    min-height: auto;
-    border-radius: 18px;
+    min-height: 100vh;
+    border-radius: 0;
   }
 
   .promoPanel {
@@ -546,7 +532,7 @@
   }
 
   .showcaseImage {
-    max-height: 200px;
+    max-height: 220px;
     object-position: center bottom;
   }
 
