@@ -1,31 +1,47 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { RefreshCw, Search, Tv } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
+import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
 import { getProducts } from '../../services/product.service';
+import { getMarketOverview } from '../../services/pricing.service';
 
 export default function CustomerDashboard() {
   const [products, setProducts] = useState([]);
+  const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const fetchCatalogue = useCallback(async () => {
-    setLoading(true);
+  const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+    }
     setError('');
     try {
-      const response = await getProducts();
-      setProducts(response.data.products || []);
+      const [prodRes, overviewRes] = await Promise.all([
+        getProducts(),
+        getMarketOverview(40),
+      ]);
+      setProducts(prodRes.data.products || []);
+      setOverview(overviewRes.data || null);
     } catch (err) {
-      setError(err.message);
+      if (!silent) {
+        setError(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     fetchCatalogue();
+    const poll = setInterval(() => fetchCatalogue({ silent: true }), 10000);
+    return () => clearInterval(poll);
   }, [fetchCatalogue]);
 
   const categories = useMemo(() => {
@@ -49,19 +65,54 @@ export default function CustomerDashboard() {
   return (
     <DashboardShell
       title="Beverage Market Catalogue"
-      description="Monitor active beverages and inspect current market price bounds."
+      description="Monitor live beverage prices, overall market trends, and individual stock availability."
       actions={
-        <button
-          type="button"
-          onClick={fetchCatalogue}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-market-text cursor-pointer"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Market
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/tv"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-market-text"
+          >
+            <Tv className="h-3.5 w-3.5 text-market-blue" />
+            Public TV Display
+          </Link>
+          <button
+            type="button"
+            onClick={fetchCatalogue}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-market-text cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh Market
+          </button>
+        </div>
       }
     >
+      {/* Overall Multi-Beverage Market Chart */}
+      <div className="bg-market-card border border-slate-800 rounded-xl p-5 sm:p-6 mb-6 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 className="text-base font-semibold text-market-text">
+              Overall Beverage Market Chart
+            </h2>
+            <p className="text-xs text-market-muted">
+              Combined price movement comparison across all active beverages (click a card below for individual charts)
+            </p>
+          </div>
+          <Link
+            to="/tv"
+            className="text-xs text-market-blue hover:underline font-medium shrink-0"
+          >
+            Open Fullscreen TV Board →
+          </Link>
+        </div>
+
+        <CombinedMarketChart
+          products={overview?.products || []}
+          combinedSeries={overview?.combinedSeries || []}
+          height={240}
+        />
+      </div>
+
       {/* Search & Category Filter */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
@@ -113,7 +164,7 @@ export default function CustomerDashboard() {
         <div className="rounded-xl bg-market-card border border-slate-800 p-10 text-center">
           <p className="text-base font-semibold text-market-text">No beverages found</p>
           <p className="text-sm text-market-muted mt-1">
-            Try clearing your search filter or ask the shop owner to seed/activate products.
+            Try clearing your search filter or check back once stock is active.
           </p>
         </div>
       ) : (

@@ -13,6 +13,14 @@ const parsePositiveInt = (value, fallback) => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 
+const parseOrigins = (raw) => {
+  const list = (raw || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  return list.length > 0 ? list : ['http://localhost:5173'];
+};
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const jwtSecret = (process.env.JWT_SECRET || '').trim();
 
@@ -20,11 +28,14 @@ if (!jwtSecret && nodeEnv === 'production') {
   throw new Error('JWT_SECRET environment variable must be defined in production.');
 }
 
+const clientUrls = parseOrigins(process.env.CLIENT_URL);
+
 export const env = {
   port: parsePositiveInt(process.env.PORT, 5000),
   nodeEnv,
   mongoUri: (process.env.MONGO_URI || '').trim(),
-  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').trim(),
+  clientUrl: clientUrls[0],
+  clientUrls,
   rateLimitWindowMs: parsePositiveInt(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
   jwtSecret,

@@ -9,7 +9,8 @@
     "start": "node src/server.js",
     "seed:users": "node src/utils/seedUsers.js",
     "seed:products": "node src/utils/seedProducts.js",
-    "seed:inventory": "node src/utils/seedInventory.js"
+    "seed:inventory": "node src/utils/seedInventory.js",
+    "seed:pricing": "node src/utils/seedPricing.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

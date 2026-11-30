@@ -126,193 +126,115 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={styles.pageWrapper}>
-      <div className={styles.loginCard}>
-        {/* Left Panel: Brand / Visual Side */}
-        <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
-          <div className={styles.promoContent}>
-            <h2 className={styles.promoHeading}>
-              Trade Beverages.
-              <br />
-              Grow Your Portfolio.
-            </h2>
-            <p className={styles.promoSubtitle}>
-              Explore the beverage market, buy and sell shares in real-time.
-            </p>
-            <div className={styles.promoDivider} />
-          </div>
+    <AuthLayout
+      title="Sign in to your account"
+      subtitle="Access your Snack Exchange market terminal or operations console."
+    >
+      {error && (
+        <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-market-red/10 border border-market-red/30 p-3.5 text-sm text-red-300">
+          <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
+      )}
 
-          <div className={styles.showcaseWrap}>
-            <img
-              src={beverageShowcaseImg}
-              alt="Cola, orange juice and green drink bottles with ice and fruit splash"
-              className={styles.showcaseImage}
+      {infoMessage && (
+        <div className={styles.infoAlert} role="status">
+          <Info size={15} className="shrink-0 mt-0.5" />
+          <span>{infoMessage}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <div>
+          <label htmlFor="email" className={styles.srOnly}>
+            Email Address
+          </label>
+          <div className={styles.inputWrap}>
+            <Mail size={16} className={styles.inputIcon} />
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="Email Address"
+              className={styles.input}
             />
           </div>
-        </section>
+        </div>
 
-        {/* Right Panel: Form Side */}
-        <section className={styles.formPanel}>
-          {/* Curved edge blending into the purple panel */}
-          <svg
-            className={styles.panelCurve}
-            viewBox="0 0 48 540"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M48 0C16 110 6 210 18 320C28 410 38 480 48 540H48V0Z"
-              fill="#FFFFFF"
+        <div>
+          <label htmlFor="password" className={styles.srOnly}>
+            Password
+          </label>
+          <div className={styles.inputWrap}>
+            <Lock size={16} className={styles.inputIcon} />
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              autoComplete="current-password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Password"
+              className={`${styles.input} ${styles.inputWithToggle}`}
             />
-          </svg>
-
-          <div className={styles.bottomCornerDecor} aria-hidden="true" />
-
-          <div className={styles.liveBadge}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            <span>Live Market</span>
-          </div>
-
-          <div className={styles.formInner}>
-            <div className={styles.brandWrap}>
-              <div className={styles.brandRow}>
-                <SnackExchangeLogoIcon />
-                <div className={styles.brandWordmark}>
-                  <span className={styles.brandSnack}>Snack</span>
-                  <span className={styles.brandExchange}>Exchange</span>
-                </div>
-              </div>
-              <p className={styles.brandTagline}>Taste the Market. Trade the Trend.</p>
-            </div>
-
-            <div className={styles.formHeader}>
-              <h1 className={styles.formTitle}>Login</h1>
-              <p className={styles.formSubtitle}>Welcome back!</p>
-            </div>
-
-            {error && (
-              <div className={styles.errorAlert} role="alert">
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {infoMessage && (
-              <div className={styles.infoAlert} role="status">
-                <Info size={15} className="shrink-0 mt-0.5" />
-                <span>{infoMessage}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className={styles.form}>
-              <div>
-                <label htmlFor="email" className={styles.srOnly}>
-                  Email Address
-                </label>
-                <div className={styles.inputWrap}>
-                  <Mail size={16} className={styles.inputIcon} />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Email Address"
-                    className={styles.input}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="password" className={styles.srOnly}>
-                  Password
-                </label>
-                <div className={styles.inputWrap}>
-                  <Lock size={16} className={styles.inputIcon} />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Password"
-                    className={`${styles.input} ${styles.inputWithToggle}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className={styles.togglePasswordBtn}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.optionsRow}>
-                <label className={styles.rememberLabel}>
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className={styles.checkbox}
-                  />
-                  <span>Remember me</span>
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setInfoMessage(
-                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.'
-                    )
-                  }
-                  className={styles.forgotBtn}
-                >
-                  Forgot Password?
-                </button>
-              </div>
-
-              <button type="submit" disabled={submitting} className={styles.submitBtn}>
-                {submitting ? (
-                  <>
-                    <span className={styles.spinner} aria-hidden="true" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <span>Login →</span>
-                )}
-              </button>
-            </form>
-
-            <div className={styles.divider}>or</div>
-
             <button
               type="button"
-              onClick={() =>
-                setInfoMessage(
-                  'Google Sign-In is not configured in this environment. Please sign in with your email and password.'
-                )
-              }
-              className={styles.googleBtn}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className={styles.togglePasswordBtn}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              <GoogleLogoIcon />
-              <span>Continue with Google</span>
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
-
-            <p className={styles.registerPrompt}>
-              Don&apos;t have an account?{' '}
-              <Link to="/register" className={styles.registerLink}>
-                Register
-              </Link>
-            </p>
           </div>
-        </section>
-      </div>
-    </div>
+        </div>
+
+        <div className={styles.optionsRow}>
+          <label className={styles.rememberLabel}>
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className={styles.checkbox}
+            />
+            <span>Remember me</span>
+          </label>
+
+          <button
+            type="button"
+            onClick={() =>
+              setInfoMessage(
+                'Password recovery is not enabled yet. Please contact an administrator to reset your password.'
+              )
+            }
+            className={styles.forgotBtn}
+          >
+            Forgot Password?
+          </button>
+        </div>
+
+        <button type="submit" disabled={submitting} className={styles.submitBtn}>
+          {submitting ? (
+            <>
+              <span className={styles.spinner} aria-hidden="true" />
+              <span>Signing in...</span>
+            </>
+          ) : (
+            <span>Login →</span>
+          )}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-market-muted">
+        New customer on Snack Exchange?{' '}
+        <Link to="/register" className="text-market-blue hover:underline font-medium">
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

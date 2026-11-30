@@ -10,6 +10,7 @@ const READY_STATES = {
 };
 
 let lastDbError = null;
+let lastAttemptAt = 0;
 let connectingPromise = null;
 
 mongoose.connection.on('connected', () => {
@@ -29,7 +30,7 @@ const connectWithTimeout = () =>
  * Connect to MongoDB Atlas using Mongoose.
  * Deduplicates concurrent attempts and retries with public DNS if local router refuses SRV lookups.
  */
-export const connectDB = async () => {
+export const connectDB = async ({ force = false } = {}) => {
   if (!env.mongoUri) {
     lastDbError = 'MONGO_URI is not configured in server/.env';
     console.warn(`[DB] ${lastDbError}. Starting server without active database connection.`);
@@ -43,6 +44,12 @@ export const connectDB = async () => {
   if (connectingPromise) {
     return connectingPromise;
   }
+
+  const now = Date.now();
+  if (!force && lastAttemptAt && now - lastAttemptAt < 15000) {
+    return false;
+  }
+  lastAttemptAt = now;
 
   connectingPromise = (async () => {
     try {

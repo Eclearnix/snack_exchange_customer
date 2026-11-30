@@ -7,10 +7,7 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
 import ProductDetailsPage from './pages/customer/ProductDetailsPage';
-import OwnerDashboard from './pages/owner/OwnerDashboard';
-import OwnerProductsPage from './pages/owner/OwnerProductsPage';
-import OwnerInventoryPage from './pages/owner/OwnerInventoryPage';
-import AdminDashboard from './pages/admin/AdminDashboard';
+import MarketTvPage from './pages/public/MarketTvPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 
 function RootRedirect() {
@@ -37,6 +34,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
+          <Route path="/tv" element={<MarketTvPage />} />
 
           <Route
             path="/login"
@@ -68,40 +66,6 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['customer']}>
                 <ProductDetailsPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/owner/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={['owner']}>
-                <OwnerDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/owner/products"
-            element={
-              <ProtectedRoute allowedRoles={['owner']}>
-                <OwnerProductsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/owner/inventory"
-            element={
-              <ProtectedRoute allowedRoles={['owner']}>
-                <OwnerInventoryPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminDashboard />
               </ProtectedRoute>
             }
           />

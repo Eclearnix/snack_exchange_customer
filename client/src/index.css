@@ -9,3 +9,22 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
+
+@keyframes tv-ticker {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-tv-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: tv-ticker 28s linear infinite;
+}
+
+.animate-tv-ticker:hover {
+  animation-play-state: paused;
+}
