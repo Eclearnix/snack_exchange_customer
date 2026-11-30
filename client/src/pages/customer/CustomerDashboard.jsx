@@ -1,25 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { RefreshCw, Search, Tv } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
+import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { getProducts } from '../../services/product.service';
 import { getMarketOverview } from '../../services/pricing.service';
+import { createCustomerOrder } from '../../services/order.service';
 
 export default function CustomerDashboard() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [buyingProductId, setBuyingProductId] = useState('');
+  const [instantOrder, setInstantOrder] = useState(null);
 
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
       setLoading(true);
     }
-    setError('');
+    if (!silent) {
+      setError('');
+    }
     try {
       const [prodRes, overviewRes] = await Promise.all([
         getProducts(),
@@ -44,6 +51,29 @@ export default function CustomerDashboard() {
     return () => clearInterval(poll);
   }, [fetchCatalogue]);
 
+  const handleBuyNow = async (product, qty) => {
+    setBuyingProductId(product._id);
+    setError('');
+    try {
+      const response = await createCustomerOrder({
+        items: [
+          {
+            productId: product._id,
+            quantity: qty,
+            expectedUnitPrice: product.currentPrice,
+          },
+        ],
+      });
+      setInstantOrder(response.data.order);
+      await fetchCatalogue({ silent: true });
+    } catch (err) {
+      setError(err.message);
+      await fetchCatalogue({ silent: true });
+    } finally {
+      setBuyingProductId('');
+    }
+  };
+
   const categories = useMemo(() => {
     const unique = new Set(products.map((p) => p.category).filter(Boolean));
     return ['All', ...Array.from(unique)];
@@ -65,7 +95,7 @@ export default function CustomerDashboard() {
   return (
     <DashboardShell
       title="Beverage Market Catalogue"
-      description="Monitor live beverage prices, overall market trends, and individual stock availability."
+      description="Monitor live beverage prices, overall market trends, and buy instantly at the current rate."
       actions={
         <div className="flex items-center gap-2">
           <Link
@@ -77,7 +107,7 @@ export default function CustomerDashboard() {
           </Link>
           <button
             type="button"
-            onClick={fetchCatalogue}
+            onClick={() => fetchCatalogue()}
             disabled={loading}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-market-text cursor-pointer"
           >
@@ -170,10 +200,34 @@ export default function CustomerDashboard() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {filteredProducts.map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <ProductCard
+              key={product._id}
+              product={product}
+              onBuyNow={handleBuyNow}
+              buyingProductId={buyingProductId}
+            />
           ))}
         </div>
       )}
+
+      {/* Instant Buy Now Bill Modal */}
+      <OrderReceiptModal
+        isOpen={Boolean(instantOrder)}
+        order={instantOrder}
+        onClose={() => setInstantOrder(null)}
+        footerAction={
+          <button
+            type="button"
+            onClick={() => {
+              setInstantOrder(null);
+              navigate('/customer/orders');
+            }}
+            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-market-text cursor-pointer"
+          >
+            Track in My Orders
+          </button>
+        }
+      />
     </DashboardShell>
   );
 }

@@ -1,0 +1,333 @@
+import crypto from 'node:crypto';
+import mongoose from 'mongoose';
+import Order from '../models/Order.js';
+import Product from '../models/Product.js';
+import Transaction from '../models/Transaction.js';
+import { ApiError } from '../utils/ApiError.js';
+import {
+  fulfillReservedStockForItems,
+  releaseReservedStockForItems,
+  reserveStockForItems,
+} from './inventory.service.js';
+import { evaluateAndAdjustPrice } from './pricing.service.js';
+
+const ensureValidObjectId = (id, label = 'Order ID') => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, `Invalid ${label} format.`);
+  }
+};
+
+const roundCurrency = (value) => Math.round(value * 100) / 100;
+
+const generateBillNumber = () => {
+  const now = new Date();
+  const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+  const randomPart = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `SX-${datePart}-${randomPart}`;
+};
+
+const generateCollectionCode = () => {
+  return crypto.randomBytes(3).toString('hex').toUpperCase();
+};
+
+const triggerOrderDemandEvaluation = async (items, userId) => {
+  await Promise.all(
+    items.map(async (item) => {
+      try {
+        await evaluateAndAdjustPrice(item.productId, {
+          evaluatedBy: 'ORDER_EVENT',
+          userId,
+        });
+      } catch (err) {
+        console.warn(`[ORDER PRICING SYNC] Failed for ${item.productId}:`, err.message);
+      }
+    })
+  );
+};
+
+/**
+ * Place a customer order at live confirmed market prices and reserve stock atomically.
+ * Generates a bill/receipt record for physical shop collection.
+ */
+export const createCustomerOrder = async (customerId, { items, notes = '' }) => {
+  // Merge duplicate product lines if any
+  const mergedMap = new Map();
+  for (const item of items) {
+    ensureValidObjectId(item.productId, 'Product ID');
+    const existing = mergedMap.get(item.productId);
+    if (existing) {
+      existing.quantity += item.quantity;
+      if (item.expectedUnitPrice !== undefined) {
+        existing.expectedUnitPrice = item.expectedUnitPrice;
+      }
+    } else {
+      mergedMap.set(item.productId, {
+        productId: item.productId,
+        quantity: item.quantity,
+        expectedUnitPrice: item.expectedUnitPrice,
+      });
+    }
+  }
+
+  const normalizedInputs = Array.from(mergedMap.values());
+  const productIds = normalizedInputs.map((i) => i.productId);
+  const products = await Product.find({ _id: { $in: productIds } });
+  const productMap = new Map(products.map((p) => [p._id.toString(), p]));
+
+  const priceChanges = [];
+  const snapshotItems = [];
+
+  for (const input of normalizedInputs) {
+    const product = productMap.get(input.productId);
+    if (!product || product.status !== 'active') {
+      throw new ApiError(404, 'One or more selected beverages are unavailable.');
+    }
+
+    if (
+      input.expectedUnitPrice !== undefined &&
+      Math.abs(product.currentPrice - input.expectedUnitPrice) > 0.01
+    ) {
+      priceChanges.push({
+        productId: product._id,
+        name: product.name,
+        expectedUnitPrice: input.expectedUnitPrice,
+        currentPrice: product.currentPrice,
+      });
+    }
+
+    const lineTotal = roundCurrency(product.currentPrice * input.quantity);
+    snapshotItems.push({
+      productId: product._id,
+      productName: product.name,
+      category: product.category,
+      quantity: input.quantity,
+      unitPrice: product.currentPrice,
+      lineTotal,
+    });
+  }
+
+  if (priceChanges.length > 0) {
+    const summary = priceChanges
+      .map((c) => `${c.name}: ₹${c.expectedUnitPrice} → ₹${c.currentPrice}`)
+      .join(', ');
+    throw new ApiError(
+      409,
+      `Market price updated (${summary}). Please review the updated bill before confirming.`,
+      { priceChanges }
+    );
+  }
+
+  const orderId = new mongoose.Types.ObjectId();
+
+  // Atomically reserve stock (throws 400 and rolls back if any item lacks stock)
+  await reserveStockForItems(snapshotItems, {
+    userId: customerId,
+    orderId: orderId.toString(),
+  });
+
+  try {
+    const totalQuantity = snapshotItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalAmount = roundCurrency(
+      snapshotItems.reduce((sum, item) => sum + item.lineTotal, 0)
+    );
+
+    const billNumber = generateBillNumber();
+    const collectionCode = generateCollectionCode();
+
+    const order = await Order.create({
+      _id: orderId,
+      billNumber,
+      collectionCode,
+      customerId,
+      items: snapshotItems,
+      totalQuantity,
+      totalAmount,
+      orderStatus: 'confirmed',
+      paymentStatus: 'pending',
+      collectionStatus: 'pending',
+      notes: notes.trim(),
+    });
+
+    await Transaction.create({
+      orderId: order._id,
+      customerId,
+      billNumber,
+      amount: totalAmount,
+      paymentMethod: 'counter_cash',
+      status: 'pending',
+    });
+
+    await triggerOrderDemandEvaluation(snapshotItems, customerId);
+
+    return Order.findById(order._id).populate('customerId', 'name email phone');
+  } catch (error) {
+    // Release stock if Order or Transaction creation failed after reservation
+    await releaseReservedStockForItems(snapshotItems, {
+      userId: customerId,
+      orderId: orderId.toString(),
+      reason: 'Rollback after order creation failure',
+    }).catch((releaseErr) => {
+      console.error('[ORDER ROLLBACK] Failed to release reserved stock:', releaseErr.message);
+    });
+    throw error;
+  }
+};
+
+/**
+ * List purchase history for the authenticated customer.
+ */
+export const getCustomerOrders = async (customerId) => {
+  return Order.find({ customerId })
+    .populate('customerId', 'name email phone')
+    .sort({ createdAt: -1 });
+};
+
+/**
+ * Retrieve a single customer order receipt/bill.
+ */
+export const getCustomerOrderById = async (customerId, orderId) => {
+  ensureValidObjectId(orderId);
+
+  const order = await Order.findOne({ _id: orderId, customerId }).populate(
+    'customerId',
+    'name email phone'
+  );
+  if (!order) {
+    throw new ApiError(404, 'Order bill not found.');
+  }
+
+  return order;
+};
+
+/**
+ * Cancel a customer order and atomically release reserved stock back to available inventory.
+ */
+export const cancelCustomerOrder = async (customerId, orderId, { reason = '' } = {}) => {
+  ensureValidObjectId(orderId);
+
+  const order = await Order.findOne({ _id: orderId, customerId });
+  if (!order) {
+    throw new ApiError(404, 'Order not found.');
+  }
+
+  if (order.orderStatus === 'completed') {
+    throw new ApiError(400, 'Collected orders cannot be cancelled.');
+  }
+  if (order.orderStatus === 'cancelled') {
+    throw new ApiError(400, 'This order is already cancelled.');
+  }
+
+  const finalReason = reason.trim() || 'Cancelled by customer';
+
+  await releaseReservedStockForItems(order.items, {
+    userId: customerId,
+    orderId: order._id.toString(),
+    reason: finalReason,
+  });
+
+  order.orderStatus = 'cancelled';
+  order.collectionStatus = 'cancelled';
+  order.cancelReason = finalReason;
+  order.cancelledAt = new Date();
+  await order.save();
+
+  await Transaction.findOneAndUpdate(
+    { orderId: order._id },
+    { $set: { status: 'cancelled' } }
+  );
+
+  return Order.findById(order._id).populate('customerId', 'name email phone');
+};
+
+/**
+ * List all orders for Shop Owner / Admin collection management.
+ */
+export const getOwnerOrders = async ({ status = '' } = {}) => {
+  const filter = {};
+  if (status && status !== 'all') {
+    filter.orderStatus = status;
+  }
+
+  return Order.find(filter)
+    .populate('customerId', 'name email phone')
+    .sort({ createdAt: -1 });
+};
+
+/**
+ * Update order status & collection workflow (Shop Owner / Admin).
+ */
+export const updateOwnerOrderStatus = async (
+  orderId,
+  { orderStatus, paymentMethod = 'counter_cash', reason = '' },
+  ownerId
+) => {
+  ensureValidObjectId(orderId);
+
+  const order = await Order.findById(orderId);
+  if (!order) {
+    throw new ApiError(404, 'Order not found.');
+  }
+
+  if (order.orderStatus === 'completed' || order.orderStatus === 'cancelled') {
+    throw new ApiError(400, `Cannot change status of a ${order.orderStatus} order.`);
+  }
+
+  if (orderStatus === order.orderStatus) {
+    return Order.findById(order._id).populate('customerId', 'name email phone');
+  }
+
+  if (orderStatus === 'ready_for_collection') {
+    order.orderStatus = 'ready_for_collection';
+    order.collectionStatus = 'ready';
+    await order.save();
+  } else if (orderStatus === 'completed') {
+    await fulfillReservedStockForItems(order.items, {
+      userId: ownerId,
+      orderId: order._id.toString(),
+    });
+
+    order.orderStatus = 'completed';
+    order.collectionStatus = 'collected';
+    order.paymentStatus = 'paid';
+    order.collectedAt = new Date();
+    await order.save();
+
+    await Transaction.findOneAndUpdate(
+      { orderId: order._id },
+      {
+        $set: {
+          status: 'completed',
+          paymentMethod,
+          collectedBy: ownerId,
+        },
+      }
+    );
+
+    await triggerOrderDemandEvaluation(order.items, ownerId);
+  } else if (orderStatus === 'cancelled') {
+    const finalReason = reason.trim() || 'Cancelled by shop owner';
+    await releaseReservedStockForItems(order.items, {
+      userId: ownerId,
+      orderId: order._id.toString(),
+      reason: finalReason,
+    });
+
+    order.orderStatus = 'cancelled';
+    order.collectionStatus = 'cancelled';
+    order.cancelReason = finalReason;
+    order.cancelledAt = new Date();
+    await order.save();
+
+    await Transaction.findOneAndUpdate(
+      { orderId: order._id },
+      { $set: { status: 'cancelled' } }
+    );
+  } else {
+    order.orderStatus = orderStatus;
+    await order.save();
+  }
+
+  return Order.findById(order._id).populate('customerId', 'name email phone');
+};

@@ -1,6 +1,17 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  Minus,
+  Plus,
+  ShoppingCart,
+  TrendingDown,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import ProductImage from './ProductImage';
+import { useCart } from '../../hooks/useCart';
 import { formatINR } from '../../utils/currency';
 
 const DEMAND_BADGE = {
@@ -9,7 +20,11 @@ const DEMAND_BADGE = {
   LOW: 'bg-market-red/10 text-market-red border-market-red/30',
 };
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onBuyNow, buyingProductId = '' }) {
+  const { addToCart } = useCart();
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
   const span = Math.max(product.maxPrice - product.minPrice, 1);
   const progress = Math.min(
     100,
@@ -19,10 +34,25 @@ export default function ProductCard({ product }) {
   const availableStock = product.stock?.availableStock ?? 0;
   const isOutOfStock = availableStock === 0;
   const isLowStock = product.stock?.isLowStock;
+  const isBuying = buyingProductId === product._id;
 
   const delta = product.pricing?.delta ?? 0;
   const direction = product.pricing?.direction || 'neutral';
   const demandState = product.pricing?.demandState || 'NORMAL';
+
+  const handleAddToCart = () => {
+    if (isOutOfStock) return;
+    addToCart(product, qty);
+    setAdded(true);
+    setQty(1);
+    setTimeout(() => setAdded(false), 1500);
+  };
+
+  const handleBuyNow = async () => {
+    if (isOutOfStock || !onBuyNow) return;
+    await onBuyNow(product, qty);
+    setQty(1);
+  };
 
   return (
     <div className="bg-market-card border border-slate-800 hover:border-market-blue/50 rounded-xl p-5 transition-all flex flex-col justify-between shadow-lg">
@@ -61,7 +91,7 @@ export default function ProductCard({ product }) {
         </p>
 
         {/* Live Market Price Block */}
-        <div className="mt-5 rounded-lg bg-market-bg/85 border border-slate-800 p-3.5">
+        <div className="mt-4 rounded-lg bg-market-bg/85 border border-slate-800 p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span
               className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded border ${
@@ -115,14 +145,79 @@ export default function ProductCard({ product }) {
         </div>
       </div>
 
-      {/* Action Footer */}
-      <Link
-        to={`/customer/products/${product._id}`}
-        className="mt-4 inline-flex items-center justify-center gap-1.5 w-full rounded-lg bg-slate-800/90 hover:bg-market-blue text-market-text hover:text-white border border-slate-700 hover:border-market-blue px-4 py-2 text-xs font-semibold transition-colors"
-      >
-        View Market Details
-        <ArrowUpRight className="h-4 w-4" />
-      </Link>
+      {/* Quantity + Buy Now / Cart Actions */}
+      <div className="mt-4 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center rounded-lg bg-market-bg border border-slate-700">
+            <button
+              type="button"
+              disabled={isOutOfStock || qty <= 1}
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="p-2 text-market-muted hover:text-market-text disabled:opacity-40 cursor-pointer"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="px-2.5 text-xs font-mono font-semibold text-market-text">
+              {qty}
+            </span>
+            <button
+              type="button"
+              disabled={isOutOfStock || qty >= availableStock}
+              onClick={() => setQty((q) => Math.min(availableStock, q + 1))}
+              className="p-2 text-market-muted hover:text-market-text disabled:opacity-40 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <span className="text-xs font-mono text-market-muted">
+            Total: <strong className="text-market-text">{formatINR(product.currentPrice * qty)}</strong>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={isOutOfStock || isBuying}
+            onClick={handleAddToCart}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+              added
+                ? 'bg-market-blue text-white'
+                : 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-market-text'
+            }`}
+          >
+            {added ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                Added
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="h-3.5 w-3.5" />
+                Add Cart
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={isOutOfStock || isBuying}
+            onClick={handleBuyNow}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-market-green hover:bg-green-500 px-2.5 py-2 text-xs font-bold text-slate-950 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+          >
+            <Zap className="h-3.5 w-3.5" />
+            {isBuying ? 'Buying...' : 'Buy Now'}
+          </button>
+        </div>
+
+        <Link
+          to={`/customer/products/${product._id}`}
+          className="inline-flex items-center justify-center gap-1.5 w-full rounded-lg bg-market-bg/80 hover:bg-slate-800 text-market-muted hover:text-market-text border border-slate-800 px-3 py-1.5 text-[11px] font-medium transition-colors"
+        >
+          View Price Chart &amp; Details
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </div>
   );
 }

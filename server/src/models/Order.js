@@ -1,0 +1,141 @@
+import mongoose from 'mongoose';
+
+export const ORDER_STATUSES = [
+  'pending',
+  'confirmed',
+  'ready_for_collection',
+  'completed',
+  'cancelled',
+];
+
+export const PAYMENT_STATUSES = ['pending', 'paid', 'refunded'];
+
+export const COLLECTION_STATUSES = ['pending', 'ready', 'collected', 'cancelled'];
+
+const orderItemSchema = new mongoose.Schema(
+  {
+    productId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+    },
+    productName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    category: {
+      type: String,
+      trim: true,
+      default: 'Fresh Beverages',
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: [1, 'Quantity must be at least 1'],
+    },
+    unitPrice: {
+      type: Number,
+      required: true,
+      min: [1, 'Unit price snapshot must be at least ₹1'],
+    },
+    lineTotal: {
+      type: Number,
+      required: true,
+      min: [1, 'Line total must be at least ₹1'],
+    },
+  },
+  { _id: false }
+);
+
+const orderSchema = new mongoose.Schema(
+  {
+    billNumber: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    collectionCode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    customerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    items: {
+      type: [orderItemSchema],
+      required: true,
+      validate: {
+        validator: (arr) => Array.isArray(arr) && arr.length > 0,
+        message: 'Order must contain at least one item',
+      },
+    },
+    totalQuantity: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    totalAmount: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    orderStatus: {
+      type: String,
+      enum: ORDER_STATUSES,
+      default: 'confirmed',
+      index: true,
+    },
+    paymentStatus: {
+      type: String,
+      enum: PAYMENT_STATUSES,
+      default: 'pending',
+    },
+    collectionStatus: {
+      type: String,
+      enum: COLLECTION_STATUSES,
+      default: 'pending',
+    },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: '',
+    },
+    cancelReason: {
+      type: String,
+      trim: true,
+      maxlength: 250,
+      default: '',
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    collectedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+orderSchema.index({ customerId: 1, createdAt: -1 });
+orderSchema.index({ orderStatus: 1, createdAt: -1 });
+
+const Order = mongoose.model('Order', orderSchema);
+
+export default Order;
