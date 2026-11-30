@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -19,9 +20,14 @@ mongoose.connection.on('error', (err) => {
   lastDbError = err.message;
 });
 
+const connectWithTimeout = () =>
+  mongoose.connect(env.mongoUri, {
+    serverSelectionTimeoutMS: 5000,
+  });
+
 /**
  * Connect to MongoDB Atlas using Mongoose.
- * Deduplicates concurrent connection attempts so middleware retries remain safe.
+ * Deduplicates concurrent attempts and retries with public DNS if local router refuses SRV lookups.
  */
 export const connectDB = async () => {
   if (!env.mongoUri) {
@@ -38,23 +44,35 @@ export const connectDB = async () => {
     return connectingPromise;
   }
 
-  connectingPromise = mongoose
-    .connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    })
-    .then((conn) => {
+  connectingPromise = (async () => {
+    try {
+      const conn = await connectWithTimeout();
       lastDbError = null;
       console.log(`[DB] MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
       return true;
-    })
-    .catch((error) => {
+    } catch (error) {
+      if (error.message?.includes('querySrv') && env.mongoUri.startsWith('mongodb+srv://')) {
+        try {
+          console.warn('[DB] SRV DNS lookup refused by local DNS; retrying with public DNS (8.8.8.8, 1.1.1.1)...');
+          dns.setServers(['8.8.8.8', '1.1.1.1']);
+          const conn = await connectWithTimeout();
+          lastDbError = null;
+          console.log(`[DB] MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+          return true;
+        } catch (retryError) {
+          lastDbError = retryError.message;
+          console.error(`[DB] MongoDB connection error: ${retryError.message}`);
+          return false;
+        }
+      }
+
       lastDbError = error.message;
       console.error(`[DB] MongoDB connection error: ${error.message}`);
       return false;
-    })
-    .finally(() => {
+    } finally {
       connectingPromise = null;
-    });
+    }
+  })();
 
   return connectingPromise;
 };
