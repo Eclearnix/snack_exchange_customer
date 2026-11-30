@@ -5,13 +5,20 @@ export default {
     extend: {
       colors: {
         market: {
-          bg: '#10151F',
-          card: '#192333',
+          bg: '#F8F7FC',
+          card: '#FFFFFF',
+          surface: '#FAFAFC',
+          border: '#E5E7EB',
+          primary: '#6D3FE0',
+          primaryDark: '#5B2BD6',
+          primaryLight: '#7C4DFF',
+          tint: '#F3EEFF',
+          ink: '#1E1B4B',
           green: '#22C55E',
           red: '#EF4444',
-          blue: '#3B82F6',
-          text: '#F8FAFC',
-          muted: '#94A3B8',
+          blue: '#6D3FE0',
+          text: '#1E1B4B',
+          muted: '#6B7280',
         },
       },
       fontFamily: {

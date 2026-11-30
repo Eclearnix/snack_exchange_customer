@@ -35,6 +35,10 @@ export const updatePriceConfigSchema = z
     manualPriceBreak: z.boolean().optional(),
     priceBreakTarget: priceNumber.optional(),
     cooldownMinutes: nonNegativeInt.optional(),
+    continuousPurchaseEnabled: z.boolean().optional(),
+    continuousPurchaseAmount: z.union([positiveNumber, z.null()]).optional(),
+    continuousPurchaseOrderCount: positiveInt.optional(),
+    continuousPurchaseWindowMinutes: positiveInt.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one pricing configuration field to update',

@@ -66,3 +66,46 @@ export const getCurrentUser = async (userId) => {
 
   return user.toJSON();
 };
+
+/**
+ * Update authenticated user's profile fields (name and/or phone).
+ */
+export const updateUserProfile = async (userId, { name, phone }) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ApiError(404, 'User not found.');
+  }
+
+  if (name !== undefined) {
+    user.name = name;
+  }
+  if (phone !== undefined) {
+    user.phone = phone;
+  }
+
+  await user.save();
+  return user.toJSON();
+};
+
+/**
+ * Change authenticated user's password after verifying current password.
+ */
+export const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
+  const user = await User.findById(userId).select('+password');
+  if (!user) {
+    throw new ApiError(404, 'User not found.');
+  }
+
+  const isCurrentValid = await user.comparePassword(currentPassword);
+  if (!isCurrentValid) {
+    throw new ApiError(400, 'Current password is incorrect.');
+  }
+
+  if (currentPassword === newPassword) {
+    throw new ApiError(400, 'New password must be different from your current password.');
+  }
+
+  user.password = newPassword;
+  await user.save();
+  return { updated: true };
+};

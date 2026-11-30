@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
 import { CartProvider } from './context/CartContext';
 import { useAuth } from './hooks/useAuth';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -10,6 +11,8 @@ import CustomerDashboard from './pages/customer/CustomerDashboard';
 import ProductDetailsPage from './pages/customer/ProductDetailsPage';
 import CartPage from './pages/customer/CartPage';
 import MyOrdersPage from './pages/customer/MyOrdersPage';
+import CustomerAnalyticsPage from './pages/customer/CustomerAnalyticsPage';
+import CustomerProfilePage from './pages/customer/CustomerProfilePage';
 import MarketTvPage from './pages/public/MarketTvPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 
@@ -18,8 +21,8 @@ function RootRedirect() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-market-bg flex items-center justify-center">
-        <div className="h-8 w-8 rounded-full border-2 border-market-blue border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-[#F8F7FC] flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-[#6D3FE0] border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -34,66 +37,84 @@ function RootRedirect() {
 export default function App() {
   return (
     <AuthProvider>
-      <CartProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<RootRedirect />} />
-            <Route path="/tv" element={<MarketTvPage />} />
+      <SocketProvider>
+        <CartProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<RootRedirect />} />
+              <Route path="/tv" element={<MarketTvPage />} />
 
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <LoginPage />
-                </PublicOnlyRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PublicOnlyRoute>
-                  <RegisterPage />
-                </PublicOnlyRoute>
-              }
-            />
+              <Route
+                path="/login"
+                element={
+                  <PublicOnlyRoute>
+                    <LoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <PublicOnlyRoute>
+                    <RegisterPage />
+                  </PublicOnlyRoute>
+                }
+              />
 
-            <Route
-              path="/customer/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['customer']}>
-                  <CustomerDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/customer/products/:id"
-              element={
-                <ProtectedRoute allowedRoles={['customer']}>
-                  <ProductDetailsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/customer/cart"
-              element={
-                <ProtectedRoute allowedRoles={['customer']}>
-                  <CartPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/customer/orders"
-              element={
-                <ProtectedRoute allowedRoles={['customer']}>
-                  <MyOrdersPage />
-                </ProtectedRoute>
-              }
-            />
+              <Route
+                path="/customer/dashboard"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CustomerDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/products/:id"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <ProductDetailsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/cart"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/orders"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <MyOrdersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/analytics"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CustomerAnalyticsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CustomerProfilePage />
+                  </ProtectedRoute>
+                }
+              />
 
-            <Route path="*" element={<RootRedirect />} />
-          </Routes>
-        </BrowserRouter>
-      </CartProvider>
+              <Route path="*" element={<RootRedirect />} />
+            </Routes>
+          </BrowserRouter>
+        </CartProvider>
+      </SocketProvider>
     </AuthProvider>
   );
 }

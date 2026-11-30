@@ -30,8 +30,8 @@
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 48px 56px 0 48px;
+  justify-content: flex-start;
+  padding: 48px 56px 48px 48px;
   overflow: hidden;
 }
 
@@ -47,15 +47,17 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   color: #ffffff;
+  text-shadow: 0 2px 14px rgba(30, 27, 75, 0.35);
 }
 
 .promoSubtitle {
   margin: 14px 0 0 0;
   font-size: 0.95rem;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.92);
   font-weight: 400;
   max-width: 340px;
+  text-shadow: 0 1px 10px rgba(30, 27, 75, 0.35);
 }
 
 .promoDivider {
@@ -67,23 +69,30 @@
 }
 
 .showcaseWrap {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.promoOverlay {
+  position: absolute;
+  inset: 0;
   z-index: 1;
-  margin: 16px -56px 0 -48px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  background: linear-gradient(
+    155deg,
+    rgba(91, 43, 214, 0.72) 0%,
+    rgba(124, 77, 255, 0.38) 52%,
+    rgba(30, 27, 75, 0.45) 100%
+  );
+  pointer-events: none;
 }
 
 .showcaseImage {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 440px;
+  height: 100%;
   object-fit: cover;
-  object-position: bottom center;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+  object-position: center;
 }
 
 /* Right Panel (Form Side) */
@@ -490,11 +499,7 @@
   }
 
   .promoPanel {
-    padding: 36px 44px 0 32px;
-  }
-
-  .showcaseWrap {
-    margin: 16px -44px 0 -32px;
+    padding: 36px 44px 36px 32px;
   }
 
   .promoHeading {
@@ -520,20 +525,12 @@
   }
 
   .promoPanel {
-    padding: 28px 22px 0 22px;
+    min-height: 240px;
+    padding: 28px 22px;
   }
 
   .promoHeading {
     font-size: 1.5rem;
-  }
-
-  .showcaseWrap {
-    margin: 12px -22px 0 -22px;
-  }
-
-  .showcaseImage {
-    max-height: 220px;
-    object-position: center bottom;
   }
 
   .panelCurve {

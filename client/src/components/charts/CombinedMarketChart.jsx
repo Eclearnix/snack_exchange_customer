@@ -9,41 +9,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
-
-const PRODUCT_COLORS = {
-  Mango: '#F59E0B',
-  Orange: '#F97316',
-  Grapes: '#A855F7',
-  Pineapple: '#22C55E',
-};
-
-const FALLBACK_PALETTE = ['#3B82F6', '#06B6D4', '#EC4899', '#84CC16'];
-
-const getLineColor = (name, index) => {
-  return PRODUCT_COLORS[name] || FALLBACK_PALETTE[index % FALLBACK_PALETTE.length];
-};
 
 function CombinedTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const fullTime = payload[0]?.payload?.fullTime;
 
   return (
-    <div className="rounded-lg bg-market-bg border border-slate-700 px-3.5 py-2.5 shadow-2xl text-xs min-w-[170px]">
-      <p className="text-[11px] text-market-muted mb-2">{fullTime}</p>
+    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs min-w-[190px] text-[#1E1B4B]">
+      <p className="text-[11px] text-[#6B7280] mb-2">{fullTime}</p>
       <div className="space-y-1">
         {payload.map((entry) => (
           <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-market-text font-medium">
+            <span className="flex items-center gap-1.5 font-semibold">
               <span
-                className="h-2 w-2 rounded-full"
+                className="h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
               {entry.dataKey}
             </span>
-            <span className="font-mono font-bold text-market-text">
-              {formatINR(entry.value)}
-            </span>
+            <span className="font-mono font-bold">{formatINR(entry.value)}</span>
           </div>
         ))}
       </div>
@@ -54,66 +40,77 @@ function CombinedTooltip({ active, payload }) {
 export default function CombinedMarketChart({
   products = [],
   combinedSeries = [],
-  height = 320,
+  height = 300,
 }) {
   if (!products.length || !combinedSeries.length) {
     return (
       <div
-        className="flex items-center justify-center rounded-lg bg-market-bg/60 border border-slate-800 text-sm text-market-muted"
+        className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-sm text-[#6B7280]"
         style={{ height }}
       >
-        Waiting for market price quotes...
+        Waiting for live drink prices...
       </div>
     );
   }
 
-  const allMins = products.map((p) => p.minPrice ?? 25);
-  const allMaxs = products.map((p) => p.maxPrice ?? 35);
-  const globalMin = Math.min(...allMins);
-  const globalMax = Math.max(...allMaxs);
+  const numericValues = [];
+  for (const pt of combinedSeries) {
+    for (const p of products) {
+      if (typeof pt[p.name] === 'number') {
+        numericValues.push(pt[p.name]);
+      }
+    }
+  }
+  const minVal = numericValues.length ? Math.min(...numericValues) : 25;
+  const maxVal = numericValues.length ? Math.max(...numericValues) : 35;
+  const pad = Math.max(1, Math.ceil((maxVal - minVal) * 0.25));
 
   return (
-    <div style={{ width: '100%', height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={combinedSeries} margin={{ top: 10, right: 16, left: -8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-          <XAxis
-            dataKey="time"
-            stroke="#64748B"
-            tick={{ fill: '#94A3B8', fontSize: 11 }}
-            tickLine={false}
-          />
-          <YAxis
-            domain={[Math.max(0, Math.floor(globalMin - 2)), Math.ceil(globalMax + 2)]}
-            stroke="#64748B"
-            tick={{ fill: '#94A3B8', fontSize: 11 }}
-            tickLine={false}
-            tickFormatter={(v) => `₹${v}`}
-          />
-          <Tooltip content={<CombinedTooltip />} />
-          <Legend
-            wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
-            iconType="circle"
-          />
-          <ReferenceLine y={globalMin} stroke="#334155" strokeDasharray="4 4" />
-          <ReferenceLine y={globalMax} stroke="#334155" strokeDasharray="4 4" />
-          {products.map((product, index) => {
-            const color = getLineColor(product.name, index);
-            return (
-              <Line
-                key={product._id}
-                type="monotone"
-                dataKey={product.name}
-                stroke={color}
-                strokeWidth={2.75}
-                dot={{ r: 2.5, fill: color }}
-                activeDot={{ r: 5, strokeWidth: 0, fill: color }}
-                isAnimationActive={false}
-              />
-            );
-          })}
-        </LineChart>
-      </ResponsiveContainer>
+    <div className="space-y-2">
+      <div style={{ width: '100%', height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={combinedSeries} margin={{ top: 10, right: 16, left: -8, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+            <XAxis
+              dataKey="time"
+              stroke="#9CA3AF"
+              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tickLine={false}
+            />
+            <YAxis
+              domain={[Math.max(0, minVal - pad), maxVal + pad]}
+              stroke="#9CA3AF"
+              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tickLine={false}
+              tickFormatter={(v) => `₹${v}`}
+            />
+            <Tooltip
+              content={<CombinedTooltip />}
+              cursor={{ stroke: '#6D3FE0', strokeWidth: 1, strokeDasharray: '4 4' }}
+            />
+            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" />
+            <ReferenceLine y={minVal} stroke="#CBD5E1" strokeDasharray="4 4" />
+            {products.map((product, index) => {
+              const color = getBeverageColor(product.name, index);
+              return (
+                <Line
+                  key={product._id}
+                  type="linear"
+                  dataKey={product.name}
+                  stroke={color}
+                  strokeWidth={3}
+                  dot={{ r: 3.5, fill: color, stroke: '#FFFFFF', strokeWidth: 1.2 }}
+                  activeDot={{ r: 6, strokeWidth: 2, stroke: '#FFFFFF', fill: color }}
+                  isAnimationActive={false}
+                />
+              );
+            })}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-[11px] text-[#6B7280]">
+        Tip: Each colored line shows one drink&apos;s price in Rupees (₹). Line going up = higher price; line going down = cheaper price.
+      </p>
     </div>
   );
 }

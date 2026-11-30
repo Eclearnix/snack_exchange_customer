@@ -1,29 +1,64 @@
-import { TrendingUp } from 'lucide-react';
+import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
+
+const SHOWCASE_VIDEO_SRC = encodeURI(
+  '/images/Beverage_bottles_commercial_anim\u2026_e7f7259e_1080p.mp4'
+);
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="min-h-screen bg-market-bg text-market-text flex flex-col justify-center px-4 py-10">
-      <div className="w-full max-w-md mx-auto">
-        {/* Brand Header */}
-        <div className="flex items-center justify-center gap-3 mb-7">
-          <div className="h-11 w-11 rounded-xl bg-market-blue/15 border border-market-blue/30 flex items-center justify-center">
-            <TrendingUp className="h-6 w-6 text-market-blue" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Snack Exchange</h1>
-            <p className="text-xs text-market-muted">Live Beverage Market Platform</p>
-          </div>
+    <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2">
+      {/* Left Brand Showcase Panel with Full-Background Video */}
+      <section className="relative min-h-[240px] bg-gradient-to-br from-[#5B2BD6] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
+        <video
+          src={SHOWCASE_VIDEO_SRC}
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-label="Snack Exchange beverage market showcase video"
+          className="absolute inset-0 w-full h-full object-cover object-center z-0"
+        />
+        <div
+          className="absolute inset-0 z-[1] pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(155deg, rgba(91, 43, 214, 0.72) 0%, rgba(124, 77, 255, 0.38) 52%, rgba(30, 27, 75, 0.45) 100%)',
+          }}
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 max-w-md">
+          <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight drop-shadow">
+            Trade Beverages.
+            <br />
+            Grow Your Portfolio.
+          </h2>
+          <p className="mt-3 text-sm text-white/90 leading-relaxed max-w-sm drop-shadow-sm">
+            Explore the live beverage market, track price trends, and collect fresh drinks at market rates.
+          </p>
+          <div className="w-14 h-1 rounded-full bg-white mt-5" />
+        </div>
+      </section>
+
+      {/* Right Form Panel */}
+      <section className="relative bg-white flex flex-col items-center justify-center px-6 py-10 sm:px-10">
+        <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 shadow-sm text-xs font-semibold text-[#1E1B4B] absolute top-5 right-6">
+          <span className="h-2 w-2 rounded-full bg-market-green" />
+          Live Market
         </div>
 
-        {/* Auth Card */}
-        <div className="bg-market-card border border-slate-800 rounded-xl p-6 sm:p-8 shadow-2xl">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-market-text">{title}</h2>
-            <p className="text-sm text-market-muted mt-1">{subtitle}</p>
+        <div className="w-full max-w-sm">
+          <div className="flex flex-col items-center text-center mb-6">
+            <SnackExchangeLogo showTagline />
+            <h1 className="text-2xl font-extrabold text-[#1E1B4B] mt-5 tracking-tight">
+              {title}
+            </h1>
+            <p className="text-xs text-[#6B7280] mt-1">{subtitle}</p>
           </div>
+
           {children}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

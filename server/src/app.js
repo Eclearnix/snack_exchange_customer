@@ -14,6 +14,7 @@ import ownerPricingRoutes from './routes/ownerPricing.routes.js';
 import ownerPriceBreakRoutes from './routes/ownerPriceBreak.routes.js';
 import orderRoutes from './routes/order.routes.js';
 import ownerOrderRoutes from './routes/ownerOrder.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
 import { requireDatabase } from './middleware/dbReady.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
@@ -78,6 +79,7 @@ app.use('/api/owner/pricing', ownerPricingRoutes);
 app.use('/api/owner/price-break', ownerPriceBreakRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/owner/orders', ownerOrderRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

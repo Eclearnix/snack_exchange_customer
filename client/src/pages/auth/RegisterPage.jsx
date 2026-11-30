@@ -49,25 +49,28 @@ export default function RegisterPage() {
     }
   };
 
+  const inputClass =
+    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#1E1B4B] placeholder:text-gray-400 transition-all';
+
   return (
     <AuthLayout
-      title="Create Customer Account"
-      subtitle="Join Snack Exchange to track live beverage prices and place orders."
+      title="Create Account"
+      subtitle="Join Snack Exchange to track live beverage prices and order."
     >
       {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-market-red/10 border border-market-red/30 p-3.5 text-sm text-red-300">
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
           <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
-          <label htmlFor="name" className="block text-xs font-medium text-market-muted mb-1.5">
+          <label htmlFor="name" className="sr-only">
             Full Name
           </label>
           <div className="relative">
-            <User className="h-4 w-4 text-market-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <User className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               id="name"
               name="name"
@@ -76,18 +79,18 @@ export default function RegisterPage() {
               minLength={2}
               value={formData.name}
               onChange={handleChange}
-              placeholder="Aarav Sharma"
-              className="w-full rounded-lg bg-market-bg border border-slate-700 focus:border-market-blue focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-market-text placeholder:text-slate-500"
+              placeholder="Full Name"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-medium text-market-muted mb-1.5">
+          <label htmlFor="email" className="sr-only">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="h-4 w-4 text-market-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Mail className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               id="email"
               name="email"
@@ -96,18 +99,18 @@ export default function RegisterPage() {
               autoComplete="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="aarav@example.com"
-              className="w-full rounded-lg bg-market-bg border border-slate-700 focus:border-market-blue focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-market-text placeholder:text-slate-500"
+              placeholder="Email Address"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="phone" className="block text-xs font-medium text-market-muted mb-1.5">
+          <label htmlFor="phone" className="sr-only">
             Phone Number
           </label>
           <div className="relative">
-            <Phone className="h-4 w-4 text-market-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Phone className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               id="phone"
               name="phone"
@@ -115,19 +118,19 @@ export default function RegisterPage() {
               required
               value={formData.phone}
               onChange={handleChange}
-              placeholder="+91 98765 43210"
-              className="w-full rounded-lg bg-market-bg border border-slate-700 focus:border-market-blue focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-market-text placeholder:text-slate-500"
+              placeholder="Phone Number (+91 ...)"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="password" className="block text-xs font-medium text-market-muted mb-1.5">
+            <label htmlFor="password" className="sr-only">
               Password
             </label>
             <div className="relative">
-              <Lock className="h-4 w-4 text-market-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="password"
                 name="password"
@@ -137,21 +140,18 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Min 6 chars"
-                className="w-full rounded-lg bg-market-bg border border-slate-700 focus:border-market-blue focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-market-text placeholder:text-slate-500"
+                placeholder="Password"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-xs font-medium text-market-muted mb-1.5"
-            >
+            <label htmlFor="confirmPassword" className="sr-only">
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="h-4 w-4 text-market-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="confirmPassword"
                 name="confirmPassword"
@@ -161,8 +161,8 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                placeholder="Repeat password"
-                className="w-full rounded-lg bg-market-bg border border-slate-700 focus:border-market-blue focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-market-text placeholder:text-slate-500"
+                placeholder="Confirm"
+                className={inputClass}
               />
             </div>
           </div>
@@ -171,17 +171,23 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-market-green hover:bg-green-500 disabled:opacity-60 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer"
         >
-          {submitting ? 'Creating Account...' : 'Create Customer Account'}
+          {submitting ? 'Creating Account...' : 'Register'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-market-muted">
+      <p className="mt-5 text-center text-xs text-[#6B7280]">
         Already have an account?{' '}
-        <Link to="/login" className="text-market-blue hover:underline font-medium">
-          Sign in instead
+        <Link to="/login" className="text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline font-bold">
+          Login
+        </Link>
+      </p>
+
+      <p className="mt-2 text-center text-[11.5px]">
+        <Link to="/tv" className="text-[#6D3FE0] hover:underline font-medium">
+          Open Public Live TV Market Board
         </Link>
       </p>
     </AuthLayout>

@@ -48,3 +48,35 @@ export const getMe = async (req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * PATCH /api/auth/me
+ */
+export const updateMe = async (req, res, next) => {
+  try {
+    const user = await authService.updateUserProfile(req.user._id, req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Profile updated successfully',
+      data: { user },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * PATCH /api/auth/password
+ */
+export const changePassword = async (req, res, next) => {
+  try {
+    await authService.changeUserPassword(req.user._id, req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Password changed successfully',
+      data: {},
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

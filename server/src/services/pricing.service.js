@@ -8,6 +8,7 @@ import Product from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { evaluateProductDemand } from './demand.service.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
+import { emitPriceBreakTriggered, emitPriceUpdated } from '../sockets/socket.js';
 
 const ensureValidObjectId = (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -78,6 +79,10 @@ export const ensurePriceConfigForProduct = async (product) => {
         manualPriceBreak: true,
         priceBreakTarget: defaultBreakTarget,
         cooldownMinutes: 5,
+        continuousPurchaseEnabled: true,
+        continuousPurchaseAmount: null,
+        continuousPurchaseOrderCount: 2,
+        continuousPurchaseWindowMinutes: 10,
       },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -137,6 +142,25 @@ const applyPriceChange = async ({
     triggeredBy,
   });
 
+  const delta = roundCurrency(boundedPrice - previousPrice);
+  const pricePayload = {
+    productId: product._id.toString(),
+    name: product.name,
+    previousPrice,
+    newPrice: boundedPrice,
+    delta,
+    direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral',
+    changeType,
+    demandState,
+    reason,
+    createdAt: historyEntry.createdAt,
+  };
+
+  emitPriceUpdated(pricePayload);
+  if (changeType === 'MANUAL_PRICE_BREAK' || changeType === 'AUTO_PRICE_BREAK') {
+    emitPriceBreakTriggered(pricePayload);
+  }
+
   return { changed: true, product, config, historyEntry };
 };
 
@@ -161,17 +185,25 @@ export const evaluateAndAdjustPrice = async (
   }
   await ensurePriceConfigForProduct(productDoc);
 
-  const { demandEvent, config, product, inventory } = await evaluateProductDemand(productId, {
-    simulatedPurchases,
-    simulatedBottles,
-    evaluatedBy,
-  });
+  const { demandEvent, config, product, inventory, continuousMeta } = await evaluateProductDemand(
+    productId,
+    {
+      simulatedPurchases,
+      simulatedBottles,
+      evaluatedBy,
+    }
+  );
 
+  const isContinuousOrderIncrease =
+    evaluatedBy === 'ORDER_EVENT' && Boolean(continuousMeta?.isContinuousPurchasing);
   const regimeFlipped = demandEvent.demandState !== demandEvent.previousDemandState;
   const allowInventoryRegimeFlip = evaluatedBy === 'INVENTORY_EVENT' && regimeFlipped;
+  const allowOrderEscalation =
+    evaluatedBy === 'ORDER_EVENT' &&
+    (isContinuousOrderIncrease || (regimeFlipped && demandEvent.demandState === 'HIGH'));
 
   const cooldown = getCooldownStatus(config);
-  if (!ignoreCooldown && !allowInventoryRegimeFlip && cooldown.active) {
+  if (!ignoreCooldown && !allowInventoryRegimeFlip && !allowOrderEscalation && cooldown.active) {
     return {
       changed: false,
       cooldownActive: true,
@@ -185,6 +217,8 @@ export const evaluateAndAdjustPrice = async (
   }
 
   const currentPrice = product.currentPrice;
+  const piecesSold =
+    continuousMeta?.piecesSold ?? (inventory.soldStock ?? 0) + (inventory.reservedStock ?? 0);
   let targetPrice = currentPrice;
   let changeType = null;
   let reason = '';
@@ -202,11 +236,16 @@ export const evaluateAndAdjustPrice = async (
     changeType = 'AUTO_PRICE_BREAK';
     reason = `Automatic price break triggered (${demandEvent.demandState} demand, ${inventory.availableStock} bottles available)`;
   } else if (demandEvent.demandState === 'HIGH' && currentPrice < product.maxPrice) {
-    targetPrice = Math.min(product.maxPrice, roundCurrency(currentPrice + config.increaseAmount));
+    const stepAmount = isContinuousOrderIncrease
+      ? config.continuousPurchaseAmount ?? config.increaseAmount
+      : config.increaseAmount;
+    targetPrice = Math.min(product.maxPrice, roundCurrency(currentPrice + stepAmount));
     changeType = 'AUTO_INCREASE';
-    reason =
-      inventory.availableStock <= config.lowStockThreshold
-        ? `Low stock scarcity (${inventory.availableStock} bottles left ≤ threshold ${config.lowStockThreshold})`
+    const actualDelta = roundCurrency(targetPrice - currentPrice);
+    reason = isContinuousOrderIncrease
+      ? `Continuous purchases (${continuousMeta.recentOrderCount} orders in ${continuousMeta.continuousWindowMinutes}m, ${piecesSold} sold) — increased by ₹${actualDelta}`
+      : inventory.availableStock <= config.lowStockThreshold
+        ? `Low stock from high sales (${piecesSold} sold, ${inventory.availableStock} bottles left ≤ threshold ${config.lowStockThreshold})`
         : `High demand (${demandEvent.bottlesSold} bottles sold in ${config.evaluationWindowMinutes}m, stock: ${inventory.availableStock})`;
   } else if (
     demandEvent.demandState === 'LOW' &&
@@ -596,6 +635,11 @@ export const getCombinedMarketOverview = async (limit = 40) => {
     const hist = (histByProduct.get(idStr) || []).slice(-25);
     const latest = hist[hist.length - 1] || null;
     const delta = latest ? roundCurrency(latest.newPrice - latest.previousPrice) : 0;
+    const availableStock = inv?.availableStock ?? 0;
+    const lowStockThreshold = inv?.lowStockThreshold ?? 10;
+    const isLowStock = availableStock <= lowStockThreshold;
+    const piecesSold = (inv?.soldStock ?? 0) + (inv?.reservedStock ?? 0);
+    const demandState = isLowStock ? 'HIGH' : cfg?.currentDemandState || 'NORMAL';
 
     return {
       _id: p._id,
@@ -605,11 +649,12 @@ export const getCombinedMarketOverview = async (limit = 40) => {
       currentPrice: p.currentPrice,
       minPrice: p.minPrice,
       maxPrice: p.maxPrice,
-      demandState: cfg?.currentDemandState || 'NORMAL',
+      demandState,
       delta,
       direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral',
-      availableStock: inv?.availableStock ?? 0,
-      isLowStock: (inv?.availableStock ?? 0) <= (inv?.lowStockThreshold ?? 10),
+      availableStock,
+      piecesSold,
+      isLowStock,
       history: hist,
     };
   });

@@ -84,6 +84,27 @@ const priceConfigSchema = new mongoose.Schema(
       min: [0, 'Cooldown minutes cannot be negative'],
       default: 5,
     },
+    continuousPurchaseEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    continuousPurchaseAmount: {
+      type: Number,
+      min: [0.5, 'Continuous purchase increase amount must be positive'],
+      default: null,
+    },
+    continuousPurchaseOrderCount: {
+      type: Number,
+      required: true,
+      min: [1, 'Continuous purchase order count must be at least 1'],
+      default: 2,
+    },
+    continuousPurchaseWindowMinutes: {
+      type: Number,
+      required: true,
+      min: [1, 'Continuous purchase window must be at least 1 minute'],
+      default: 10,
+    },
     currentDemandState: {
       type: String,
       enum: DEMAND_STATES,

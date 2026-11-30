@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Inventory from '../models/Inventory.js';
 import Product from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
+import { emitInventoryUpdated } from '../sockets/socket.js';
 
 const ensureValidObjectId = (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -162,10 +163,12 @@ export const addStock = async ({
 
   await syncPriceAfterStockChange(productId, userId);
 
-  return Inventory.findOne({ productId }).populate(
+  const refreshed = await Inventory.findOne({ productId }).populate(
     'productId',
     'name category image currentPrice status'
   );
+  emitInventoryUpdated(refreshed);
+  return refreshed;
 };
 
 /**
@@ -228,10 +231,12 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
     await syncPriceAfterStockChange(productId, userId);
 
-    return Inventory.findOne({ productId }).populate(
+    const refreshed = await Inventory.findOne({ productId }).populate(
       'productId',
       'name category image currentPrice status'
     );
+    emitInventoryUpdated(refreshed);
+    return refreshed;
   }
 
   const setFields = {};
@@ -283,10 +288,12 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
   await syncPriceAfterStockChange(productId, userId);
 
-  return Inventory.findOne({ productId }).populate(
+  const refreshed = await Inventory.findOne({ productId }).populate(
     'productId',
     'name category image currentPrice status'
   );
+  emitInventoryUpdated(refreshed);
+  return refreshed;
 };
 
 /**
@@ -295,7 +302,7 @@ export const updateInventory = async (productId, payload, userId = null) => {
  */
 export const reserveStockForItems = async (
   items,
-  { userId = null, orderId = '', session = null } = {}
+  { userId = null, orderId = '', session = null, skipPriceSync = false } = {}
 ) => {
   const reservedRecords = [];
 
@@ -355,10 +362,14 @@ export const reserveStockForItems = async (
         );
       }
 
-      reservedRecords.push({ productId: item.productId, quantity: item.quantity });
+      reservedRecords.push({ productId: item.productId, quantity: item.quantity, updated });
     }
 
-    if (!session) {
+    for (const rec of reservedRecords) {
+      emitInventoryUpdated(rec.updated);
+    }
+
+    if (!session && !skipPriceSync) {
       await Promise.all(
         reservedRecords.map((rec) => syncPriceAfterStockChange(rec.productId, userId))
       );
@@ -434,6 +445,7 @@ export const releaseReservedStockForItems = async (
     }
 
     released.push(updated);
+    emitInventoryUpdated(updated);
   }
 
   if (!session) {
@@ -501,6 +513,7 @@ export const fulfillReservedStockForItems = async (
     }
 
     fulfilled.push(updated);
+    emitInventoryUpdated(updated);
   }
 
   return fulfilled;

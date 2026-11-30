@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Info, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
-import beverageShowcaseImg from '../../assets/beverage-showcase.jpg';
 import styles from './LoginPage.module.css';
 
 const REMEMBERED_EMAIL_KEY = 'snack_exchange_remembered_email';
@@ -124,8 +123,21 @@ export default function LoginPage() {
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.loginCard}>
-        {/* Left Panel: Brand / Visual Side */}
+        {/* Left Panel: Full-Background Video Visual Side */}
         <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
+          <div className={styles.showcaseWrap}>
+            <video
+              src={encodeURI('/images/Beverage_bottles_commercial_anim\u2026_e7f7259e_1080p.mp4')}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className={styles.showcaseImage}
+              aria-label="Snack Exchange beverage market showcase video"
+            />
+          </div>
+          <div className={styles.promoOverlay} aria-hidden="true" />
+
           <div className={styles.promoContent}>
             <h2 className={styles.promoHeading}>
               Trade Beverages.
@@ -136,14 +148,6 @@ export default function LoginPage() {
               Explore the beverage market, buy and sell shares in real-time.
             </p>
             <div className={styles.promoDivider} />
-          </div>
-
-          <div className={styles.showcaseWrap}>
-            <img
-              src={beverageShowcaseImg}
-              alt="Cola, orange juice and green drink bottles with ice and fruit splash"
-              className={styles.showcaseImage}
-            />
           </div>
         </section>
 

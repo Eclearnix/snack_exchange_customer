@@ -74,6 +74,10 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
+  const updateLocalUser = useCallback((nextUser) => {
+    setUser(nextUser);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -84,8 +88,9 @@ export function AuthProvider({ children }) {
       register,
       logout,
       refreshUser: hydrateSession,
+      updateLocalUser,
     }),
-    [user, token, loading, login, register, logout, hydrateSession]
+    [user, token, loading, login, register, logout, hydrateSession, updateLocalUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

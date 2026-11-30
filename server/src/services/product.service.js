@@ -19,6 +19,9 @@ const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistory
   const productObj = productDoc.toJSON ? productDoc.toJSON() : { ...productDoc };
   const availableStock = inventoryDoc?.availableStock ?? 0;
   const lowStockThreshold = inventoryDoc?.lowStockThreshold ?? 10;
+  const piecesSold = (inventoryDoc?.soldStock ?? 0) + (inventoryDoc?.reservedStock ?? 0);
+  const isLowStock = availableStock > 0 && availableStock <= lowStockThreshold;
+  const demandState = availableStock <= lowStockThreshold ? 'HIGH' : configDoc?.currentDemandState || 'NORMAL';
 
   const delta = latestHistoryDoc
     ? Math.round((latestHistoryDoc.newPrice - latestHistoryDoc.previousPrice) * 100) / 100
@@ -29,12 +32,13 @@ const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistory
     stock: {
       availableStock,
       lowStockThreshold,
+      piecesSold,
       inStock: availableStock > 0,
-      isLowStock: availableStock > 0 && availableStock <= lowStockThreshold,
+      isLowStock,
       isOutOfStock: availableStock === 0,
     },
     pricing: {
-      demandState: configDoc?.currentDemandState || 'NORMAL',
+      demandState,
       delta,
       direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral',
       lastChangeType: latestHistoryDoc?.changeType || 'INITIAL',

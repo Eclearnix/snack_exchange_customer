@@ -10,6 +10,7 @@ import {
   reserveStockForItems,
 } from './inventory.service.js';
 import { evaluateAndAdjustPrice } from './pricing.service.js';
+import { emitNewOrder, emitOrderStatusUpdated } from '../sockets/socket.js';
 
 const ensureValidObjectId = (id, label = 'Order ID') => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -122,9 +123,11 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
   const orderId = new mongoose.Types.ObjectId();
 
   // Atomically reserve stock (throws 400 and rolls back if any item lacks stock)
+  // Skip pre-order price sync here because triggerOrderDemandEvaluation runs right after Order.create
   await reserveStockForItems(snapshotItems, {
     userId: customerId,
     orderId: orderId.toString(),
+    skipPriceSync: true,
   });
 
   try {
@@ -161,7 +164,12 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
 
     await triggerOrderDemandEvaluation(snapshotItems, customerId);
 
-    return Order.findById(order._id).populate('customerId', 'name email phone');
+    const populatedOrder = await Order.findById(order._id).populate(
+      'customerId',
+      'name email phone'
+    );
+    emitNewOrder(populatedOrder);
+    return populatedOrder;
   } catch (error) {
     // Release stock if Order or Transaction creation failed after reservation
     await releaseReservedStockForItems(snapshotItems, {
@@ -238,7 +246,12 @@ export const cancelCustomerOrder = async (customerId, orderId, { reason = '' } =
     { $set: { status: 'cancelled' } }
   );
 
-  return Order.findById(order._id).populate('customerId', 'name email phone');
+  const updatedOrder = await Order.findById(order._id).populate(
+    'customerId',
+    'name email phone'
+  );
+  emitOrderStatusUpdated(updatedOrder);
+  return updatedOrder;
 };
 
 /**
@@ -329,5 +342,10 @@ export const updateOwnerOrderStatus = async (
     await order.save();
   }
 
-  return Order.findById(order._id).populate('customerId', 'name email phone');
+  const updatedOrder = await Order.findById(order._id).populate(
+    'customerId',
+    'name email phone'
+  );
+  emitOrderStatusUpdated(updatedOrder);
+  return updatedOrder;
 };

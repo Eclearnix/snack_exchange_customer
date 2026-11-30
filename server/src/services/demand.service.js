@@ -5,9 +5,11 @@ import PriceConfig from '../models/PriceConfig.js';
 import Product from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
+import { emitDemandUpdated } from '../sockets/socket.js';
 
 /**
- * Pure demand classification based on sales volume, threshold, and available inventory.
+ * Pure demand classification based on sales volume, continuous orders, and available inventory.
+ * Low stock denotes a high number of pieces sold, so scarce inventory always signals HIGH demand.
  */
 export const classifyDemandState = ({
   bottlesSold,
@@ -15,11 +17,12 @@ export const classifyDemandState = ({
   salesThreshold,
   lowDemandThreshold,
   lowStockThreshold,
+  continuousBuying = false,
 }) => {
   const highVolume = bottlesSold >= salesThreshold;
   const scarceInventory = availableInventory <= lowStockThreshold;
 
-  if (highVolume || scarceInventory) {
+  if (highVolume || scarceInventory || continuousBuying) {
     return 'HIGH';
   }
 
@@ -28,6 +31,23 @@ export const classifyDemandState = ({
   }
 
   return 'NORMAL';
+};
+
+/**
+ * Count recent non-cancelled orders containing this product within the continuous purchase window.
+ */
+export const getContinuousOrderCount = async (productId, windowMinutes = 10) => {
+  const OrderModel = mongoose.models.Order;
+  if (!OrderModel) {
+    return 0;
+  }
+
+  const windowStart = new Date(Date.now() - Math.max(1, windowMinutes) * 60 * 1000);
+  return OrderModel.countDocuments({
+    createdAt: { $gte: windowStart },
+    orderStatus: { $in: ['confirmed', 'ready_for_collection', 'completed'] },
+    'items.productId': productId,
+  });
 };
 
 /**
@@ -123,7 +143,20 @@ export const evaluateProductDemand = async (
 
   const previousDemandState = config.currentDemandState || 'NORMAL';
   const availableInventory = inventory.availableStock;
+  const piecesSold = (inventory.soldStock ?? 0) + (inventory.reservedStock ?? 0);
   const salesVelocity = Number((bottlesSold / Math.max(windowMinutes, 1)).toFixed(3));
+
+  const continuousEnabled = config.continuousPurchaseEnabled ?? true;
+  const continuousThreshold = config.continuousPurchaseOrderCount ?? 2;
+  const continuousWindowMinutes = config.continuousPurchaseWindowMinutes ?? 10;
+  const recentOrderCount =
+    evaluatedBy === 'ORDER_EVENT' && continuousEnabled
+      ? await getContinuousOrderCount(productId, continuousWindowMinutes)
+      : 0;
+  const isContinuousPurchasing =
+    evaluatedBy === 'ORDER_EVENT' &&
+    continuousEnabled &&
+    recentOrderCount >= continuousThreshold;
 
   const demandState = classifyDemandState({
     bottlesSold,
@@ -131,7 +164,7 @@ export const evaluateProductDemand = async (
     salesThreshold: config.salesThreshold,
     lowDemandThreshold: config.lowDemandThreshold,
     lowStockThreshold: config.lowStockThreshold,
-    previousDemandState,
+    continuousBuying: isContinuousPurchasing,
   });
 
   const demandEvent = await DemandEvent.create({
@@ -151,10 +184,31 @@ export const evaluateProductDemand = async (
   config.lastEvaluatedAt = new Date();
   await config.save();
 
+  emitDemandUpdated({
+    productId: product._id.toString(),
+    name: product.name,
+    demandState,
+    previousDemandState,
+    purchaseCount,
+    bottlesSold,
+    piecesSold,
+    availableInventory,
+    salesVelocity,
+    evaluatedAt: config.lastEvaluatedAt,
+  });
+
   return {
     demandEvent,
     config,
     product,
     inventory,
+    continuousMeta: {
+      enabled: continuousEnabled,
+      recentOrderCount,
+      continuousThreshold,
+      continuousWindowMinutes,
+      isContinuousPurchasing,
+      piecesSold,
+    },
   };
 };

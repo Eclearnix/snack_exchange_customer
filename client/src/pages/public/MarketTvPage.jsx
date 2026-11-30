@@ -1,31 +1,75 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CupSoda,
-  LineChart as LineChartIcon,
+  Activity,
+  BarChart3,
+  CandlestickChart,
+  Layers,
   Maximize2,
   Minimize2,
-  Smartphone,
+  SlidersHorizontal,
+  TrendingUp,
+  Zap,
 } from 'lucide-react';
-import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
-import TvSparkline from '../../components/charts/TvSparkline';
+import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
+import OscillatorChart from '../../components/charts/OscillatorChart';
+import { useSocket } from '../../hooks/useSocket';
 import { getMarketOverview } from '../../services/pricing.service';
+import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
 
-const REFRESH_INTERVAL_SEC = 10;
+const REFRESH_INTERVAL_SEC = 30;
+
+/**
+ * Convert the multi-beverage combinedSeries into a composite Beverage Index OHLC history
+ * so the main left chart displays real market-wide bullish/bearish candlesticks.
+ */
+const buildIndexHistory = (products = [], combinedSeries = []) => {
+  if (!products.length || !combinedSeries.length) return [];
+
+  let prevAvg = null;
+  return combinedSeries.map((pt) => {
+    let sum = 0;
+    let count = 0;
+    for (const p of products) {
+      if (typeof pt[p.name] === 'number') {
+        sum += pt[p.name];
+        count += 1;
+      }
+    }
+    const avg = count ? Math.round((sum / count) * 100) / 100 : 25;
+    const open = prevAvg ?? avg;
+    prevAvg = avg;
+    return {
+      previousPrice: open,
+      newPrice: avg,
+      createdAt: pt.timestamp || new Date().toISOString(),
+      reason: 'Composite Beverage Index',
+      changeType: 'BEV-IDX',
+    };
+  });
+};
 
 export default function MarketTvPage() {
+  const { socket, connected: socketConnected } = useSocket();
   const [overview, setOverview] = useState(null);
+  const [selectedId, setSelectedId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [liveFlash, setLiveFlash] = useState('');
   const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
-  const [showCombinedChart, setShowCombinedChart] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const loadMarket = useCallback(async () => {
     try {
       const response = await getMarketOverview(40);
-      setOverview(response.data);
+      const data = response.data;
+      setOverview(data);
+      setSelectedId((curr) =>
+        curr && data?.products?.some((p) => p._id === curr)
+          ? curr
+          : data?.products?.[0]?._id || ''
+      );
       setError('');
     } catch (err) {
       setError(err.message);
@@ -50,6 +94,128 @@ export default function MarketTvPage() {
     return () => clearInterval(secTimer);
   }, [loadMarket]);
 
+  // Real-time Socket.IO market updates
+  useEffect(() => {
+    if (!socket) return undefined;
+
+    const handlePriceUpdated = (payload) => {
+      setOverview((prev) => {
+        if (!prev) return prev;
+
+        const nextProducts = (prev.products || []).map((p) => {
+          if (p._id !== payload.productId) return p;
+          const nextHist = [
+            ...(p.history || []),
+            {
+              _id: `tv-${Date.now()}`,
+              previousPrice: payload.previousPrice,
+              newPrice: payload.newPrice,
+              changeType: payload.changeType,
+              reason: payload.reason,
+              createdAt: payload.createdAt || new Date().toISOString(),
+            },
+          ].slice(-30);
+
+          return {
+            ...p,
+            currentPrice: payload.newPrice,
+            delta: payload.delta,
+            direction: payload.direction,
+            demandState: payload.demandState || p.demandState,
+            history: nextHist,
+          };
+        });
+
+        const lastPoint = prev.combinedSeries?.[prev.combinedSeries.length - 1] || {};
+        const dt = new Date(payload.createdAt || Date.now());
+        const nextPoint = {
+          ...lastPoint,
+          timestamp: dt.toISOString(),
+          time: dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          fullTime: dt.toLocaleString('en-IN'),
+          [payload.name]: payload.newPrice,
+        };
+
+        const movementEntry = {
+          _id: `mov-${Date.now()}`,
+          productId: payload.productId,
+          productName: payload.name,
+          previousPrice: payload.previousPrice,
+          newPrice: payload.newPrice,
+          delta: payload.delta,
+          changeType: payload.changeType,
+          reason: payload.reason,
+          createdAt: payload.createdAt || new Date().toISOString(),
+        };
+
+        return {
+          ...prev,
+          products: nextProducts,
+          combinedSeries: [...(prev.combinedSeries || []), nextPoint].slice(-45),
+          recentMovements: [movementEntry, ...(prev.recentMovements || [])].slice(0, 12),
+        };
+      });
+    };
+
+    const handlePriceBreak = (payload) => {
+      setLiveFlash(
+        `PRICE BREAK • ${payload.name} ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`
+      );
+      setTimeout(() => setLiveFlash(''), 9000);
+    };
+
+    const handleInventoryUpdated = (payload) => {
+      setOverview((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          products: (prev.products || []).map((p) =>
+            p._id === payload.productId
+              ? {
+                  ...p,
+                  availableStock: payload.availableStock,
+                  piecesSold: payload.piecesSold ?? p.piecesSold ?? 0,
+                  isLowStock: payload.isLowStock || payload.isOutOfStock,
+                  demandState:
+                    payload.isLowStock || payload.isOutOfStock ? 'HIGH' : p.demandState,
+                }
+              : p
+          ),
+        };
+      });
+    };
+
+    const handleDemandUpdated = (payload) => {
+      setOverview((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          products: (prev.products || []).map((p) =>
+            p._id === payload.productId
+              ? {
+                  ...p,
+                  demandState: payload.demandState,
+                  piecesSold: payload.piecesSold ?? p.piecesSold ?? 0,
+                }
+              : p
+          ),
+        };
+      });
+    };
+
+    socket.on('priceUpdated', handlePriceUpdated);
+    socket.on('priceBreakTriggered', handlePriceBreak);
+    socket.on('inventoryUpdated', handleInventoryUpdated);
+    socket.on('demandUpdated', handleDemandUpdated);
+
+    return () => {
+      socket.off('priceUpdated', handlePriceUpdated);
+      socket.off('priceBreakTriggered', handlePriceBreak);
+      socket.off('inventoryUpdated', handleInventoryUpdated);
+      socket.off('demandUpdated', handleDemandUpdated);
+    };
+  }, [socket]);
+
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
@@ -68,217 +234,332 @@ export default function MarketTvPage() {
   const combinedSeries = overview?.combinedSeries || [];
   const recentMovements = overview?.recentMovements || [];
 
-  const formattedCountdown = `00:${String(countdown).padStart(2, '0')}`;
-  const midpoint = Math.ceil(products.length / 2);
-  const leftColumn = products.slice(0, midpoint);
-  const rightColumn = products.slice(midpoint);
+  const focusedProduct =
+    products.find((p) => p._id === selectedId) || products[0] || null;
 
-  const tickerItems =
-    recentMovements.length > 0
-      ? recentMovements.map(
-          (m) =>
-            `${m.productName} ${m.delta > 0 ? '▲' : m.delta < 0 ? '▼' : '•'} ${formatINR(m.newPrice)} (${m.reason})`
-        )
-      : products.map(
-          (p) =>
-            `${p.name} trading at ${formatINR(p.currentPrice)} (${p.availableStock} bottles in stock • ${p.demandState} DEMAND)`
-        );
-
-  const renderBoardColumn = (columnItems) => (
-    <div className="flex flex-col divide-y divide-slate-800/90">
-      {/* Column Header Bar */}
-      <div className="grid grid-cols-12 items-center bg-[#38BDF8] text-slate-950 font-bold text-xs sm:text-sm tracking-wider uppercase px-4 py-2">
-        <div className="col-span-5">Item Name</div>
-        <div className="col-span-4 text-center">Price</div>
-        <div className="col-span-3 text-right pr-2">Chart</div>
-      </div>
-
-      {/* Beverage Rows */}
-      {columnItems.map((product, idx) => {
-        const isUp = product.direction === 'up';
-        const isDown = product.direction === 'down';
-        const rowBg = idx % 2 === 0 ? 'bg-[#090D14]' : 'bg-[#0E141F]';
-        const priceColor = isUp
-          ? 'text-market-green'
-          : isDown
-            ? 'text-market-red'
-            : 'text-market-text';
-
-        return (
-          <div
-            key={product._id}
-            className={`grid grid-cols-12 items-center gap-2 px-4 py-4 ${rowBg} min-h-[96px]`}
-          >
-            {/* Item Name */}
-            <div className="col-span-5 pr-2">
-              <p className="text-base sm:text-xl font-semibold text-market-text tracking-tight">
-                {product.name}
-              </p>
-              <p className="text-[11px] font-mono text-market-muted mt-0.5">
-                {product.availableStock > 0
-                  ? `${product.availableStock} left • ${product.demandState}`
-                  : 'OUT OF STOCK'}
-              </p>
-            </div>
-
-            {/* Price & Delta */}
-            <div className={`col-span-4 flex items-center justify-center gap-2 font-mono ${priceColor}`}>
-              <span className="text-lg sm:text-2xl font-bold">
-                {formatINR(product.currentPrice)}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-xs sm:text-sm font-semibold">
-                {isUp ? '▲' : isDown ? '▼' : ''}
-                {formatINR(Math.abs(product.delta || 0))}
-              </span>
-            </div>
-
-            {/* Mini Sparkline Chart */}
-            <div className="col-span-3">
-              <TvSparkline
-                history={product.history || []}
-                minPrice={product.minPrice}
-                maxPrice={product.maxPrice}
-                currentPrice={product.currentPrice}
-              />
-            </div>
-          </div>
-        );
-      })}
-    </div>
+  const indexHistory = useMemo(
+    () => buildIndexHistory(products, combinedSeries),
+    [products, combinedSeries]
   );
 
+  const avgIndexPrice =
+    products.length > 0
+      ? Math.round(
+          (products.reduce((s, p) => s + p.currentPrice, 0) / products.length) * 100
+        ) / 100
+      : 25;
+
+  const sectorCards = useMemo(() => {
+    if (recentMovements.length > 0) {
+      return recentMovements.slice(0, 4).map((m) => ({
+        id: m._id,
+        headline: `${m.productName.toUpperCase()} ${m.delta >= 0 ? 'WENT UP' : 'DROPPED'} TO ${formatINR(m.newPrice)} (${m.delta >= 0 ? `+₹${m.delta}` : `-₹${Math.abs(m.delta)}`})`,
+        subtext: m.reason || `${m.changeType.replaceAll('_', ' ')}`,
+        positive: m.delta >= 0,
+      }));
+    }
+
+    return products.slice(0, 4).map((p) => ({
+      id: p._id,
+      headline: `${p.name.toUpperCase()} PRICE NOW: ${formatINR(p.currentPrice)}`,
+      subtext: `${p.piecesSold ?? 0} sold • ${p.availableStock} left (${
+        p.isLowStock || p.demandState === 'HIGH'
+          ? 'Low Stock = High Demand'
+          : p.demandState === 'LOW'
+            ? 'Plenty Available'
+            : 'Normal Demand'
+      })`,
+      positive: p.direction !== 'down',
+    }));
+  }, [recentMovements, products]);
+
   return (
-    <div className="min-h-screen bg-[#05070B] text-market-text flex flex-col justify-between select-none">
+    <div className="min-h-screen bg-[#070D17] text-slate-100 flex flex-col select-none">
       {/* Top Broadcast Header */}
-      <header className="bg-[#0B1018] border-b border-slate-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        {/* Left Brand */}
+      <header className="bg-[#0B121E] border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center">
-            <CupSoda className="h-6 w-6 text-sky-400" />
-          </div>
-          <div>
-            <h1 className="text-base sm:text-lg font-bold leading-tight text-white">
-              Snack Exchange
-            </h1>
-            <p className="text-xs text-slate-300 leading-tight">
-              Beverage &amp; Refreshment Market
-            </p>
-          </div>
-        </div>
-
-        {/* Center Countdown Banner */}
-        <div className="flex items-center gap-3 bg-[#38BDF8] text-slate-950 px-5 py-1.5 rounded-md shadow-lg">
-          <span className="text-xs sm:text-sm font-extrabold tracking-wider uppercase">
-            Price Change
+          <span className="text-base sm:text-xl font-extrabold tracking-wide uppercase text-white">
+            Beverage Sector Dashboard
           </span>
-          <span className="bg-[#05070B] text-white font-mono text-lg sm:text-xl font-bold px-2.5 py-0.5 rounded">
-            {formattedCountdown}
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-[#22C55E]/40 bg-[#22C55E]/10 text-[11px] font-bold uppercase tracking-wider text-[#22C55E]">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                socketConnected ? 'bg-[#22C55E] animate-pulse' : 'bg-amber-400'
+              }`}
+            />
+            Market Open
           </span>
         </div>
 
-        {/* Right Mobile URL & Quick Controls */}
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 text-right">
-            <div>
-              <p className="text-[11px] text-slate-300 leading-tight">Order on your mobile at</p>
-              <p className="text-xs font-mono font-semibold text-white">
-                {typeof window !== 'undefined' ? window.location.host : 'localhost:5173'}
-              </p>
-            </div>
-            <Smartphone className="h-6 w-6 text-slate-200" />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowCombinedChart((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
-              showCombinedChart
-                ? 'bg-sky-500/20 border-sky-400 text-sky-300'
-                : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
-            }`}
-          >
-            <LineChartIcon className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">
-              {showCombinedChart ? 'Hide Overall' : 'Overall Chart'}
-            </span>
-          </button>
-
+          <span className="hidden sm:inline text-xs font-mono text-slate-400">
+            Sync in <strong className="text-white">00:{String(countdown).padStart(2, '0')}</strong>
+          </span>
           <button
             type="button"
             onClick={toggleFullscreen}
-            title="Toggle TV Fullscreen"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:text-white cursor-pointer"
+            title="Fullscreen TV Mode"
+            className="p-1.5 rounded bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
           >
-            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
-
           <Link
             to="/login"
-            className="px-3 py-1.5 rounded bg-market-blue hover:bg-blue-500 text-xs font-semibold text-white"
+            className="px-3.5 py-1.5 rounded bg-[#6D3FE0] hover:bg-[#5B2BD6] text-xs font-bold text-white"
           >
-            Order
+            Order on Mobile
           </Link>
         </div>
       </header>
 
-      {/* Main Trading Board */}
-      <main className="flex-1 flex flex-col">
-        {error && (
-          <div className="m-4 rounded-lg bg-market-red/10 border border-market-red/30 p-3 text-xs text-red-300">
-            {error}
-          </div>
-        )}
+      {liveFlash && (
+        <div className="bg-[#6D3FE0]/20 border-b border-[#6D3FE0]/40 px-4 py-1.5 text-center text-xs font-bold text-violet-200 flex items-center justify-center gap-2">
+          <Zap className="h-3.5 w-3.5 text-[#22C55E]" />
+          <span>{liveFlash}</span>
+        </div>
+      )}
 
-        {loading && !overview ? (
-          <div className="flex-1 flex items-center justify-center text-sm text-market-muted">
-            Loading Snack Exchange TV Board...
-          </div>
-        ) : (
-          <>
-            {/* 2-Column Drink Exchange Style Board */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-slate-800 border-b border-slate-800">
-              {renderBoardColumn(leftColumn)}
-              {renderBoardColumn(rightColumn.length > 0 ? rightColumn : [])}
+      {/* Main Terminal Body */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left Vertical TradingView Tool Rail */}
+        <aside className="hidden md:flex w-11 bg-[#0B121E] border-r border-slate-800 flex-col items-center py-4 gap-5 text-slate-400 shrink-0">
+          <CandlestickChart className="h-4 w-4 text-sky-400" />
+          <TrendingUp className="h-4 w-4 hover:text-white" />
+          <BarChart3 className="h-4 w-4 hover:text-white" />
+          <Activity className="h-4 w-4 hover:text-white" />
+          <Layers className="h-4 w-4 hover:text-white" />
+          <SlidersHorizontal className="h-4 w-4 hover:text-white" />
+        </aside>
+
+        {/* Center + Right Workspace */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Sub-Title & Toolbar */}
+          <div className="bg-[#0B121E] border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <h2 className="text-sm sm:text-base font-bold uppercase tracking-wide text-slate-100">
+                Snack Exchange Beverage Market Dashboard
+              </h2>
+              <span className="hidden lg:inline text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                BEV-IDX • INR
+              </span>
             </div>
 
-            {/* Optional Single Overall Multi-Beverage Chart */}
-            {showCombinedChart && (
-              <div className="bg-[#090D14] border-b border-slate-800 p-4 sm:p-6">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-sky-400">
-                    Overall Multi-Beverage Market Chart
-                  </h2>
-                  <span className="text-xs font-mono text-market-muted">
-                    All Active Beverages Combined
-                  </span>
-                </div>
-                <CombinedMarketChart
-                  products={products}
-                  combinedSeries={combinedSeries}
-                  height={240}
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {products.map((p) => (
+                <button
+                  key={p._id}
+                  type="button"
+                  onClick={() => setSelectedId(p._id)}
+                  className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                    focusedProduct?._id === p._id
+                      ? 'bg-[#6D3FE0] text-white'
+                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {p.name.slice(0, 4).toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {error && (
+            <div className="m-3 rounded bg-red-950/60 border border-red-700 px-3 py-2 text-xs text-red-200">
+              {error}
+            </div>
+          )}
+
+          {loading && !overview ? (
+            <div className="flex-1 flex items-center justify-center text-sm text-slate-400">
+              Loading Beverage Sector Dashboard...
+            </div>
+          ) : (
+            <div className="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-2.5 p-2.5">
+              {/* Left Primary Composite Chart (6 cols) */}
+              <div className="xl:col-span-6 min-h-[360px]">
+                <StockCandlestickChart
+                  title="All Drinks Average Price"
+                  history={indexHistory}
+                  currentPrice={avgIndexPrice}
+                  height={370}
+                  showVolume
                 />
               </div>
-            )}
-          </>
-        )}
-      </main>
 
-      {/* Bottom SXN Scrolling Ticker */}
-      <footer className="bg-white text-slate-950 border-t-2 border-sky-400 flex items-center overflow-hidden h-10">
-        <div className="bg-[#0B1018] text-sky-400 font-black italic tracking-tighter px-4 h-full flex items-center text-lg border-r-2 border-sky-400 shrink-0 z-10">
-          SXN
+              {/* Center Stacked Charts (3 cols) */}
+              <div className="xl:col-span-3 flex flex-col gap-2.5">
+                <div className="flex-1 min-h-[195px]">
+                  <StockCandlestickChart
+                    title={
+                      focusedProduct
+                        ? `${focusedProduct.name} — Live Price`
+                        : 'Selected Drink'
+                    }
+                    history={focusedProduct?.history || []}
+                    currentPrice={focusedProduct?.currentPrice || 25}
+                    height={195}
+                    showVolume={false}
+                    accentColor={getBeverageColor(focusedProduct?.name)}
+                  />
+                </div>
+                <div className="flex-1 min-h-[175px]">
+                  <OscillatorChart
+                    products={products}
+                    combinedSeries={combinedSeries}
+                    height={160}
+                  />
+                </div>
+              </div>
+
+              {/* Right Watch List + Stock Watch Sidebar (3 cols) */}
+              <div className="xl:col-span-3 flex flex-col gap-2.5">
+                {/* Watch List */}
+                <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3 flex-1">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+                      Live Drink Prices
+                    </h3>
+                    <span className="text-[10px] font-mono text-slate-400">TAP TO VIEW</span>
+                  </div>
+
+                  <div className="grid grid-cols-12 text-[10px] font-mono uppercase text-slate-400 pb-1.5">
+                    <span className="col-span-5">Drink</span>
+                    <span className="col-span-4 text-right">Price Now</span>
+                    <span className="col-span-3 text-right">Change</span>
+                  </div>
+
+                  <div className="divide-y divide-slate-800/70">
+                    {products.map((p, idx) => {
+                      const isUp = p.direction === 'up';
+                      const isDown = p.direction === 'down';
+                      const bevColor = getBeverageColor(p.name, idx);
+                      const delta = Number(p.delta || 0);
+                      const color = isUp
+                        ? 'text-[#22C55E]'
+                        : isDown
+                          ? 'text-[#EF4444]'
+                          : 'text-slate-200';
+                      const isSelected = focusedProduct?._id === p._id;
+
+                      return (
+                        <button
+                          key={p._id}
+                          type="button"
+                          onClick={() => setSelectedId(p._id)}
+                          className={`w-full grid grid-cols-12 items-center py-2.5 px-1.5 rounded text-left transition-colors cursor-pointer ${
+                            isSelected ? 'bg-slate-800/75' : 'hover:bg-slate-800/40'
+                          }`}
+                        >
+                          <div className="col-span-5 flex items-center gap-2">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: bevColor }}
+                            />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-white truncate">
+                                {p.name}
+                              </p>
+                              <p className="text-[10px] font-mono text-slate-400">
+                                {p.name.slice(0, 4).toUpperCase()}
+                              </p>
+                            </div>
+                          </div>
+                          <span className={`col-span-4 text-right font-mono text-xs font-bold ${color}`}>
+                            {formatINR(p.currentPrice)}
+                          </span>
+                          <span className={`col-span-3 text-right font-mono text-[11px] font-bold ${color}`}>
+                            {delta > 0
+                              ? `▲ ${formatINR(delta)}`
+                              : delta < 0
+                                ? `▼ ${formatINR(Math.abs(delta))}`
+                                : '₹0'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Stock & Demand Watch (mirrors Commodity Watch) */}
+                <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+                      Bottles Left &amp; Rush
+                    </h3>
+                    <span className="text-[10px] font-mono text-slate-400">STOCK</span>
+                  </div>
+
+                  <div className="divide-y divide-slate-800/70">
+                    {products.map((p) => {
+                      const effectiveDemand =
+                        p.isLowStock || p.availableStock === 0 ? 'HIGH' : p.demandState;
+                      const demandColor =
+                        effectiveDemand === 'HIGH'
+                          ? 'text-[#22C55E]'
+                          : effectiveDemand === 'LOW'
+                            ? 'text-[#EF4444]'
+                            : 'text-sky-400';
+                      const demandLabel = p.isLowStock
+                        ? 'Low Stock • High Demand'
+                        : effectiveDemand === 'HIGH'
+                          ? 'High Demand'
+                          : effectiveDemand === 'LOW'
+                            ? 'Plenty Left'
+                            : 'Normal';
+
+                      return (
+                        <div
+                          key={p._id}
+                          className="grid grid-cols-12 items-center py-2 text-xs font-mono"
+                        >
+                          <div className="col-span-5 min-w-0">
+                            <p className="font-sans font-semibold text-slate-200 truncate">
+                              {p.name}
+                            </p>
+                            <p className="text-[10px] font-sans text-slate-400">
+                              {p.piecesSold ?? 0} sold
+                            </p>
+                          </div>
+                          <span className="col-span-2 text-right font-bold text-white">
+                            {p.availableStock}
+                          </span>
+                          <span className={`col-span-5 text-right font-sans text-[11px] font-bold ${demandColor}`}>
+                            {demandLabel}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Sector News / Live Market Alerts Strip */}
+          <footer className="bg-[#0B121E] border-t border-slate-800 px-3 py-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
+              Sector News &amp; Live Market Tape
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+              {sectorCards.map((card) => (
+                <div
+                  key={card.id}
+                  className="rounded bg-[#0F1928] border border-slate-800 px-3 py-2 border-l-2"
+                  style={{
+                    borderLeftColor: card.positive ? '#22C55E' : '#EF4444',
+                  }}
+                >
+                  <p className="text-[11px] font-extrabold tracking-wide text-white truncate">
+                    {card.headline}
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                    {card.subtext}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </footer>
         </div>
-        <div className="flex-1 overflow-hidden">
-          <div className="animate-tv-ticker text-sm font-semibold tracking-tight py-2">
-            {[...tickerItems, ...tickerItems].map((text, idx) => (
-              <span key={idx} className="mx-6">
-                {text}
-                <span className="ml-6 text-slate-400">|</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }

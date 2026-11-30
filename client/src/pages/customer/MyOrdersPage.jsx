@@ -11,14 +11,15 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
+import { useSocket } from '../../hooks/useSocket';
 import { cancelMyOrder, getMyOrders } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
 const ORDER_BADGE = {
-  confirmed: 'bg-market-blue/15 text-market-blue border-market-blue/30',
-  ready_for_collection: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  completed: 'bg-market-green/15 text-market-green border-market-green/30',
-  cancelled: 'bg-market-red/15 text-market-red border-market-red/30',
+  confirmed: 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25',
+  ready_for_collection: 'bg-amber-50 text-amber-700 border-amber-200',
+  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  cancelled: 'bg-red-50 text-red-700 border-red-200',
 };
 
 const ORDER_TEXT = {
@@ -29,6 +30,7 @@ const ORDER_TEXT = {
 };
 
 export default function MyOrdersPage() {
+  const { socket, connected: socketConnected } = useSocket();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -56,9 +58,37 @@ export default function MyOrdersPage() {
 
   useEffect(() => {
     loadOrders();
-    const poll = setInterval(() => loadOrders({ silent: true }), 12000);
+    if (socketConnected) return undefined;
+    const poll = setInterval(() => loadOrders({ silent: true }), 20000);
     return () => clearInterval(poll);
-  }, [loadOrders]);
+  }, [loadOrders, socketConnected]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+
+    const handleNewOrder = ({ order }) => {
+      if (!order) return;
+      setOrders((prev) =>
+        prev.some((o) => o._id === order._id) ? prev : [order, ...prev]
+      );
+    };
+
+    const handleOrderStatus = ({ order }) => {
+      if (!order) return;
+      setOrders((prev) =>
+        prev.map((o) => (o._id === order._id ? order : o))
+      );
+      setSelectedBill((prev) => (prev && prev._id === order._id ? order : prev));
+    };
+
+    socket.on('newOrder', handleNewOrder);
+    socket.on('orderStatusUpdated', handleOrderStatus);
+
+    return () => {
+      socket.off('newOrder', handleNewOrder);
+      socket.off('orderStatusUpdated', handleOrderStatus);
+    };
+  }, [socket]);
 
   const handleCancelOrder = async (order) => {
     setBusyId(order._id);
@@ -82,15 +112,15 @@ export default function MyOrdersPage() {
           type="button"
           onClick={() => loadOrders()}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-market-text cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm cursor-pointer"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 text-[#6D3FE0] ${loading ? 'animate-spin' : ''}`} />
           Refresh Orders
         </button>
       }
     >
       {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-market-red/10 border border-market-red/30 p-4 text-sm text-red-300">
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
           <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -101,20 +131,20 @@ export default function MyOrdersPage() {
           {[1, 2].map((s) => (
             <div
               key={s}
-              className="h-36 rounded-xl bg-market-card border border-slate-800 animate-pulse"
+              className="h-36 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
             />
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-market-card border border-slate-800 rounded-xl p-12 text-center">
-          <ShoppingBag className="h-10 w-10 text-market-muted mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-market-text">No orders yet</h2>
-          <p className="text-sm text-market-muted mt-1">
+        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-12 text-center shadow-sm">
+          <ShoppingBag className="h-10 w-10 text-[#6D3FE0] mx-auto mb-3" />
+          <h2 className="text-lg font-bold text-[#1E1B4B]">No orders yet</h2>
+          <p className="text-sm text-[#6B7280] mt-1">
             Explore the beverage market and place your first order to generate a shop collection bill.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-market-blue hover:bg-blue-500 text-xs font-semibold text-white"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-xs font-bold text-white shadow-md shadow-[#5B2BD6]/20"
           >
             Browse Beverages
           </Link>
@@ -129,16 +159,16 @@ export default function MyOrdersPage() {
             return (
               <div
                 key={order._id}
-                className="bg-market-card border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg"
+                className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono font-bold text-sm text-market-text">
+                      <span className="font-mono font-bold text-sm text-[#1E1B4B]">
                         {order.billNumber}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           ORDER_BADGE[order.orderStatus] || ORDER_BADGE.confirmed
                         }`}
                       >
@@ -152,19 +182,19 @@ export default function MyOrdersPage() {
                         {ORDER_TEXT[order.orderStatus] || order.orderStatus}
                       </span>
                       {order.orderStatus !== 'cancelled' && (
-                        <span className="px-2.5 py-0.5 rounded bg-market-bg border border-slate-700 font-mono text-xs text-market-green">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 font-mono text-xs font-bold text-[#6D3FE0]">
                           Pickup #{order.collectionCode}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-market-muted mt-1">
+                    <p className="text-xs text-[#6B7280] mt-1">
                       Placed on {new Date(order.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <p className="text-xs text-market-muted">Locked Bill Total</p>
-                    <p className="text-2xl font-bold font-mono text-market-text">
+                    <p className="text-xs text-[#6B7280]">Locked Bill Total</p>
+                    <p className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
                       {formatINR(order.totalAmount)}
                     </p>
                   </div>
@@ -175,15 +205,15 @@ export default function MyOrdersPage() {
                   {(order.items || []).map((item, idx) => (
                     <div
                       key={item.productId || idx}
-                      className="rounded-lg bg-market-bg/80 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between text-xs"
+                      className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] px-3.5 py-2.5 flex items-center justify-between text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-market-text">{item.productName}</p>
-                        <p className="text-market-muted font-mono">
+                        <p className="font-bold text-[#1E1B4B]">{item.productName}</p>
+                        <p className="text-[#6B7280] font-mono">
                           {item.quantity} × {formatINR(item.unitPrice)}
                         </p>
                       </div>
-                      <p className="font-mono font-bold text-market-text">
+                      <p className="font-mono font-bold text-[#1E1B4B]">
                         {formatINR(item.lineTotal)}
                       </p>
                     </div>
@@ -191,13 +221,13 @@ export default function MyOrdersPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center justify-end gap-2.5 mt-4 pt-4 border-t border-slate-800/80">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 mt-4 pt-4 border-t border-[#E5E7EB]">
                   <button
                     type="button"
                     onClick={() => setSelectedBill(order)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-market-text cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#E9DFFE] border border-[#6D3FE0]/20 text-xs font-semibold text-[#6D3FE0] cursor-pointer"
                   >
-                    <Receipt className="h-3.5 w-3.5 text-market-blue" />
+                    <Receipt className="h-3.5 w-3.5" />
                     View Bill / Receipt
                   </button>
 
@@ -206,7 +236,7 @@ export default function MyOrdersPage() {
                       type="button"
                       disabled={busyId === order._id}
                       onClick={() => handleCancelOrder(order)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-market-red/10 hover:bg-market-red/20 border border-market-red/30 text-xs font-semibold text-market-red cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-red-600 cursor-pointer disabled:opacity-50"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       {busyId === order._id ? 'Cancelling...' : 'Cancel Order'}
