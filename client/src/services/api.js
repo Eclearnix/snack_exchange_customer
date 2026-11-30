@@ -2,11 +2,11 @@ import axios from 'axios';
 
 export const TOKEN_STORAGE_KEY = 'snack_exchange_token';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -26,10 +26,15 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message =
+    let message =
       error.response?.data?.message ||
       error.message ||
       'Unable to reach the Snack Exchange API server';
+
+    if (error.code === 'ECONNABORTED') {
+      message =
+        'Request timed out. Verify the backend server is running and MongoDB Atlas is connected.';
+    }
 
     const normalizedError = new Error(message);
     normalizedError.status = error.response?.status;
