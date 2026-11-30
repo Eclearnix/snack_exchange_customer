@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
+import Inventory from '../models/Inventory.js';
+import { ensureInventoryForProduct } from './inventory.service.js';
 import { ApiError } from '../utils/ApiError.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -8,6 +10,23 @@ const ensureValidObjectId = (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new ApiError(400, 'Invalid product ID format.');
   }
+};
+
+const attachStockMetadata = (productDoc, inventoryDoc) => {
+  const productObj = productDoc.toJSON ? productDoc.toJSON() : { ...productDoc };
+  const availableStock = inventoryDoc?.availableStock ?? 0;
+  const lowStockThreshold = inventoryDoc?.lowStockThreshold ?? 10;
+
+  return {
+    ...productObj,
+    stock: {
+      availableStock,
+      lowStockThreshold,
+      inStock: availableStock > 0,
+      isLowStock: availableStock > 0 && availableStock <= lowStockThreshold,
+      isOutOfStock: availableStock === 0,
+    },
+  };
 };
 
 /**
@@ -36,7 +55,14 @@ export const listProducts = async ({
     filter.$or = [{ name: pattern }, { description: pattern }, { category: pattern }];
   }
 
-  return Product.find(filter).sort({ createdAt: 1 });
+  const products = await Product.find(filter).sort({ createdAt: 1 });
+  const productIds = products.map((p) => p._id);
+  const inventories = await Inventory.find({ productId: { $in: productIds } });
+  const invMap = new Map(inventories.map((inv) => [inv.productId.toString(), inv]));
+
+  return products.map((product) =>
+    attachStockMetadata(product, invMap.get(product._id.toString()))
+  );
 };
 
 /**
@@ -50,7 +76,8 @@ export const getProductById = async (productId, { includeInactive = false } = {}
     throw new ApiError(404, 'Product not found.');
   }
 
-  return product;
+  const inventory = await Inventory.findOne({ productId: product._id });
+  return attachStockMetadata(product, inventory);
 };
 
 /**
@@ -71,7 +98,8 @@ export const createProduct = async (payload) => {
     currentPrice,
   });
 
-  return product;
+  const inventory = await ensureInventoryForProduct(product._id);
+  return attachStockMetadata(product, inventory);
 };
 
 /**

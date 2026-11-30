@@ -8,6 +8,7 @@ import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import ownerProductRoutes from './routes/ownerProduct.routes.js';
+import ownerInventoryRoutes from './routes/ownerInventory.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
 
@@ -60,6 +61,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/owner/products', ownerProductRoutes);
+app.use('/api/owner/inventory', ownerInventoryRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

@@ -6,7 +6,10 @@ import PublicOnlyRoute from './routes/PublicOnlyRoute';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
+import ProductDetailsPage from './pages/customer/ProductDetailsPage';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
+import OwnerProductsPage from './pages/owner/OwnerProductsPage';
+import OwnerInventoryPage from './pages/owner/OwnerInventoryPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 
@@ -61,6 +64,15 @@ export default function App() {
             }
           />
           <Route
+            path="/customer/products/:id"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <ProductDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/owner/dashboard"
             element={
               <ProtectedRoute allowedRoles={['owner']}>
@@ -68,6 +80,23 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/owner/products"
+            element={
+              <ProtectedRoute allowedRoles={['owner']}>
+                <OwnerProductsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/owner/inventory"
+            element={
+              <ProtectedRoute allowedRoles={['owner']}>
+                <OwnerInventoryPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/admin/dashboard"
             element={

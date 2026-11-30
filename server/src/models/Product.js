@@ -75,7 +75,6 @@ productSchema.pre('validate', function validatePriceBounds(next) {
   next();
 });
 
-productSchema.index({ name: 1 }, { unique: true });
 productSchema.index({ status: 1, category: 1 });
 
 const Product = mongoose.model('Product', productSchema);
