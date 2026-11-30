@@ -7,6 +7,7 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
 import ProductDetailsPage from './pages/customer/ProductDetailsPage';
+import MarketTvPage from './pages/public/MarketTvPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 
 function RootRedirect() {
@@ -33,6 +34,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
+          <Route path="/tv" element={<MarketTvPage />} />
 
           <Route
             path="/login"

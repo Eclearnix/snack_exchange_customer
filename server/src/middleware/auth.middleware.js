@@ -50,6 +50,37 @@ export const authenticate = async (req, _res, next) => {
 };
 
 /**
+ * Optionally attach req.user if a valid Bearer token is provided; otherwise proceed unauthenticated.
+ */
+export const optionalAuthenticate = async (req, _res, next) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      return next();
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      return next();
+    }
+
+    const decoded = verifyAccessToken(token);
+    const dbStatus = await ensureDatabaseReady();
+    if (!dbStatus.connected) {
+      return next();
+    }
+
+    const user = await User.findById(decoded.sub);
+    if (user && user.status === 'active') {
+      req.user = user;
+    }
+    return next();
+  } catch {
+    return next();
+  }
+};
+
+/**
  * Restrict route access to users matching one of the allowed roles.
  */
 export const authorizeRoles = (...allowedRoles) => (req, _res, next) => {

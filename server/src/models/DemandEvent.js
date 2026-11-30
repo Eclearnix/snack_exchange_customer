@@ -55,7 +55,7 @@ const demandEventSchema = new mongoose.Schema(
     },
     evaluatedBy: {
       type: String,
-      enum: ['SYSTEM_CRON', 'ORDER_EVENT', 'OWNER_MANUAL'],
+      enum: ['SYSTEM_CRON', 'ORDER_EVENT', 'INVENTORY_EVENT', 'OWNER_MANUAL'],
       default: 'SYSTEM_CRON',
     },
   },

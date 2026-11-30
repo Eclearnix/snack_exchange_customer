@@ -111,6 +111,12 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
+
+      <div className="mt-4 pt-4 border-t border-slate-800 text-center">
+        <Link to="/tv" className="text-xs text-market-muted hover:text-market-text underline">
+          Open Public Live TV Market Board
+        </Link>
+      </div>
     </AuthLayout>
   );
 }

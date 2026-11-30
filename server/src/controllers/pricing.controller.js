@@ -18,6 +18,22 @@ export const getAllPrices = async (_req, res, next) => {
 };
 
 /**
+ * GET /api/prices/overview
+ */
+export const getMarketOverview = async (req, res, next) => {
+  try {
+    const overview = await pricingService.getCombinedMarketOverview(req.query.limit);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Combined market overview retrieved successfully',
+      data: overview,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
  * GET /api/prices/:productId
  */
 export const getProductPrice = async (req, res, next) => {

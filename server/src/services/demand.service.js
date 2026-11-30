@@ -15,19 +15,15 @@ export const classifyDemandState = ({
   salesThreshold,
   lowDemandThreshold,
   lowStockThreshold,
-  previousDemandState = 'NORMAL',
 }) => {
   const highVolume = bottlesSold >= salesThreshold;
-  const scarceWithBuying = availableInventory <= lowStockThreshold && bottlesSold > 0;
-  const criticallyLowRepeat =
-    availableInventory <= Math.max(2, Math.floor(lowStockThreshold / 2)) &&
-    previousDemandState === 'HIGH';
+  const scarceInventory = availableInventory <= lowStockThreshold;
 
-  if (highVolume || scarceWithBuying || criticallyLowRepeat) {
+  if (highVolume || scarceInventory) {
     return 'HIGH';
   }
 
-  if (bottlesSold <= lowDemandThreshold && availableInventory > lowStockThreshold) {
+  if (bottlesSold <= lowDemandThreshold && availableInventory > lowStockThreshold * 2) {
     return 'LOW';
   }
 

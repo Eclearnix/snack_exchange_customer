@@ -26,9 +26,11 @@ export default function ProductDetailsPage() {
   useEffect(() => {
     let active = true;
 
-    const loadProduct = async () => {
-      setLoading(true);
-      setError('');
+    const loadProduct = async ({ silent = false } = {}) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
+      }
       try {
         const [prodRes, histRes] = await Promise.all([
           getProductById(id),
@@ -39,19 +41,21 @@ export default function ProductDetailsPage() {
           setHistory(histRes.data.history || []);
         }
       } catch (err) {
-        if (active) {
+        if (active && !silent) {
           setError(err.message);
         }
       } finally {
-        if (active) {
+        if (active && !silent) {
           setLoading(false);
         }
       }
     };
 
     loadProduct();
+    const poll = setInterval(() => loadProduct({ silent: true }), 10000);
     return () => {
       active = false;
+      clearInterval(poll);
     };
   }, [id]);
 

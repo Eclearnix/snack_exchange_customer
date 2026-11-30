@@ -167,8 +167,11 @@ export const evaluateAndAdjustPrice = async (
     evaluatedBy,
   });
 
+  const regimeFlipped = demandEvent.demandState !== demandEvent.previousDemandState;
+  const allowInventoryRegimeFlip = evaluatedBy === 'INVENTORY_EVENT' && regimeFlipped;
+
   const cooldown = getCooldownStatus(config);
-  if (!ignoreCooldown && cooldown.active) {
+  if (!ignoreCooldown && !allowInventoryRegimeFlip && cooldown.active) {
     return {
       changed: false,
       cooldownActive: true,
@@ -201,7 +204,10 @@ export const evaluateAndAdjustPrice = async (
   } else if (demandEvent.demandState === 'HIGH' && currentPrice < product.maxPrice) {
     targetPrice = Math.min(product.maxPrice, roundCurrency(currentPrice + config.increaseAmount));
     changeType = 'AUTO_INCREASE';
-    reason = `High demand (${demandEvent.bottlesSold} bottles sold in ${config.evaluationWindowMinutes}m, stock: ${inventory.availableStock})`;
+    reason =
+      inventory.availableStock <= config.lowStockThreshold
+        ? `Low stock scarcity (${inventory.availableStock} bottles left ≤ threshold ${config.lowStockThreshold})`
+        : `High demand (${demandEvent.bottlesSold} bottles sold in ${config.evaluationWindowMinutes}m, stock: ${inventory.availableStock})`;
   } else if (
     demandEvent.demandState === 'LOW' &&
     currentPrice > product.minPrice &&
@@ -209,7 +215,7 @@ export const evaluateAndAdjustPrice = async (
   ) {
     targetPrice = Math.max(product.minPrice, roundCurrency(currentPrice - config.decreaseAmount));
     changeType = 'AUTO_DECREASE';
-    reason = `Low demand (${demandEvent.bottlesSold} bottles sold in ${config.evaluationWindowMinutes}m, stock: ${inventory.availableStock})`;
+    reason = `Abundant stock (${inventory.availableStock} bottles available) with low demand (${demandEvent.bottlesSold} sold)`;
   }
 
   if (!changeType || targetPrice === currentPrice) {
@@ -482,13 +488,153 @@ export const getProductPriceHistory = async (productId, limit = 50) => {
 
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 50));
   const history = await PriceHistory.find({ productId })
-    .populate('triggeredBy', 'name role')
     .sort({ createdAt: -1 })
-    .limit(safeLimit);
+    .limit(safeLimit)
+    .lean();
 
   return {
     product,
     history: [...history].reverse(),
+  };
+};
+
+/**
+ * Build a unified combined multi-beverage time series + individual snapshots
+ * for both the Customer overall chart and the Public TV Market Board.
+ */
+export const getCombinedMarketOverview = async (limit = 40) => {
+  const safeLimit = Math.min(100, Math.max(5, Number(limit) || 40));
+  const activeProducts = await Product.find({ status: 'active' }).sort({ createdAt: 1 });
+
+  if (activeProducts.length === 0) {
+    return {
+      products: [],
+      combinedSeries: [],
+      recentMovements: [],
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  const productIds = activeProducts.map((p) => p._id);
+
+  await Promise.all(activeProducts.map((p) => ensurePriceConfigForProduct(p)));
+
+  const [configs, inventories, allHistories] = await Promise.all([
+    PriceConfig.find({ productId: { $in: productIds } }).lean(),
+    Inventory.find({ productId: { $in: productIds } }).lean(),
+    PriceHistory.find({ productId: { $in: productIds } })
+      .sort({ createdAt: 1 })
+      .lean(),
+  ]);
+
+  const cfgMap = new Map(configs.map((c) => [c.productId.toString(), c]));
+  const invMap = new Map(inventories.map((i) => [i.productId.toString(), i]));
+  const histByProduct = new Map();
+
+  for (const entry of allHistories) {
+    const key = entry.productId.toString();
+    if (!histByProduct.has(key)) {
+      histByProduct.set(key, []);
+    }
+    histByProduct.get(key).push(entry);
+  }
+
+  // Carry-forward latest known price per product across chronological events
+  const runningPrices = {};
+  for (const p of activeProducts) {
+    const list = histByProduct.get(p._id.toString()) || [];
+    runningPrices[p.name] = list[0]?.previousPrice ?? p.currentPrice;
+  }
+
+  const trimmedTimeline = allHistories.slice(-safeLimit);
+  const productNameById = new Map(activeProducts.map((p) => [p._id.toString(), p.name]));
+
+  // Seed initial baseline before trimmed window if needed
+  for (const p of activeProducts) {
+    const list = histByProduct.get(p._id.toString()) || [];
+    const firstIncludedIdx = list.findIndex((item) =>
+      trimmedTimeline.some((t) => t._id.toString() === item._id.toString())
+    );
+    if (firstIncludedIdx > 0) {
+      runningPrices[p.name] = list[firstIncludedIdx - 1].newPrice;
+    }
+  }
+
+  const combinedSeries = trimmedTimeline.map((entry) => {
+    const pName = productNameById.get(entry.productId.toString());
+    if (pName) {
+      runningPrices[pName] = entry.newPrice;
+    }
+
+    const dt = new Date(entry.createdAt);
+    return {
+      timestamp: entry.createdAt,
+      time: dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      fullTime: dt.toLocaleString('en-IN'),
+      ...runningPrices,
+    };
+  });
+
+  // Ensure the final point always reflects exact live currentPrice of every active product
+  if (combinedSeries.length > 0) {
+    const now = new Date();
+    const livePoint = {
+      timestamp: now.toISOString(),
+      time: 'Live',
+      fullTime: now.toLocaleString('en-IN'),
+    };
+    for (const p of activeProducts) {
+      livePoint[p.name] = p.currentPrice;
+    }
+    combinedSeries.push(livePoint);
+  }
+
+  const products = activeProducts.map((p) => {
+    const idStr = p._id.toString();
+    const cfg = cfgMap.get(idStr);
+    const inv = invMap.get(idStr);
+    const hist = (histByProduct.get(idStr) || []).slice(-25);
+    const latest = hist[hist.length - 1] || null;
+    const delta = latest ? roundCurrency(latest.newPrice - latest.previousPrice) : 0;
+
+    return {
+      _id: p._id,
+      name: p.name,
+      category: p.category,
+      image: p.image,
+      currentPrice: p.currentPrice,
+      minPrice: p.minPrice,
+      maxPrice: p.maxPrice,
+      demandState: cfg?.currentDemandState || 'NORMAL',
+      delta,
+      direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral',
+      availableStock: inv?.availableStock ?? 0,
+      isLowStock: (inv?.availableStock ?? 0) <= (inv?.lowStockThreshold ?? 10),
+      history: hist,
+    };
+  });
+
+  const recentMovements = [...allHistories]
+    .reverse()
+    .filter((entry) => entry.changeType !== 'INITIAL')
+    .slice(0, 12)
+    .map((entry) => ({
+      _id: entry._id,
+      productId: entry.productId,
+      productName: productNameById.get(entry.productId.toString()) || 'Beverage',
+      previousPrice: entry.previousPrice,
+      newPrice: entry.newPrice,
+      delta: roundCurrency(entry.newPrice - entry.previousPrice),
+      changeType: entry.changeType,
+      reason: entry.reason,
+      createdAt: entry.createdAt,
+    }));
+
+  return {
+    products,
+    combinedSeries,
+    recentMovements,
+    generatedAt: new Date().toISOString(),
   };
 };
 

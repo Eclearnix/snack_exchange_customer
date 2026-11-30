@@ -9,6 +9,18 @@ const ensureValidObjectId = (id) => {
   }
 };
 
+const syncPriceAfterStockChange = async (productId, userId = null) => {
+  try {
+    const { evaluateAndAdjustPrice } = await import('./pricing.service.js');
+    await evaluateAndAdjustPrice(productId, {
+      evaluatedBy: 'INVENTORY_EVENT',
+      userId,
+    });
+  } catch (error) {
+    console.warn(`[PRICING SYNC] Skipped price sync for ${productId}:`, error.message);
+  }
+};
+
 /**
  * Ensure an Inventory document exists for a given product.
  */
@@ -148,7 +160,12 @@ export const addStock = async ({
     { new: true }
   ).populate('productId', 'name category image currentPrice status');
 
-  return updated;
+  await syncPriceAfterStockChange(productId, userId);
+
+  return Inventory.findOne({ productId }).populate(
+    'productId',
+    'name category image currentPrice status'
+  );
 };
 
 /**
@@ -209,7 +226,12 @@ export const updateInventory = async (productId, payload, userId = null) => {
       );
     }
 
-    return updated;
+    await syncPriceAfterStockChange(productId, userId);
+
+    return Inventory.findOne({ productId }).populate(
+      'productId',
+      'name category image currentPrice status'
+    );
   }
 
   const setFields = {};
@@ -254,7 +276,14 @@ export const updateInventory = async (productId, payload, userId = null) => {
     };
   }
 
-  return Inventory.findOneAndUpdate({ productId }, updateQuery, { new: true }).populate(
+  const saved = await Inventory.findOneAndUpdate({ productId }, updateQuery, { new: true }).populate(
+    'productId',
+    'name category image currentPrice status'
+  );
+
+  await syncPriceAfterStockChange(productId, userId);
+
+  return Inventory.findOne({ productId }).populate(
     'productId',
     'name category image currentPrice status'
   );
@@ -329,6 +358,12 @@ export const reserveStockForItems = async (
       reservedRecords.push({ productId: item.productId, quantity: item.quantity });
     }
 
+    if (!session) {
+      await Promise.all(
+        reservedRecords.map((rec) => syncPriceAfterStockChange(rec.productId, userId))
+      );
+    }
+
     return reservedRecords;
   } catch (error) {
     // Compensate if no external DB transaction session was provided
@@ -399,6 +434,12 @@ export const releaseReservedStockForItems = async (
     }
 
     released.push(updated);
+  }
+
+  if (!session) {
+    await Promise.all(
+      items.map((item) => syncPriceAfterStockChange(item.productId, userId))
+    );
   }
 
   return released;
