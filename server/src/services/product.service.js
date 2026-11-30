@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
+import PriceConfig from '../models/PriceConfig.js';
+import PriceHistory from '../models/PriceHistory.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
+import { ensurePriceConfigForProduct } from './pricing.service.js';
 import { ApiError } from '../utils/ApiError.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -12,10 +15,14 @@ const ensureValidObjectId = (id) => {
   }
 };
 
-const attachStockMetadata = (productDoc, inventoryDoc) => {
+const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistoryDoc) => {
   const productObj = productDoc.toJSON ? productDoc.toJSON() : { ...productDoc };
   const availableStock = inventoryDoc?.availableStock ?? 0;
   const lowStockThreshold = inventoryDoc?.lowStockThreshold ?? 10;
+
+  const delta = latestHistoryDoc
+    ? Math.round((latestHistoryDoc.newPrice - latestHistoryDoc.previousPrice) * 100) / 100
+    : 0;
 
   return {
     ...productObj,
@@ -25,6 +32,13 @@ const attachStockMetadata = (productDoc, inventoryDoc) => {
       inStock: availableStock > 0,
       isLowStock: availableStock > 0 && availableStock <= lowStockThreshold,
       isOutOfStock: availableStock === 0,
+    },
+    pricing: {
+      demandState: configDoc?.currentDemandState || 'NORMAL',
+      delta,
+      direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral',
+      lastChangeType: latestHistoryDoc?.changeType || 'INITIAL',
+      lastChangedAt: latestHistoryDoc?.createdAt || productObj.updatedAt,
     },
   };
 };
@@ -57,12 +71,30 @@ export const listProducts = async ({
 
   const products = await Product.find(filter).sort({ createdAt: 1 });
   const productIds = products.map((p) => p._id);
-  const inventories = await Inventory.find({ productId: { $in: productIds } });
-  const invMap = new Map(inventories.map((inv) => [inv.productId.toString(), inv]));
 
-  return products.map((product) =>
-    attachStockMetadata(product, invMap.get(product._id.toString()))
-  );
+  const [inventories, configs, latestHistories] = await Promise.all([
+    Inventory.find({ productId: { $in: productIds } }),
+    PriceConfig.find({ productId: { $in: productIds } }),
+    PriceHistory.aggregate([
+      { $match: { productId: { $in: productIds } } },
+      { $sort: { createdAt: -1 } },
+      { $group: { _id: '$productId', doc: { $first: '$$ROOT' } } },
+    ]),
+  ]);
+
+  const invMap = new Map(inventories.map((inv) => [inv.productId.toString(), inv]));
+  const cfgMap = new Map(configs.map((cfg) => [cfg.productId.toString(), cfg]));
+  const histMap = new Map(latestHistories.map((h) => [h._id.toString(), h.doc]));
+
+  return products.map((product) => {
+    const idStr = product._id.toString();
+    return attachMarketMetadata(
+      product,
+      invMap.get(idStr),
+      cfgMap.get(idStr),
+      histMap.get(idStr)
+    );
+  });
 };
 
 /**
@@ -76,8 +108,12 @@ export const getProductById = async (productId, { includeInactive = false } = {}
     throw new ApiError(404, 'Product not found.');
   }
 
-  const inventory = await Inventory.findOne({ productId: product._id });
-  return attachStockMetadata(product, inventory);
+  const [inventory, config, latestHistory] = await Promise.all([
+    Inventory.findOne({ productId: product._id }),
+    PriceConfig.findOne({ productId: product._id }),
+    PriceHistory.findOne({ productId: product._id }).sort({ createdAt: -1 }),
+  ]);
+  return attachMarketMetadata(product, inventory, config, latestHistory);
 };
 
 /**
@@ -98,8 +134,11 @@ export const createProduct = async (payload) => {
     currentPrice,
   });
 
-  const inventory = await ensureInventoryForProduct(product._id);
-  return attachStockMetadata(product, inventory);
+  const [inventory, config] = await Promise.all([
+    ensureInventoryForProduct(product._id),
+    ensurePriceConfigForProduct(product),
+  ]);
+  return attachMarketMetadata(product, inventory, config, null);
 };
 
 /**
@@ -139,6 +178,14 @@ export const updateProduct = async (productId, payload) => {
 
   Object.assign(product, payload);
   await product.save();
+
+  if (payload.minPrice !== undefined || payload.maxPrice !== undefined) {
+    await PriceConfig.findOneAndUpdate(
+      { productId: product._id },
+      { $set: { minPrice: product.minPrice, maxPrice: product.maxPrice } }
+    );
+  }
+
   return product;
 };
 

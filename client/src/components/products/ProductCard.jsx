@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowUpRight, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { formatINR } from '../../utils/currency';
+
+const DEMAND_BADGE = {
+  HIGH: 'bg-market-green/10 text-market-green border-market-green/30',
+  NORMAL: 'bg-market-blue/10 text-market-blue border-market-blue/30',
+  LOW: 'bg-market-red/10 text-market-red border-market-red/30',
+};
 
 export default function ProductCard({ product }) {
   const span = Math.max(product.maxPrice - product.minPrice, 1);
@@ -13,6 +19,10 @@ export default function ProductCard({ product }) {
   const availableStock = product.stock?.availableStock ?? 0;
   const isOutOfStock = availableStock === 0;
   const isLowStock = product.stock?.isLowStock;
+
+  const delta = product.pricing?.delta ?? 0;
+  const direction = product.pricing?.direction || 'neutral';
+  const demandState = product.pricing?.demandState || 'NORMAL';
 
   return (
     <div className="bg-market-card border border-slate-800 hover:border-market-blue/50 rounded-xl p-5 transition-all flex flex-col justify-between shadow-lg">
@@ -52,15 +62,34 @@ export default function ProductCard({ product }) {
 
         {/* Live Market Price Block */}
         <div className="mt-5 rounded-lg bg-market-bg/85 border border-slate-800 p-3.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs text-market-muted">Market Price</span>
-            <span className="inline-flex items-center gap-1 text-xs font-mono text-market-muted">
-              <Minus className="h-3.5 w-3.5" />
-              Base Quote
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded border ${
+                DEMAND_BADGE[demandState] || DEMAND_BADGE.NORMAL
+              }`}
+            >
+              {demandState} DEMAND
             </span>
+
+            {direction === 'up' ? (
+              <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-market-green">
+                <TrendingUp className="h-3.5 w-3.5" />
+                +{formatINR(delta)}
+              </span>
+            ) : direction === 'down' ? (
+              <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-market-red">
+                <TrendingDown className="h-3.5 w-3.5" />
+                {formatINR(delta)}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-market-muted">
+                <Minus className="h-3.5 w-3.5" />
+                ₹0
+              </span>
+            )}
           </div>
 
-          <p className="text-2xl font-bold font-mono text-market-text mt-1">
+          <p className="text-2xl font-bold font-mono text-market-text mt-2">
             {formatINR(product.currentPrice)}
           </p>
 
@@ -68,7 +97,13 @@ export default function ProductCard({ product }) {
           <div className="mt-3">
             <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-market-blue transition-all"
+                className={`h-full rounded-full transition-all ${
+                  direction === 'up'
+                    ? 'bg-market-green'
+                    : direction === 'down'
+                      ? 'bg-market-red'
+                      : 'bg-market-blue'
+                }`}
                 style={{ width: `${progress}%` }}
               />
             </div>

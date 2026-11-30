@@ -31,7 +31,12 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const response = await getCurrentUser();
-      setUser(response.data.user);
+      const fetchedUser = response.data.user;
+      if (fetchedUser?.role !== 'customer') {
+        logout();
+        return;
+      }
+      setUser(fetchedUser);
       setToken(storedToken);
     } catch {
       logout();
@@ -48,6 +53,11 @@ export function AuthProvider({ children }) {
     async (credentials) => {
       const response = await loginUser(credentials);
       const { token: accessToken, user: loggedInUser } = response.data;
+      if (loggedInUser?.role !== 'customer') {
+        throw new Error(
+          'This portal is for Customers only. Please use the Shop Owner or Admin application for your account.'
+        );
+      }
       persistSession(accessToken, loggedInUser);
       return loggedInUser;
     },
@@ -69,7 +79,7 @@ export function AuthProvider({ children }) {
       user,
       token,
       loading,
-      isAuthenticated: Boolean(user && token),
+      isAuthenticated: Boolean(user && token && user.role === 'customer'),
       login,
       register,
       logout,

@@ -2,27 +2,11 @@ import { LogOut, ShieldCheck, TrendingUp } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
-const ROLE_STYLES = {
-  customer: 'bg-market-blue/15 text-market-blue border-market-blue/30',
-  owner: 'bg-market-green/15 text-market-green border-market-green/30',
-  admin: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-};
-
-const ROLE_NAV_LINKS = {
-  customer: [{ label: 'Market Catalogue', to: '/customer/dashboard' }],
-  owner: [
-    { label: 'Overview', to: '/owner/dashboard' },
-    { label: 'Products', to: '/owner/products' },
-    { label: 'Inventory', to: '/owner/inventory' },
-  ],
-  admin: [{ label: 'Overview', to: '/admin/dashboard' }],
-};
+const CUSTOMER_NAV_LINKS = [{ label: 'Market Catalogue', to: '/customer/dashboard' }];
 
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-
-  const navLinks = ROLE_NAV_LINKS[user?.role] || [];
 
   const handleLogout = () => {
     logout();
@@ -46,7 +30,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             </div>
 
             <nav className="hidden md:flex items-center gap-1">
-              {navLinks.map((item) => (
+              {CUSTOMER_NAV_LINKS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -69,13 +53,9 @@ export default function DashboardShell({ title, description, actions = null, chi
               {user?.name}
             </span>
 
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border uppercase tracking-wide ${
-                ROLE_STYLES[user?.role] || 'bg-slate-800 text-market-muted border-slate-700'
-              }`}
-            >
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border uppercase tracking-wide bg-market-blue/15 text-market-blue border-market-blue/30">
               <ShieldCheck className="h-3.5 w-3.5" />
-              {user?.role}
+              Customer
             </span>
 
             <button
@@ -88,27 +68,6 @@ export default function DashboardShell({ title, description, actions = null, chi
             </button>
           </div>
         </div>
-
-        {/* Mobile Nav */}
-        {navLinks.length > 1 && (
-          <div className="md:hidden border-t border-slate-800 px-4 py-2 flex items-center gap-2 overflow-x-auto">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
-                    isActive
-                      ? 'bg-market-blue/15 text-market-blue border border-market-blue/30'
-                      : 'text-market-muted bg-slate-800/50'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-        )}
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">

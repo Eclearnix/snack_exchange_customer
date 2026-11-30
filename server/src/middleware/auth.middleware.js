@@ -1,10 +1,11 @@
 import User from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../utils/jwt.js';
+import { ensureDatabaseReady } from './dbReady.middleware.js';
 
 /**
  * Authenticate requests using a Bearer JWT token.
- * Loads the fresh user record and ensures the account is active.
+ * Validates token format and signature before checking database readiness.
  */
 export const authenticate = async (req, _res, next) => {
   try {
@@ -19,6 +20,15 @@ export const authenticate = async (req, _res, next) => {
     }
 
     const decoded = verifyAccessToken(token);
+
+    const dbStatus = await ensureDatabaseReady();
+    if (!dbStatus.connected) {
+      throw new ApiError(
+        503,
+        `Database unavailable (${dbStatus.error || dbStatus.state}). Verify MONGO_URI in server/.env and ensure your IP is whitelisted in MongoDB Atlas Network Access.`
+      );
+    }
+
     const user = await User.findById(decoded.sub);
 
     if (!user) {

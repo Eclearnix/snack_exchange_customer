@@ -9,6 +9,9 @@ import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import ownerProductRoutes from './routes/ownerProduct.routes.js';
 import ownerInventoryRoutes from './routes/ownerInventory.routes.js';
+import pricingRoutes from './routes/pricing.routes.js';
+import ownerPricingRoutes from './routes/ownerPricing.routes.js';
+import ownerPriceBreakRoutes from './routes/ownerPriceBreak.routes.js';
 import { requireDatabase } from './middleware/dbReady.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
@@ -18,10 +21,15 @@ const app = express();
 // Security HTTP headers
 app.use(helmet());
 
-// CORS configuration for frontend communication
+// CORS configuration supporting Customer, Shop Owner, and Admin frontend origins
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: (origin, callback) => {
+      if (!origin || env.clientUrls.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   })
@@ -60,9 +68,12 @@ app.get('/', (req, res) => {
 // Modular API routes
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', requireDatabase, authRoutes);
-app.use('/api/products', requireDatabase, productRoutes);
-app.use('/api/owner/products', requireDatabase, ownerProductRoutes);
-app.use('/api/owner/inventory', requireDatabase, ownerInventoryRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/owner/products', ownerProductRoutes);
+app.use('/api/owner/inventory', ownerInventoryRoutes);
+app.use('/api/prices', pricingRoutes);
+app.use('/api/owner/pricing', ownerPricingRoutes);
+app.use('/api/owner/price-break', ownerPriceBreakRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

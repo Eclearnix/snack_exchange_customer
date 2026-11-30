@@ -45,7 +45,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Sign in to your account"
-      subtitle="Access your Snack Exchange market terminal or operations console."
+      subtitle="Access your Snack Exchange customer market terminal."
     >
       {error && (
         <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-market-red/10 border border-market-red/30 p-3.5 text-sm text-red-300">
