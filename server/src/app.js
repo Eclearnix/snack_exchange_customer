@@ -28,6 +28,9 @@ const uploadsDir = path.resolve(__dirname, '../uploads');
 
 const app = express();
 
+// Trust reverse-proxy headers (X-Forwarded-For on Vercel / cloud hosts) for rate limiting
+app.set('trust proxy', 1);
+
 // Security HTTP headers (allow cross-origin image loading for Customer & Owner portals)
 app.use(
   helmet({

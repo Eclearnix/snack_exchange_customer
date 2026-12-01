@@ -22,6 +22,19 @@ export function SocketProvider({ children }) {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
+    const explicitSocketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
+    const isVercelSameOrigin =
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.vercel.app') &&
+      !explicitSocketUrl;
+
+    // Vercel serverless deployment uses built-in REST polling fallback unless VITE_SOCKET_URL points to a WS host
+    if (isVercelSameOrigin) {
+      setSocket(null);
+      setConnected(false);
+      return undefined;
+    }
+
     const socketUrl = resolveSocketUrl();
     const authPayload =
       isAuthenticated && token
