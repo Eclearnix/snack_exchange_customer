@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  deleteInvite,
   getOwnerTeam,
   resendInvite,
   revokeInvite,
@@ -21,7 +22,8 @@ router.use(authenticate, authorizeRoles('owner', 'admin'));
 router.get('/', getOwnerTeam);
 router.post('/invite', requirePrimaryOwner, validateBody(inviteOwnerSchema), sendInvite);
 router.post('/invites/:id/resend', requirePrimaryOwner, resendInvite);
-router.delete('/invites/:id', requirePrimaryOwner, revokeInvite);
+router.patch('/invites/:id/revoke', requirePrimaryOwner, revokeInvite);
+router.delete('/invites/:id', requirePrimaryOwner, deleteInvite);
 router.patch('/:ownerId/primary', requirePrimaryOwner, transferPrimaryOwner);
 
 export default router;

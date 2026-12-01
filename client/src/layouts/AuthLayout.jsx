@@ -53,7 +53,7 @@ export default function AuthLayout({ title, subtitle, children }) {
       </section>
 
       {/* Right Form Panel */}
-      <section className="relative bg-white flex flex-col items-center justify-center px-6 py-10 sm:px-10">
+      <section className="relative bg-white flex flex-col items-center justify-center px-6 pt-14 pb-10 sm:px-10 sm:py-10">
         <button
           type="button"
           onClick={handleBack}

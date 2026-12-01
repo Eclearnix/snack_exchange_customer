@@ -54,7 +54,7 @@ export const resendInvite = async (req, res, next) => {
 };
 
 /**
- * DELETE /api/owner/team/invites/:id
+ * PATCH /api/owner/team/invites/:id/revoke
  */
 export const revokeInvite = async (req, res, next) => {
   try {
@@ -62,6 +62,22 @@ export const revokeInvite = async (req, res, next) => {
     return sendSuccess(res, {
       statusCode: 200,
       message: `Invitation for ${invite.email} revoked`,
+      data: { invite },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * DELETE /api/owner/team/invites/:id
+ */
+export const deleteInvite = async (req, res, next) => {
+  try {
+    const invite = await ownerTeamService.deleteOwnerInvite(req.params.id);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: `Invitation record for ${invite.email} deleted`,
       data: { invite },
     });
   } catch (error) {

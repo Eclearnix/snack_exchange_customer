@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
+import { emitOwnerTeamUpdated } from '../sockets/socket.js';
 import { isSmtpConfigured, sendOwnerInviteEmail } from './email.service.js';
 
 const INVITE_EXPIRY_DAYS = 7;
@@ -89,6 +90,8 @@ export const createOwnerInvite = async ({ email, name = '' }, actingUser) => {
     .populate('invitedBy', 'name email')
     .lean();
 
+  emitOwnerTeamUpdated({ action: 'invite_sent', email: normalizedEmail });
+
   return {
     invite: {
       ...populated,
@@ -133,6 +136,8 @@ export const resendOwnerInvite = async (inviteId, actingUser) => {
     .populate('invitedBy', 'name email')
     .lean();
 
+  emitOwnerTeamUpdated({ action: 'invite_sent', email: normalizedEmail });
+
   return {
     invite: {
       ...populated,
@@ -162,7 +167,25 @@ export const revokeOwnerInvite = async (inviteId) => {
 
   invite.status = 'revoked';
   await invite.save();
+  emitOwnerTeamUpdated({ action: 'invite_revoked', inviteId: invite._id.toString() });
   return invite;
+};
+
+/**
+ * Permanently delete a Shop Owner invitation record.
+ */
+export const deleteOwnerInvite = async (inviteId) => {
+  if (!mongoose.Types.ObjectId.isValid(inviteId)) {
+    throw new ApiError(400, 'Invalid invitation ID.');
+  }
+
+  const deleted = await OwnerInvite.findByIdAndDelete(inviteId);
+  if (!deleted) {
+    throw new ApiError(404, 'Invitation not found.');
+  }
+
+  emitOwnerTeamUpdated({ action: 'invite_deleted', inviteId: deleted._id.toString() });
+  return deleted;
 };
 
 /**
@@ -196,6 +219,11 @@ export const assignPrimaryOwner = async (targetOwnerId, actingUser) => {
   await targetOwner.save();
 
   const overview = await getOwnerTeamOverview();
+  emitOwnerTeamUpdated({
+    action: 'primary_assigned',
+    primaryOwnerId: targetOwner._id.toString(),
+    primaryOwnerEmail: targetOwner.email,
+  });
   return {
     assignedTo: targetOwner.toJSON(),
     previousPrimaryId: actingUser._id.toString(),
@@ -296,6 +324,8 @@ export const acceptOwnerInvitation = async ({ token, name, phone, password }) =>
   invite.status = 'accepted';
   invite.acceptedAt = new Date();
   await invite.save();
+
+  emitOwnerTeamUpdated({ action: 'invite_accepted', email: user.email });
 
   return {
     user: user.toJSON(),

@@ -186,3 +186,11 @@ export const emitOrderStatusUpdated = (order) => {
     order,
   });
 };
+
+export const emitOwnerTeamUpdated = (payload = {}) => {
+  if (!ioInstance) return;
+  ioInstance.to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN]).emit('ownerTeamUpdated', {
+    ...payload,
+    updatedAt: new Date().toISOString(),
+  });
+};
