@@ -44,6 +44,20 @@ const userSchema = new mongoose.Schema(
       default: 'active',
       index: true,
     },
+    isPrimaryOwner: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    ownerInviteAccepted: {
+      type: Boolean,
+      default: false,
+    },
+    invitedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   {
     timestamps: true,

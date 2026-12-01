@@ -1,5 +1,23 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as productService from '../services/product.service.js';
+import { ApiError } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PRODUCT_UPLOADS_DIR = path.resolve(__dirname, '../../uploads/products');
+
+const MIME_TO_EXT = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/svg+xml': 'svg',
+};
 
 const canViewInactive = (user) => ['owner', 'admin'].includes(user?.role);
 
@@ -92,6 +110,43 @@ export const deleteOwnerProduct = async (req, res, next) => {
       statusCode: 200,
       message: 'Product deactivated successfully',
       data: { product },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * POST /api/owner/products/upload-image
+ */
+export const uploadOwnerProductImage = async (req, res, next) => {
+  try {
+    const { dataUrl } = req.body;
+    const match = /^data:(image\/(?:png|jpeg|jpg|webp|gif|svg\+xml));base64,([A-Za-z0-9+/=]+)$/i.exec(
+      dataUrl
+    );
+    if (!match) {
+      throw new ApiError(400, 'Please upload a valid PNG, JPG, WEBP, GIF, or SVG image.');
+    }
+
+    const mime = match[1].toLowerCase();
+    const ext = MIME_TO_EXT[mime];
+    const buffer = Buffer.from(match[2], 'base64');
+
+    if (buffer.length > 5 * 1024 * 1024) {
+      throw new ApiError(400, 'Image size must be 5 MB or smaller.');
+    }
+
+    await fs.mkdir(PRODUCT_UPLOADS_DIR, { recursive: true });
+    const fileName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    await fs.writeFile(path.join(PRODUCT_UPLOADS_DIR, fileName), buffer);
+
+    return sendSuccess(res, {
+      statusCode: 201,
+      message: 'Product image uploaded successfully',
+      data: {
+        imageUrl: `/uploads/products/${fileName}`,
+      },
     });
   } catch (error) {
     return next(error);

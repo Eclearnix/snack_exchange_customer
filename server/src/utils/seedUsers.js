@@ -13,10 +13,12 @@ const seedAccounts = [
   },
   {
     name: 'Shop Owner',
-    email: process.env.SEED_OWNER_EMAIL || 'owner@snackexchange.local',
+    email: process.env.SEED_OWNER_EMAIL || env.primaryOwnerEmail || 'cloudnotify.apps@gmail.com',
     phone: '+91 90000 00002',
     password: process.env.SEED_OWNER_PASSWORD || 'Owner@1234',
     role: 'owner',
+    isPrimaryOwner: true,
+    ownerInviteAccepted: true,
   },
   {
     name: 'Demo Customer',

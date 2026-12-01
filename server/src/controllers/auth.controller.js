@@ -18,6 +18,22 @@ export const register = async (req, res, next) => {
 };
 
 /**
+ * POST /api/auth/register-owner
+ */
+export const registerOwner = async (req, res, next) => {
+  try {
+    const result = await authService.registerOwner(req.body);
+    return sendSuccess(res, {
+      statusCode: 201,
+      message: 'Shop Owner account registered successfully',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
  * POST /api/auth/login
  */
 export const login = async (req, res, next) => {

@@ -5,7 +5,11 @@ import {
   manualAdjustPrice,
   updateOwnerPricingConfig,
 } from '../controllers/pricing.controller.js';
-import { authenticate, authorizeRoles } from '../middleware/auth.middleware.js';
+import {
+  authenticate,
+  authorizeRoles,
+  requirePrimaryOwner,
+} from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import {
   evaluateDemandSchema,
@@ -18,8 +22,8 @@ const router = Router();
 router.use(authenticate, authorizeRoles('owner', 'admin'));
 
 router.get('/', getOwnerPricing);
-router.patch('/:productId', validateBody(updatePriceConfigSchema), updateOwnerPricingConfig);
-router.post('/:productId/manual', validateBody(manualPriceAdjustSchema), manualAdjustPrice);
-router.post('/:productId/evaluate', validateBody(evaluateDemandSchema), evaluateOwnerProductPricing);
+router.patch('/:productId', requirePrimaryOwner, validateBody(updatePriceConfigSchema), updateOwnerPricingConfig);
+router.post('/:productId/manual', requirePrimaryOwner, validateBody(manualPriceAdjustSchema), manualAdjustPrice);
+router.post('/:productId/evaluate', requirePrimaryOwner, validateBody(evaluateDemandSchema), evaluateOwnerProductPricing);
 
 export default router;

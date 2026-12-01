@@ -19,6 +19,7 @@ export const registerSchema = z.object({
     .string({ required_error: 'Password is required' })
     .min(6, 'Password must be at least 6 characters')
     .max(100, 'Password cannot exceed 100 characters'),
+  inviteToken: z.string().trim().optional(),
 });
 
 export const loginSchema = z.object({
@@ -30,6 +31,36 @@ export const loginSchema = z.object({
   password: z
     .string({ required_error: 'Password is required' })
     .min(1, 'Password is required'),
+  portal: z.enum(['customer', 'owner']).optional(),
+});
+
+export const inviteOwnerSchema = z.object({
+  email: z
+    .string({ required_error: 'Invitee Gmail address is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid Gmail or email address'),
+  name: z.string().trim().max(80).optional().default(''),
+});
+
+export const acceptOwnerInviteSchema = z.object({
+  token: z.string({ required_error: 'Invitation token is required' }).trim().min(10),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(80, 'Name cannot exceed 80 characters')
+    .optional(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+\-\s()]{7,20}$/, 'Please enter a valid phone number')
+    .optional(),
+  password: z
+    .string()
+    .min(6, 'Password must be at least 6 characters')
+    .max(100, 'Password cannot exceed 100 characters')
+    .optional(),
 });
 
 export const updateProfileSchema = z

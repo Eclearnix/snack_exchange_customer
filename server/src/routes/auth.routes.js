@@ -4,11 +4,17 @@ import {
   getMe,
   login,
   register,
+  registerOwner,
   updateMe,
 } from '../controllers/auth.controller.js';
+import {
+  acceptOwnerInvite,
+  previewOwnerInvite,
+} from '../controllers/ownerTeam.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import {
+  acceptOwnerInviteSchema,
   changePasswordSchema,
   loginSchema,
   registerSchema,
@@ -18,6 +24,9 @@ import {
 const router = Router();
 
 router.post('/register', validateBody(registerSchema), register);
+router.post('/register-owner', validateBody(registerSchema), registerOwner);
+router.get('/owner-invite/:token', previewOwnerInvite);
+router.post('/accept-owner-invite', validateBody(acceptOwnerInviteSchema), acceptOwnerInvite);
 router.post('/login', validateBody(loginSchema), login);
 router.get('/me', authenticate, getMe);
 router.patch('/me', authenticate, validateBody(updateProfileSchema), updateMe);

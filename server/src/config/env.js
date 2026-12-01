@@ -40,4 +40,14 @@ export const env = {
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
   jwtSecret,
   jwtExpiresIn: (process.env.JWT_EXPIRES_IN || '7d').trim(),
+  primaryOwnerEmail: (process.env.PRIMARY_OWNER_EMAIL || 'cloudnotify.apps@gmail.com')
+    .trim()
+    .toLowerCase(),
+  ownerPortalUrl: (process.env.OWNER_PORTAL_URL || 'http://localhost:5174').trim().replace(/\/+$/, ''),
+  gmailUser: (process.env.GMAIL_USER || process.env.SMTP_USER || '').trim(),
+  gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '')
+    .replace(/\s+/g, '')
+    .trim(),
+  smtpHost: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+  smtpPort: parsePositiveInt(process.env.SMTP_PORT, 465),
 };

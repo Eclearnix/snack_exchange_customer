@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -14,15 +16,24 @@ import ownerPricingRoutes from './routes/ownerPricing.routes.js';
 import ownerPriceBreakRoutes from './routes/ownerPriceBreak.routes.js';
 import orderRoutes from './routes/order.routes.js';
 import ownerOrderRoutes from './routes/ownerOrder.routes.js';
+import ownerTeamRoutes from './routes/ownerTeam.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import { requireDatabase } from './middleware/dbReady.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadsDir = path.resolve(__dirname, '../uploads');
+
 const app = express();
 
-// Security HTTP headers
-app.use(helmet());
+// Security HTTP headers (allow cross-origin image loading for Customer & Owner portals)
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 
 // CORS configuration supporting Customer, Shop Owner, and Admin frontend origins
 app.use(
@@ -38,17 +49,20 @@ app.use(
   })
 );
 
-// Request body parsing
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+// Request body parsing (allow base64 product image uploads)
+app.use(express.json({ limit: '8mb' }));
+app.use(express.urlencoded({ extended: true, limit: '8mb' }));
+
+// Static uploaded product images
+app.use('/uploads', express.static(uploadsDir));
 
 // HTTP request logging
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 
-// API rate limiting
+// API rate limiting (generous in development across Customer, Owner, and TV portals)
 const apiLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,
-  max: env.rateLimitMax,
+  max: env.nodeEnv === 'development' ? Math.max(env.rateLimitMax, 2000) : env.rateLimitMax,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -79,6 +93,7 @@ app.use('/api/owner/pricing', ownerPricingRoutes);
 app.use('/api/owner/price-break', ownerPriceBreakRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/owner/orders', ownerOrderRoutes);
+app.use('/api/owner/team', ownerTeamRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
 // 404 & centralized error handling

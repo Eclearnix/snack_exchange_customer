@@ -1,6 +1,44 @@
+import OwnerInvite from '../models/OwnerInvite.js';
 import User from '../models/User.js';
+import { env } from '../config/env.js';
+import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signAccessToken } from '../utils/jwt.js';
+
+const ensureInitialPrimaryOwnerState = async (user) => {
+  if (!user || user.role !== 'owner') return user;
+
+  if (user.email === env.primaryOwnerEmail) {
+    let dirty = false;
+    if (!user.ownerInviteAccepted) {
+      user.ownerInviteAccepted = true;
+      dirty = true;
+    }
+    const existingPrimary = await User.exists({
+      role: 'owner',
+      isPrimaryOwner: true,
+    });
+    if (!existingPrimary) {
+      user.isPrimaryOwner = true;
+      dirty = true;
+    }
+    if (dirty) {
+      await user.save();
+    }
+  } else if (!user.ownerInviteAccepted) {
+    const acceptedInvite = await OwnerInvite.findOne({
+      email: user.email,
+      status: 'accepted',
+    });
+    if (acceptedInvite) {
+      user.ownerInviteAccepted = true;
+      user.invitedBy = acceptedInvite.invitedBy;
+      await user.save();
+    }
+  }
+
+  return user;
+};
 
 /**
  * Register a new customer account.
@@ -30,9 +68,79 @@ export const registerCustomer = async ({ name, email, phone, password }) => {
 };
 
 /**
+ * Register a Shop Owner account (invite-only after initial primary Gmail bootstrap).
+ */
+export const registerOwner = async ({ name, email, phone, password, inviteToken }) => {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const isInitialOwnerEmail = normalizedEmail === env.primaryOwnerEmail;
+
+  let matchedInvite = null;
+  if (!isInitialOwnerEmail) {
+    if (inviteToken) {
+      matchedInvite = await OwnerInvite.findOne({
+        token: inviteToken.trim(),
+        email: normalizedEmail,
+        status: { $in: ['pending', 'accepted'] },
+      });
+    } else {
+      matchedInvite = await OwnerInvite.findOne({
+        email: normalizedEmail,
+        status: 'accepted',
+      }).sort({ updatedAt: -1 });
+    }
+
+    if (!matchedInvite) {
+      throw new ApiError(
+        403,
+        'Shop Owner access is invite-only. An accepted Gmail invitation is required.'
+      );
+    }
+
+    if (matchedInvite.status === 'pending' && new Date(matchedInvite.expiresAt) < new Date()) {
+      throw new ApiError(400, 'Your invitation has expired. Request a fresh invite from the Primary Owner.');
+    }
+  }
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
+  if (existingUser) {
+    if (existingUser.role === 'owner' && isAuthorizedOwnerUser(existingUser)) {
+      throw new ApiError(409, 'An authorized Shop Owner account with this email already exists. Please Sign In.');
+    }
+    throw new ApiError(409, 'An account with this email already exists.');
+  }
+
+  const hasPrimaryOwner = await User.exists({ role: 'owner', isPrimaryOwner: true });
+
+  const user = await User.create({
+    name,
+    email: normalizedEmail,
+    phone,
+    password,
+    role: 'owner',
+    status: 'active',
+    isPrimaryOwner: isInitialOwnerEmail && !hasPrimaryOwner,
+    ownerInviteAccepted: true,
+    invitedBy: matchedInvite?.invitedBy || null,
+  });
+
+  if (matchedInvite && matchedInvite.status === 'pending') {
+    matchedInvite.status = 'accepted';
+    matchedInvite.acceptedAt = new Date();
+    await matchedInvite.save();
+  }
+
+  const token = signAccessToken(user);
+
+  return {
+    user: user.toJSON(),
+    token,
+  };
+};
+
+/**
  * Authenticate an existing user (customer, owner, or admin) with email and password.
  */
-export const loginUser = async ({ email, password }) => {
+export const loginUser = async ({ email, password, portal }) => {
   const user = await User.findOne({ email }).select('+password');
   if (!user) {
     throw new ApiError(401, 'Invalid email or password.');
@@ -45,6 +153,24 @@ export const loginUser = async ({ email, password }) => {
 
   if (user.status !== 'active') {
     throw new ApiError(403, 'Your account is inactive. Please contact an administrator.');
+  }
+
+  if (portal === 'owner') {
+    if (user.role === 'customer') {
+      throw new ApiError(
+        403,
+        'This portal is strictly for Shop Owners. Please use the Customer Portal at http://localhost:5173.'
+      );
+    }
+
+    await ensureInitialPrimaryOwnerState(user);
+
+    if (!isAuthorizedOwnerUser(user)) {
+      throw new ApiError(
+        403,
+        'Access restricted. Only authorized Shop Owners or invited owners who have accepted their invitation can sign in.'
+      );
+    }
   }
 
   const token = signAccessToken(user);
@@ -64,6 +190,7 @@ export const getCurrentUser = async (userId) => {
     throw new ApiError(404, 'User not found.');
   }
 
+  await ensureInitialPrimaryOwnerState(user);
   return user.toJSON();
 };
 

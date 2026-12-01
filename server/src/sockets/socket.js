@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
+import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
 import User from '../models/User.js';
 import { verifyAccessToken } from '../utils/jwt.js';
 
@@ -52,11 +53,15 @@ export const initSocketServer = (httpServer) => {
       if (!user || user.status !== 'active') {
         return next(new Error('Unauthorized or inactive user account.'));
       }
+      if (user.role === 'owner' && !isAuthorizedOwnerUser(user)) {
+        return next(new Error('Unauthorized Shop Owner account.'));
+      }
 
       socket.data.user = {
         id: user._id.toString(),
         role: user.role,
         name: user.name,
+        isPrimaryOwner: Boolean(user.isPrimaryOwner),
       };
       socket.data.isPublicTv = false;
       return next();

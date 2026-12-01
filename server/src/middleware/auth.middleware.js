@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../utils/jwt.js';
 import { ensureDatabaseReady } from './dbReady.middleware.js';
@@ -80,8 +81,20 @@ export const optionalAuthenticate = async (req, _res, next) => {
   }
 };
 
+export const isAuthorizedOwnerUser = (user) => {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  if (user.role !== 'owner') return false;
+  return (
+    user.email === env.primaryOwnerEmail ||
+    Boolean(user.ownerInviteAccepted) ||
+    Boolean(user.isPrimaryOwner)
+  );
+};
+
 /**
  * Restrict route access to users matching one of the allowed roles.
+ * For 'owner' routes, also enforces invite-only verification.
  */
 export const authorizeRoles = (...allowedRoles) => (req, _res, next) => {
   if (!req.user) {
@@ -93,6 +106,40 @@ export const authorizeRoles = (...allowedRoles) => (req, _res, next) => {
       new ApiError(
         403,
         `Access denied. Required role: ${allowedRoles.join(' or ')}.`
+      )
+    );
+  }
+
+  if (req.user.role === 'owner' && !isAuthorizedOwnerUser(req.user)) {
+    return next(
+      new ApiError(
+        403,
+        'Shop Owner access is invite-only. Only authorized Shop Owners or accepted invitees are permitted.'
+      )
+    );
+  }
+
+  return next();
+};
+
+/**
+ * Restrict mutation routes (products, pricing, price-breaks, inventory, invites)
+ * strictly to the active Primary Owner (or admin). Normal owners are read-only.
+ */
+export const requirePrimaryOwner = (req, _res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, 'Authentication required.'));
+  }
+
+  if (req.user.role === 'admin') {
+    return next();
+  }
+
+  if (!isAuthorizedOwnerUser(req.user) || !req.user.isPrimaryOwner) {
+    return next(
+      new ApiError(
+        403,
+        'View-only Normal Owner access: only the Primary Owner can add, edit, remove products, adjust prices, trigger price breaks, or modify stock.'
       )
     );
   }

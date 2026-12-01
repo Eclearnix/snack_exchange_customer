@@ -17,7 +17,7 @@ export const createProductSchema = z
       .trim()
       .min(5, 'Description must be at least 5 characters')
       .max(500, 'Description cannot exceed 500 characters'),
-    image: z.string().trim().max(500).optional().default(''),
+    image: z.string().trim().max(2000).optional().default(''),
     category: z
       .string()
       .trim()
@@ -63,7 +63,7 @@ export const updateProductSchema = z
       .min(5, 'Description must be at least 5 characters')
       .max(500, 'Description cannot exceed 500 characters')
       .optional(),
-    image: z.string().trim().max(500).optional(),
+    image: z.string().trim().max(2000).optional(),
     category: z
       .string()
       .trim()
@@ -78,3 +78,11 @@ export const updateProductSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided to update a product',
   });
+
+export const uploadProductImageSchema = z.object({
+  dataUrl: z
+    .string({ required_error: 'Image data is required' })
+    .trim()
+    .min(20, 'Invalid image payload'),
+  fileName: z.string().trim().max(150).optional().default('product-image'),
+});
