@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  ArrowLeft,
   BarChart3,
   CandlestickChart,
   Layers,
@@ -51,6 +52,7 @@ const buildIndexHistory = (products = [], combinedSeries = []) => {
 };
 
 export default function MarketTvPage() {
+  const navigate = useNavigate();
   const { socket, connected: socketConnected } = useSocket();
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState('');
@@ -278,6 +280,20 @@ export default function MarketTvPage() {
       {/* Top Broadcast Header */}
       <header className="bg-[#0B121E] border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.history.state?.idx > 0) {
+                navigate(-1);
+                return;
+              }
+              navigate('/');
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-slate-300" />
+            Back
+          </button>
           <span className="text-base sm:text-xl font-extrabold tracking-wide uppercase text-white">
             Beverage Sector Dashboard
           </span>

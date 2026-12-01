@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import ProductImage from './ProductImage';
+import ProductCardBackground from './ProductCardBackground';
 import { useCart } from '../../hooks/useCart';
 import { formatINR } from '../../utils/currency';
 
@@ -57,8 +58,9 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
   };
 
   return (
-    <div className="bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/50 rounded-2xl p-5 transition-all flex flex-col justify-between shadow-sm hover:shadow-md">
-      <div>
+    <div className="relative overflow-hidden bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/50 rounded-2xl p-5 transition-all flex flex-col justify-between shadow-sm hover:shadow-md">
+      <ProductCardBackground src={product.image} alt={product.name} />
+      <div className="relative z-10">
         {/* Card Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -93,7 +95,7 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
         </p>
 
         {/* Live Market Price Block */}
-        <div className="mt-4 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-3.5">
+        <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span
               className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${
@@ -159,7 +161,7 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
       </div>
 
       {/* Quantity + Buy Now / Cart Actions */}
-      <div className="mt-4 space-y-2">
+      <div className="relative z-10 mt-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center rounded-lg bg-[#FAFAFC] border border-[#E5E7EB]">
             <button

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Info, Lock, Mail } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 import styles from './LoginPage.module.css';
@@ -166,6 +166,21 @@ export default function LoginPage() {
           </svg>
 
           <div className={styles.bottomCornerDecor} aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => {
+              if (window.history.state?.idx > 0) {
+                navigate(-1);
+                return;
+              }
+              navigate('/tv');
+            }}
+            className={styles.backBtn}
+          >
+            <ArrowLeft size={14} className="text-[#6D3FE0]" />
+            <span>Back</span>
+          </button>
 
           <div className={styles.liveBadge}>
             <span className={styles.liveDot} aria-hidden="true" />

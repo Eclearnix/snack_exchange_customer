@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   Calendar,
   Check,
   Layers,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/products/ProductImage';
+import ProductCardBackground from '../../components/products/ProductCardBackground';
 import PriceHistoryChart from '../../components/charts/PriceHistoryChart';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useCart } from '../../hooks/useCart';
@@ -197,15 +197,6 @@ export default function ProductDetailsPage() {
     <DashboardShell
       title={product ? `${product.name} — Market Quote` : 'Beverage Details'}
       description="Inspect live market pricing trends, demand state, and buy bottles instantly."
-      actions={
-        <Link
-          to="/customer/dashboard"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm"
-        >
-          <ArrowLeft className="h-4 w-4 text-[#6D3FE0]" />
-          Back to Market
-        </Link>
-      }
     >
       {error && !loading && (
         <div className="mb-5 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
@@ -219,8 +210,9 @@ export default function ProductDetailsPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Primary Beverage Overview */}
-            <div className="lg:col-span-2 bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#E5E7EB]">
+            <div className="relative overflow-hidden lg:col-span-2 bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-sm">
+              <ProductCardBackground src={product.image} alt={product.name} />
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#E5E7EB]">
                 <ProductImage src={product.image} alt={product.name} className="h-24 w-24" />
 
                 <div className="flex-1">
@@ -240,7 +232,7 @@ export default function ProductDetailsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
+              <div className="relative z-10 grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
                 <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
                     <Tag className="h-4 w-4 text-[#6D3FE0]" />

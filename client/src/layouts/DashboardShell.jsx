@@ -1,5 +1,5 @@
-import { LogOut, ShoppingCart } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { ArrowLeft, LogOut, ShoppingCart } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
@@ -18,6 +18,15 @@ export default function DashboardShell({ title, description, actions = null, chi
   const { totalItems, clearCart } = useCart();
   const { connected: socketConnected } = useSocket();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleBack = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate(location.pathname === '/customer/dashboard' ? '/tv' : '/customer/dashboard');
+  };
 
   const handleLogout = () => {
     clearCart();
@@ -118,9 +127,20 @@ export default function DashboardShell({ title, description, actions = null, chi
 
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 print:hidden">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#1E1B4B]">{title}</h1>
-            {description && <p className="text-sm text-[#6B7280] mt-1">{description}</p>}
+          <div className="flex items-start gap-3">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3EEFF] border border-[#E5E7EB] hover:border-[#6D3FE0]/30 text-xs font-semibold text-[#1E1B4B] hover:text-[#6D3FE0] shadow-sm transition-colors cursor-pointer shrink-0"
+              aria-label="Go back"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#6D3FE0]" />
+              Back
+            </button>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#1E1B4B]">{title}</h1>
+              {description && <p className="text-sm text-[#6B7280] mt-1">{description}</p>}
+            </div>
           </div>
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
