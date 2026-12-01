@@ -96,13 +96,23 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setInfoMessage('');
+
+    const cleanEmail = formData.email.trim().toLowerCase();
+    if (!cleanEmail || !formData.password) {
+      setError('Please enter your email address and password.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const user = await login(formData);
+      const user = await login({
+        email: cleanEmail,
+        password: formData.password,
+      });
 
       if (rememberMe) {
-        localStorage.setItem(REMEMBERED_EMAIL_KEY, formData.email);
+        localStorage.setItem(REMEMBERED_EMAIL_KEY, cleanEmail);
       } else {
         localStorage.removeItem(REMEMBERED_EMAIL_KEY);
       }

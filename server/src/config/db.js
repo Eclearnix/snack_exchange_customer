@@ -46,7 +46,7 @@ export const connectDB = async ({ force = false } = {}) => {
   }
 
   const now = Date.now();
-  if (!force && lastAttemptAt && now - lastAttemptAt < 15000) {
+  if (!force && lastAttemptAt && now - lastAttemptAt < 3000) {
     return false;
   }
   lastAttemptAt = now;

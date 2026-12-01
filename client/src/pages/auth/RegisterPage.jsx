@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Lock, Mail, Phone, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
@@ -16,6 +16,8 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -28,6 +30,25 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
 
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim().toLowerCase();
+    const cleanPhone = formData.phone.trim();
+
+    if (cleanName.length < 2) {
+      setError('Name must be at least 2 characters.');
+      return;
+    }
+
+    if (!/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
+      setError('Please enter a valid phone number (7–20 digits).');
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match.');
       return;
@@ -36,9 +57,9 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const user = await register({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
         password: formData.password,
       });
       navigate(getDashboardPathByRole(user.role), { replace: true });
@@ -134,15 +155,23 @@ export default function RegisterPage() {
               <input
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Password"
-                className={inputClass}
+                placeholder="Password (min 6)"
+                className={`${inputClass} pr-9`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#6D3FE0] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
@@ -155,15 +184,23 @@ export default function RegisterPage() {
               <input
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
+                type={showConfirm ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Confirm"
-                className={inputClass}
+                className={`${inputClass} pr-9`}
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#6D3FE0] cursor-pointer"
+                aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+              >
+                {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
         </div>

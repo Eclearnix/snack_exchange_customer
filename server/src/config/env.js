@@ -19,7 +19,11 @@ const parseOrigins = (raw) => {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  for (const vercelHost of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+  for (const vercelHost of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
     if (vercelHost) {
       const origin = `https://${vercelHost.trim().replace(/^https?:\/\//, '')}`;
       if (!list.includes(origin)) {
