@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { RefreshCw, Search, Tv, Zap } from 'lucide-react';
+import { RefreshCw, Search, Tv } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getProducts } from '../../services/product.service';
 import { getMarketOverview } from '../../services/pricing.service';
 import { createCustomerOrder } from '../../services/order.service';
@@ -14,11 +15,10 @@ import { formatINR } from '../../utils/currency';
 export default function CustomerDashboard() {
   const navigate = useNavigate();
   const { socket, connected: socketConnected } = useSocket();
+  const { showError, showInfo, showSuccess } = useToast();
   const [products, setProducts] = useState([]);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [liveAlert, setLiveAlert] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [buyingProductId, setBuyingProductId] = useState('');
@@ -27,7 +27,6 @@ export default function CustomerDashboard() {
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
       setLoading(true);
-      setError('');
     }
     try {
       const [prodRes, overviewRes] = await Promise.all([
@@ -38,14 +37,14 @@ export default function CustomerDashboard() {
       setOverview(overviewRes.data || null);
     } catch (err) {
       if (!silent) {
-        setError(err.message);
+        showError(err.message, 'Failed to Load Market');
       }
     } finally {
       if (!silent) {
         setLoading(false);
       }
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     fetchCatalogue();
@@ -111,10 +110,10 @@ export default function CustomerDashboard() {
     };
 
     const handlePriceBreak = (payload) => {
-      setLiveAlert(
-        `Price Break on ${payload.name}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`
+      showInfo(
+        `${payload.name}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`,
+        'Price Break Alert'
       );
-      setTimeout(() => setLiveAlert(''), 8000);
     };
 
     const handleInventoryUpdated = (payload) => {
@@ -176,11 +175,10 @@ export default function CustomerDashboard() {
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
     };
-  }, [socket]);
+  }, [socket, showInfo]);
 
   const handleBuyNow = async (product, qty) => {
     setBuyingProductId(product._id);
-    setError('');
     try {
       const response = await createCustomerOrder({
         items: [
@@ -192,9 +190,10 @@ export default function CustomerDashboard() {
         ],
       });
       setInstantOrder(response.data.order);
+      showSuccess(`Order confirmed for ${qty} × ${product.name}!`, 'Order Placed');
       await fetchCatalogue({ silent: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Order Failed');
       await fetchCatalogue({ silent: true });
     } finally {
       setBuyingProductId('');
@@ -244,13 +243,6 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {liveAlert && (
-        <div className="mb-5 flex items-center gap-2.5 rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/30 px-4 py-3 text-xs font-semibold text-[#5B2BD6] shadow-sm">
-          <Zap className="h-4 w-4 text-[#6D3FE0] shrink-0" />
-          <span>{liveAlert}</span>
-        </div>
-      )}
-
       {/* Overall Multi-Beverage Market Chart */}
       <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 mb-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
@@ -309,12 +301,6 @@ export default function CustomerDashboard() {
       </div>
 
       {/* Content States */}
-      {error && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700 mb-6">
-          {error}
-        </div>
-      )}
-
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((skeleton) => (

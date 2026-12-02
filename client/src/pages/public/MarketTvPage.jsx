@@ -10,11 +10,11 @@ import {
   Minimize2,
   SlidersHorizontal,
   TrendingUp,
-  Zap,
 } from 'lucide-react';
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getMarketOverview } from '../../services/pricing.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
@@ -54,11 +54,10 @@ const buildIndexHistory = (products = [], combinedSeries = []) => {
 export default function MarketTvPage() {
   const navigate = useNavigate();
   const { socket, connected: socketConnected } = useSocket();
+  const { showError, showInfo } = useToast();
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [liveFlash, setLiveFlash] = useState('');
   const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -72,14 +71,13 @@ export default function MarketTvPage() {
           ? curr
           : data?.products?.[0]?._id || ''
       );
-      setError('');
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'TV Feed Error');
     } finally {
       setLoading(false);
       setCountdown(REFRESH_INTERVAL_SEC);
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     loadMarket();
@@ -160,10 +158,10 @@ export default function MarketTvPage() {
     };
 
     const handlePriceBreak = (payload) => {
-      setLiveFlash(
-        `PRICE BREAK • ${payload.name} ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`
+      showInfo(
+        `${payload.name}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`,
+        'Price Break Alert'
       );
-      setTimeout(() => setLiveFlash(''), 9000);
     };
 
     const handleInventoryUpdated = (payload) => {
@@ -216,7 +214,7 @@ export default function MarketTvPage() {
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
     };
-  }, [socket]);
+  }, [socket, showInfo]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -328,13 +326,6 @@ export default function MarketTvPage() {
         </div>
       </header>
 
-      {liveFlash && (
-        <div className="bg-[#6D3FE0]/20 border-b border-[#6D3FE0]/40 px-4 py-1.5 text-center text-xs font-bold text-violet-200 flex items-center justify-center gap-2">
-          <Zap className="h-3.5 w-3.5 text-[#22C55E]" />
-          <span>{liveFlash}</span>
-        </div>
-      )}
-
       {/* Main Terminal Body */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Vertical TradingView Tool Rail */}
@@ -377,12 +368,6 @@ export default function MarketTvPage() {
               ))}
             </div>
           </div>
-
-          {error && (
-            <div className="m-3 rounded bg-red-950/60 border border-red-700 px-3 py-2 text-xs text-red-200">
-              {error}
-            </div>
-          )}
 
           {loading && !overview ? (
             <div className="flex-1 flex items-center justify-center text-sm text-slate-400">

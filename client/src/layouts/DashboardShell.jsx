@@ -1,5 +1,6 @@
 import { ArrowLeft, LogOut, ShoppingCart } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
@@ -19,6 +20,38 @@ export default function DashboardShell({ title, description, actions = null, chi
   const { connected: socketConnected } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const activeNavValue = CUSTOMER_NAV_LINKS.some((item) => item.to === location.pathname)
+    ? location.pathname
+    : '/customer/dashboard';
+
+  const navItems = CUSTOMER_NAV_LINKS.map((item) => {
+    const isActive = activeNavValue === item.to;
+    return {
+      value: item.to,
+      icon: item.showCartBadge ? <ShoppingCart className="h-3.5 w-3.5" /> : null,
+      label: item.showCartBadge && totalItems > 0 ? (
+        <span className="inline-flex items-center gap-1.5">
+          <span>{item.label}</span>
+          <span
+            className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
+              isActive ? 'bg-white text-[#6D3FE0]' : 'bg-[#6D3FE0] text-white'
+            }`}
+          >
+            {totalItems}
+          </span>
+        </span>
+      ) : (
+        item.label
+      ),
+    };
+  });
+
+  const handleNavChange = (routePath) => {
+    if (routePath !== location.pathname) {
+      navigate(routePath);
+    }
+  };
 
   const handleBack = () => {
     if (window.history.state?.idx > 0) {
@@ -43,28 +76,27 @@ export default function DashboardShell({ title, description, actions = null, chi
               <SnackExchangeLogo />
             </NavLink>
 
-            <nav className="hidden md:flex items-center gap-1.5">
-              {CUSTOMER_NAV_LINKS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                      isActive
-                        ? 'bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25'
-                        : 'text-[#6B7280] hover:text-[#1E1B4B] hover:bg-gray-100'
-                    }`
-                  }
-                >
-                  {item.showCartBadge && <ShoppingCart className="h-3.5 w-3.5" />}
-                  {item.label}
-                  {item.showCartBadge && totalItems > 0 && (
-                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#6D3FE0] text-white">
-                      {totalItems}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
+            <nav className="hidden lg:flex items-center">
+              <JellyRadio
+                items={navItems}
+                value={activeNavValue}
+                onChange={handleNavChange}
+                chipColor="#F3EEFF"
+                activeColor="#6D3FE0"
+                textColor="#5B2BD6"
+                activeTextColor="#FFFFFF"
+                size="md"
+                gap={8}
+                radius={14}
+                swell={0.14}
+                barge={5}
+                shrink={0.04}
+                jelly={1}
+                bounce={0.25}
+                stagger={22}
+                stiffness={580}
+                ariaLabel="Customer Navigation"
+              />
             </nav>
           </div>
 
@@ -100,28 +132,28 @@ export default function DashboardShell({ title, description, actions = null, chi
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden border-t border-[#E5E7EB] px-4 py-2 flex items-center gap-2 overflow-x-auto bg-white">
-          {CUSTOMER_NAV_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25'
-                    : 'text-[#6B7280] bg-gray-50'
-                }`
-              }
-            >
-              {item.label}
-              {item.showCartBadge && totalItems > 0 && (
-                <span className="px-1.5 rounded-full text-[10px] font-mono font-bold bg-[#6D3FE0] text-white">
-                  {totalItems}
-                </span>
-              )}
-            </NavLink>
-          ))}
+        {/* Tablet / Mobile Navigation */}
+        <div className="lg:hidden border-t border-[#E5E7EB] px-2 py-1 flex items-center overflow-x-auto bg-white">
+          <JellyRadio
+            items={navItems}
+            value={activeNavValue}
+            onChange={handleNavChange}
+            chipColor="#F3EEFF"
+            activeColor="#6D3FE0"
+            textColor="#5B2BD6"
+            activeTextColor="#FFFFFF"
+            size="sm"
+            gap={6}
+            radius={12}
+            swell={0.12}
+            barge={4}
+            shrink={0.04}
+            jelly={1}
+            bounce={0.25}
+            stagger={22}
+            stiffness={580}
+            ariaLabel="Customer Mobile Navigation"
+          />
         </div>
       </header>
 

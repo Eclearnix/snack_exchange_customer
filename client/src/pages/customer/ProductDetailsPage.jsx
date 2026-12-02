@@ -19,6 +19,7 @@ import PriceHistoryChart from '../../components/charts/PriceHistoryChart';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useCart } from '../../hooks/useCart';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getProductById } from '../../services/product.service';
 import { getProductPriceHistory } from '../../services/pricing.service';
 import { createCustomerOrder } from '../../services/order.service';
@@ -29,6 +30,7 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { socket, connected: socketConnected } = useSocket();
+  const { showError, showSuccess } = useToast();
 
   const [product, setProduct] = useState(null);
   const [history, setHistory] = useState([]);
@@ -37,13 +39,11 @@ export default function ProductDetailsPage() {
   const [buying, setBuying] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const loadProduct = useCallback(
     async ({ silent = false } = {}) => {
       if (!silent) {
         setLoading(true);
-        setError('');
       }
       try {
         const [prodRes, histRes] = await Promise.all([
@@ -54,7 +54,7 @@ export default function ProductDetailsPage() {
         setHistory(histRes.data.history || []);
       } catch (err) {
         if (!silent) {
-          setError(err.message);
+          showError(err.message, 'Failed to Load Drink');
         }
       } finally {
         if (!silent) {
@@ -62,7 +62,7 @@ export default function ProductDetailsPage() {
         }
       }
     },
-    [id]
+    [id, showError]
   );
 
   useEffect(() => {
@@ -164,6 +164,7 @@ export default function ProductDetailsPage() {
   const handleAdd = () => {
     if (!product || isOutOfStock) return;
     addToCart(product, qty);
+    showSuccess(`Added ${qty} × ${product.name} to cart.`, 'Added to Cart');
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };
@@ -171,7 +172,6 @@ export default function ProductDetailsPage() {
   const handleBuyNow = async () => {
     if (!product || isOutOfStock) return;
     setBuying(true);
-    setError('');
     try {
       const response = await createCustomerOrder({
         items: [
@@ -183,10 +183,11 @@ export default function ProductDetailsPage() {
         ],
       });
       setInstantOrder(response.data.order);
+      showSuccess(`Order confirmed for ${qty} × ${product.name}!`, 'Order Placed');
       setQty(1);
       await loadProduct({ silent: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Order Failed');
       await loadProduct({ silent: true });
     } finally {
       setBuying(false);
@@ -198,12 +199,6 @@ export default function ProductDetailsPage() {
       title={product ? `${product.name} — Market Quote` : 'Beverage Details'}
       description="Inspect live market pricing trends, demand state, and buy bottles instantly."
     >
-      {error && !loading && (
-        <div className="mb-5 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
       {loading ? (
         <div className="h-80 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse" />
       ) : product ? (

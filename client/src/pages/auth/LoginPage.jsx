@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 import GoogleIcon from '../../components/common/GoogleIcon';
 import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
@@ -51,6 +52,7 @@ function SnackExchangeLogoIcon() {
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
+  const { showError, showInfo, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -62,10 +64,8 @@ export default function LoginPage() {
   });
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
   const [showPassword, setShowPassword] = useState(false);
-  const [infoMessage, setInfoMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
-  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -74,12 +74,10 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setInfoMessage('');
 
     const cleanEmail = formData.email.trim().toLowerCase();
     if (!cleanEmail || !formData.password) {
-      setError('Please enter your email address and password.');
+      showError('Please enter your email address and password.');
       return;
     }
 
@@ -97,6 +95,7 @@ export default function LoginPage() {
         localStorage.removeItem(REMEMBERED_EMAIL_KEY);
       }
 
+      showSuccess(`Welcome back, ${user.name}!`, 'Signed In');
       const targetPath = getDashboardPathByRole(user.role);
       const fromPath = location.state?.from?.pathname;
       const shouldUseFrom =
@@ -104,26 +103,25 @@ export default function LoginPage() {
 
       navigate(shouldUseFrom ? fromPath : targetPath, { replace: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Login Failed');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
-    setError('');
-    setInfoMessage('');
     setGoogleSubmitting(true);
 
     try {
       const accessToken = await requestGoogleAccessToken();
       const user = await loginWithGoogle({ accessToken });
+      showSuccess(`Welcome, ${user.name}!`, 'Google Sign-In');
       const targetPath = getDashboardPathByRole(user.role);
       const fromPath = location.state?.from?.pathname;
       const shouldUseFrom = fromPath && fromPath.startsWith(`/${user.role}`);
       navigate(shouldUseFrom ? fromPath : targetPath, { replace: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Google Sign-In Failed');
     } finally {
       setGoogleSubmitting(false);
     }
@@ -213,20 +211,6 @@ export default function LoginPage() {
               <p className={styles.formSubtitle}>Welcome back!</p>
             </div>
 
-            {error && (
-              <div className={styles.errorAlert} role="alert">
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {infoMessage && (
-              <div className={styles.infoAlert} role="status">
-                <Info size={15} className="shrink-0 mt-0.5" />
-                <span>{infoMessage}</span>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className={styles.form}>
               <div>
                 <label htmlFor="email" className={styles.srOnly}>
@@ -290,8 +274,9 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    setInfoMessage(
-                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.'
+                    showInfo(
+                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.',
+                      'Password Recovery'
                     )
                   }
                   className={styles.forgotBtn}

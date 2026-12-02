@@ -20,6 +20,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import { useToast } from '../../hooks/useToast';
 import { getCustomerAnalytics } from '../../services/analytics.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
@@ -41,22 +42,21 @@ function SpendTooltip({ active, payload, label }) {
 }
 
 export default function CustomerAnalyticsPage() {
+  const { showError } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
-    setError('');
     try {
       const response = await getCustomerAnalytics();
       setData(response.data);
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Failed to Load Insights');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     loadAnalytics();
@@ -83,12 +83,6 @@ export default function CustomerAnalyticsPage() {
         </button>
       }
     >
-      {error && (
-        <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
       {loading && !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((item) => (
