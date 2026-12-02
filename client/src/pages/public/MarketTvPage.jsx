@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
 } from 'lucide-react';
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
@@ -19,36 +21,7 @@ import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
 
 const REFRESH_INTERVAL_SEC = 30;
-
-/**
- * Convert the multi-beverage combinedSeries into a composite Beverage Index OHLC history
- * so the main left chart displays real market-wide bullish/bearish candlesticks.
- */
-const buildIndexHistory = (products = [], combinedSeries = []) => {
-  if (!products.length || !combinedSeries.length) return [];
-
-  let prevAvg = null;
-  return combinedSeries.map((pt) => {
-    let sum = 0;
-    let count = 0;
-    for (const p of products) {
-      if (typeof pt[p.name] === 'number') {
-        sum += pt[p.name];
-        count += 1;
-      }
-    }
-    const avg = count ? Math.round((sum / count) * 100) / 100 : 25;
-    const open = prevAvg ?? avg;
-    prevAvg = avg;
-    return {
-      previousPrice: open,
-      newPrice: avg,
-      createdAt: pt.timestamp || new Date().toISOString(),
-      reason: 'Composite Beverage Index',
-      changeType: 'BEV-IDX',
-    };
-  });
-};
+const SPOTLIGHT_INTERVAL_SEC = 6;
 
 export default function MarketTvPage() {
   const navigate = useNavigate();
@@ -57,6 +30,8 @@ export default function MarketTvPage() {
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState('');
   const [viewMode, setViewMode] = useState('simple');
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [spotlightSec, setSpotlightSec] = useState(SPOTLIGHT_INTERVAL_SEC);
   const [loading, setLoading] = useState(true);
   const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -236,22 +211,47 @@ export default function MarketTvPage() {
 
   const focusedProduct =
     products.find((p) => p._id === selectedId) || products[0] || null;
+  const displayedProducts = focusedProduct ? [focusedProduct] : [];
 
-  const indexHistory = useMemo(
-    () => buildIndexHistory(products, combinedSeries),
-    [products, combinedSeries]
-  );
+  // Auto-cycle spotlight product: Mango -> Orange -> Grapes -> Pineapple -> ...
+  useEffect(() => {
+    if (!autoRotate || products.length <= 1) {
+      return undefined;
+    }
 
-  const avgIndexPrice =
-    products.length > 0
-      ? Math.round(
-          (products.reduce((s, p) => s + p.currentPrice, 0) / products.length) * 100
-        ) / 100
-      : 25;
+    const timer = setInterval(() => {
+      setSpotlightSec((prev) => {
+        if (prev <= 1) {
+          setSelectedId((curr) => {
+            const idx = products.findIndex((p) => p._id === curr);
+            const nextIdx = idx >= 0 ? (idx + 1) % products.length : 0;
+            return products[nextIdx]?._id || '';
+          });
+          return SPOTLIGHT_INTERVAL_SEC;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [autoRotate, products]);
+
+  const handleManualSelect = (productId) => {
+    setSelectedId(productId);
+    setSpotlightSec(SPOTLIGHT_INTERVAL_SEC);
+  };
 
   const sectorCards = useMemo(() => {
-    if (recentMovements.length > 0) {
-      return recentMovements.slice(0, 4).map((m) => {
+    if (!focusedProduct) return [];
+
+    const focusedMovements = recentMovements.filter(
+      (m) =>
+        String(m.productId) === String(focusedProduct._id) ||
+        m.productName === focusedProduct.name
+    );
+
+    if (focusedMovements.length > 0) {
+      return focusedMovements.slice(0, 4).map((m) => {
         const movedUp = m.delta >= 0;
         return {
           id: m._id,
@@ -266,19 +266,23 @@ export default function MarketTvPage() {
       });
     }
 
-    return products.slice(0, 4).map((p) => ({
-      id: p._id,
-      headline: `${p.name} — Price Now: ${formatINR(p.currentPrice)}`,
-      subtext: `${p.piecesSold ?? 0} sold • ${p.availableStock} left (${
-        p.isLowStock || p.demandState === 'HIGH'
-          ? 'Selling Fast'
-          : p.demandState === 'LOW'
-            ? 'Plenty Available'
-            : 'Normal Buying'
-      })`,
-      positive: p.direction !== 'down',
-    }));
-  }, [recentMovements, products]);
+    return [
+      {
+        id: focusedProduct._id,
+        headline: `${focusedProduct.name} — Price Now: ${formatINR(focusedProduct.currentPrice)}`,
+        subtext: `${focusedProduct.piecesSold ?? 0} sold • ${
+          focusedProduct.availableStock === 0
+            ? 'Out of Stock'
+            : focusedProduct.isLowStock || focusedProduct.demandState === 'HIGH'
+              ? 'Selling Fast'
+              : focusedProduct.demandState === 'LOW'
+                ? 'Plenty Available'
+                : 'Normal Buying'
+        }`,
+        positive: focusedProduct.direction !== 'down',
+      },
+    ];
+  }, [recentMovements, focusedProduct]);
 
   return (
     <div className="min-h-screen bg-[#070D17] text-slate-100 flex flex-col select-none">
@@ -375,11 +379,29 @@ export default function MarketTvPage() {
                 </button>
               </div>
 
+              {/* Auto-Rotate Spotlight Control */}
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoRotate((prev) => !prev);
+                  setSpotlightSec(SPOTLIGHT_INTERVAL_SEC);
+                }}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                  autoRotate
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-[#22C55E]'
+                    : 'bg-slate-800 border-slate-700 text-slate-300'
+                }`}
+                title={autoRotate ? 'Pause auto-switch' : 'Resume auto-switch'}
+              >
+                {autoRotate ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                {autoRotate ? `Auto ${spotlightSec}s` : 'Paused'}
+              </button>
+
               {products.map((p) => (
                 <button
                   key={p._id}
                   type="button"
-                  onClick={() => setSelectedId(p._id)}
+                  onClick={() => handleManualSelect(p._id)}
                   className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     focusedProduct?._id === p._id
                       ? 'bg-[#6D3FE0] text-white'
@@ -405,15 +427,20 @@ export default function MarketTvPage() {
                     products={products}
                     combinedSeries={combinedSeries}
                     selectedId={focusedProduct?._id || ''}
-                    onSelectProduct={setSelectedId}
+                    onSelectProduct={handleManualSelect}
                   />
                 ) : (
                   <StockCandlestickChart
-                    title="All Drinks Average Price"
-                    history={indexHistory}
-                    currentPrice={avgIndexPrice}
+                    title={
+                      focusedProduct
+                        ? `${focusedProduct.name} — Detailed Price Bars`
+                        : 'Selected Drink'
+                    }
+                    history={focusedProduct?.history || []}
+                    currentPrice={focusedProduct?.currentPrice || 25}
                     height={370}
                     showVolume
+                    accentColor={getBeverageColor(focusedProduct?.name)}
                   />
                 )}
               </div>
@@ -426,7 +453,10 @@ export default function MarketTvPage() {
                       <SimpleSelectedDrinkCard product={focusedProduct} />
                     </div>
                     <div className="flex-1 min-h-[180px]">
-                      <SimpleBottlesSoldChart products={products} />
+                      <SimpleBottlesSoldChart
+                        products={products}
+                        selectedId={focusedProduct?._id || ''}
+                      />
                     </div>
                   </>
                 ) : (
@@ -447,7 +477,7 @@ export default function MarketTvPage() {
                     </div>
                     <div className="flex-1 min-h-[175px]">
                       <OscillatorChart
-                        products={products}
+                        products={displayedProducts}
                         combinedSeries={combinedSeries}
                         height={160}
                       />
@@ -456,15 +486,15 @@ export default function MarketTvPage() {
                 )}
               </div>
 
-              {/* Right Watch List + Stock Watch Sidebar (3 cols) */}
+              {/* Right All-Products Live Stats Sidebar (3 cols - non-graph stats for every drink) */}
               <div className="xl:col-span-3 flex flex-col gap-2.5">
-                {/* Watch List */}
+                {/* All Drinks Live Price Table */}
                 <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3 flex-1">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
                       Today&apos;s Drink Prices
                     </h3>
-                    <span className="text-[10px] font-medium text-slate-400">TAP TO VIEW</span>
+                    <span className="text-[10px] font-bold text-[#22C55E]">LIVE NOW</span>
                   </div>
 
                   <div className="grid grid-cols-12 text-[10px] font-semibold uppercase text-slate-400 pb-1.5">
@@ -473,41 +503,43 @@ export default function MarketTvPage() {
                     <span className="col-span-4 text-right">Status</span>
                   </div>
 
-                  <div className="divide-y divide-slate-800/70">
-                    {products.map((p, idx) => {
+                  <div className="space-y-1">
+                    {products.map((p) => {
+                      const isActive = focusedProduct?._id === p._id;
                       const isUp = p.direction === 'up';
                       const isDown = p.direction === 'down';
-                      const bevColor = getBeverageColor(p.name, idx);
+                      const bevColor = getBeverageColor(p.name);
                       const delta = Number(p.delta || 0);
                       const color = isUp
                         ? 'text-[#22C55E]'
                         : isDown
                           ? 'text-[#EF4444]'
                           : 'text-slate-200';
-                      const isSelected = focusedProduct?._id === p._id;
 
                       return (
                         <button
                           key={p._id}
                           type="button"
-                          onClick={() => setSelectedId(p._id)}
-                          className={`w-full grid grid-cols-12 items-center py-2.5 px-1.5 rounded text-left transition-colors cursor-pointer ${
-                            isSelected ? 'bg-slate-800/75' : 'hover:bg-slate-800/40'
+                          onClick={() => handleManualSelect(p._id)}
+                          className={`w-full grid grid-cols-12 items-center py-2.5 px-2.5 rounded text-left transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-slate-800/60 border border-slate-700/70'
+                              : 'border border-transparent hover:bg-slate-800/35'
                           }`}
                         >
                           <div className="col-span-5 flex items-center gap-2 min-w-0">
                             <span
-                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              className="h-3 w-3 rounded-full shrink-0"
                               style={{ backgroundColor: bevColor }}
                             />
-                            <p className="text-xs font-bold text-white truncate">
+                            <p className={`text-sm truncate ${isActive ? 'font-extrabold text-white' : 'font-bold text-slate-200'}`}>
                               {p.name}
                             </p>
                           </div>
                           <span className={`col-span-3 text-right font-mono text-sm font-extrabold ${color}`}>
                             {formatINR(p.currentPrice)}
                           </span>
-                          <span className={`col-span-4 text-right text-[11px] font-bold ${color}`}>
+                          <span className={`col-span-4 text-right text-xs font-bold ${color}`}>
                             {delta > 0
                               ? `▲ Up ₹${delta}`
                               : delta < 0
@@ -520,17 +552,25 @@ export default function MarketTvPage() {
                   </div>
                 </div>
 
-                {/* Stock & Demand Watch */}
+                {/* All Drinks Sales & Demand Stats */}
                 <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
-                      Bottles Left in Shop
+                      Demand &amp; Sales
                     </h3>
-                    <span className="text-[10px] font-medium text-slate-400">STOCK</span>
+                    <span className="text-[10px] font-medium text-slate-400">ALL DRINKS</span>
                   </div>
 
-                  <div className="divide-y divide-slate-800/70">
+                  <div className="grid grid-cols-12 text-[10px] font-semibold uppercase text-slate-400 pb-1.5">
+                    <span className="col-span-5">Drink</span>
+                    <span className="col-span-3 text-right">Stock</span>
+                    <span className="col-span-4 text-right">Demand</span>
+                  </div>
+
+                  <div className="space-y-1">
                     {products.map((p) => {
+                      const isActive = focusedProduct?._id === p._id;
+                      const bevColor = getBeverageColor(p.name);
                       const effectiveDemand =
                         p.isLowStock || p.availableStock === 0 ? 'HIGH' : p.demandState;
                       const demandColor =
@@ -540,35 +580,52 @@ export default function MarketTvPage() {
                             ? 'text-[#EF4444]'
                             : 'text-sky-400';
                       const demandLabel = p.availableStock === 0
-                        ? 'Sold Out'
+                        ? 'Out of Stock'
                         : p.isLowStock
-                          ? 'Few Left (Selling Fast)'
+                          ? 'Selling Fast'
                           : effectiveDemand === 'HIGH'
                             ? 'Selling Fast'
                             : effectiveDemand === 'LOW'
-                              ? 'Plenty Left'
-                              : 'Normal';
+                              ? 'Best Value'
+                              : 'Steady';
+                      const availabilityLabel = p.availableStock === 0
+                        ? 'Out'
+                        : p.isLowStock
+                          ? 'Low'
+                          : 'In Stock';
 
                       return (
-                        <div
+                        <button
                           key={p._id}
-                          className="grid grid-cols-12 items-center py-2 text-xs"
+                          type="button"
+                          onClick={() => handleManualSelect(p._id)}
+                          className={`w-full grid grid-cols-12 items-center py-2 px-2 rounded text-left text-xs transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-slate-800/60 border border-slate-700/70'
+                              : 'border border-transparent hover:bg-slate-800/35'
+                          }`}
                         >
                           <div className="col-span-5 min-w-0">
-                            <p className="font-semibold text-slate-200 truncate">
-                              {p.name}
-                            </p>
-                            <p className="text-[10px] text-slate-400">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: bevColor }}
+                              />
+                              <p className={`truncate ${isActive ? 'font-bold text-white' : 'font-semibold text-slate-200'}`}>
+                                {p.name}
+                              </p>
+                            </div>
+                            <p className="text-[10px] text-slate-400 pl-4 font-mono">
                               {p.piecesSold ?? 0} sold
                             </p>
                           </div>
-                          <span className="col-span-2 text-right font-mono font-bold text-white">
-                            {p.availableStock}
+                          <span className="col-span-3 text-right text-[11px] font-semibold text-slate-300">
+                            {availabilityLabel}
                           </span>
-                          <span className={`col-span-5 text-right text-[11px] font-bold ${demandColor}`}>
+                          <span className={`col-span-4 text-right text-[11px] font-bold ${demandColor}`}>
                             {demandLabel}
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -577,10 +634,12 @@ export default function MarketTvPage() {
             </div>
           )}
 
-          {/* Bottom Live Price Alerts Strip */}
+          {/* Bottom Live Price Alerts Strip (focused product only) */}
           <footer className="bg-[#0B121E] border-t border-slate-800 px-3 py-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
-              Latest Price Changes &amp; Deals
+              {focusedProduct
+                ? `${focusedProduct.name} — Latest Updates`
+                : 'Latest Price Changes & Deals'}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
               {sectorCards.map((card) => (

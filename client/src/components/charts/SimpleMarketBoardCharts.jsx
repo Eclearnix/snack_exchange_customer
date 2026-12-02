@@ -80,7 +80,7 @@ function PopularityTooltip({ active, payload }) {
         Sold: <strong className="text-white">{item.piecesSold} bottles</strong>
       </p>
       <p className="text-slate-300">
-        Left in Shop: <strong className="text-white">{item.availableStock} bottles</strong>
+        Availability: <strong className="text-white">{item.stockStatus}</strong>
       </p>
       <p className="text-slate-300">
         Price Now: <strong className="text-white">{formatINR(item.currentPrice)}</strong>
@@ -90,8 +90,8 @@ function PopularityTooltip({ active, payload }) {
 }
 
 /**
- * Large beginner-friendly chart comparing all drink prices in Rupees (₹)
- * using each drink's signature fruit color.
+ * Large beginner-friendly chart showing ONLY the currently active spotlight drink
+ * (hiding other drinks' lines and stats while this drink is live).
  */
 export function SimpleAllDrinksPriceChart({
   products = [],
@@ -99,17 +99,24 @@ export function SimpleAllDrinksPriceChart({
   selectedId = '',
   onSelectProduct,
 }) {
+  const activeIndex = Math.max(
+    0,
+    products.findIndex((p) => p._id === selectedId)
+  );
+  const activeProduct = products[activeIndex] || products[0] || null;
+  const visibleProducts = activeProduct ? [activeProduct] : [];
+
   const numericValues = [];
   for (const pt of combinedSeries) {
-    for (const p of products) {
+    for (const p of visibleProducts) {
       if (typeof pt[p.name] === 'number') {
         numericValues.push(pt[p.name]);
       }
     }
   }
-  const minVal = numericValues.length ? Math.min(...numericValues) : 25;
-  const maxVal = numericValues.length ? Math.max(...numericValues) : 35;
-  const pad = Math.max(1, Math.ceil((maxVal - minVal) * 0.2));
+  const minVal = numericValues.length ? Math.min(...numericValues) : activeProduct?.minPrice ?? 25;
+  const maxVal = numericValues.length ? Math.max(...numericValues) : activeProduct?.maxPrice ?? 35;
+  const pad = Math.max(1, Math.ceil((maxVal - minVal) * 0.25));
 
   return (
     <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-4 flex flex-col justify-between h-full">
@@ -117,10 +124,14 @@ export function SimpleAllDrinksPriceChart({
       <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-800">
         <div>
           <h3 className="text-sm sm:text-base font-extrabold text-white">
-            All Drink Prices Over Time (in ₹ Rupees)
+            {activeProduct
+              ? `${activeProduct.name} — Live Price Over Time (in ₹ Rupees)`
+              : 'Live Drink Price Over Time (in ₹ Rupees)'}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Each colored line shows one drink&apos;s price. Tap any drink pill below to inspect it.
+            {activeProduct
+              ? `Showing analytics for ${activeProduct.name} only (${activeIndex + 1} of ${products.length})`
+              : 'Waiting for drink price history...'}
           </p>
         </div>
 
@@ -136,59 +147,58 @@ export function SimpleAllDrinksPriceChart({
         </div>
       </div>
 
-      {/* Live Quick Price Cards per Drink */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
-        {products.map((p, idx) => {
-          const bevColor = getBeverageColor(p.name, idx);
-          const isSelected = selectedId === p._id;
-          const delta = Number(p.delta || 0);
+      {/* Focused Live Drink Spotlight Banner (hides other products while this drink is live) */}
+      {activeProduct && (
+        <div className="my-3">
+          {(() => {
+            const bevColor = getBeverageColor(activeProduct.name, activeIndex);
+            const delta = Number(activeProduct.delta || 0);
 
-          return (
-            <button
-              key={p._id}
-              type="button"
-              onClick={() => onSelectProduct?.(p._id)}
-              className={`rounded-lg px-3 py-2 text-left border transition-all cursor-pointer ${
-                isSelected
-                  ? 'bg-slate-800/90 border-white/40 shadow-sm'
-                  : 'bg-[#0F1928] border-slate-800 hover:border-slate-600'
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="h-2.5 w-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: bevColor }}
-                />
-                <span className="text-xs font-bold text-white truncate">{p.name}</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-2 mt-1">
-                <span className="text-base font-extrabold font-mono text-white">
-                  {formatINR(p.currentPrice)}
-                </span>
-                <span
-                  className={`text-[10px] font-bold ${
-                    delta > 0
-                      ? 'text-[#22C55E]'
+            return (
+              <button
+                type="button"
+                onClick={() => onSelectProduct?.(activeProduct._id)}
+                className="w-full rounded-lg px-4 py-3 text-left border border-white/25 bg-[#0F1928] flex flex-wrap items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="h-3.5 w-3.5 rounded-full shrink-0"
+                    style={{ backgroundColor: bevColor }}
+                  />
+                  <div>
+                    <span className="text-sm font-extrabold text-white">{activeProduct.name}</span>
+                    <p className="text-[11px] text-slate-400">{activeProduct.category}</p>
+                  </div>
+                </div>
+                <div className="flex items-baseline gap-3">
+                  <span className="text-xl font-extrabold font-mono text-white">
+                    {formatINR(activeProduct.currentPrice)}
+                  </span>
+                  <span
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                      delta > 0
+                        ? 'bg-emerald-500/15 text-[#22C55E]'
+                        : delta < 0
+                          ? 'bg-red-500/15 text-[#EF4444]'
+                          : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {delta > 0
+                      ? `Up ₹${delta}`
                       : delta < 0
-                        ? 'text-[#EF4444]'
-                        : 'text-slate-400'
-                  }`}
-                >
-                  {delta > 0
-                    ? `Up ₹${delta}`
-                    : delta < 0
-                      ? `Save ₹${Math.abs(delta)}`
-                      : 'Normal'}
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+                        ? `Save ₹${Math.abs(delta)}!`
+                        : 'Normal Price'}
+                  </span>
+                </div>
+              </button>
+            );
+          })()}
+        </div>
+      )}
 
-      {/* Simple Multi-Line Price Chart */}
+      {/* Simple Single-Drink Line Chart */}
       <div className="w-full h-[230px]">
-        {!products.length || !combinedSeries.length ? (
+        {!visibleProducts.length || !combinedSeries.length ? (
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
             Waiting for live price updates...
           </div>
@@ -211,15 +221,15 @@ export function SimpleAllDrinksPriceChart({
               />
               <Tooltip content={<SimpleMultiTooltip />} />
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} iconType="circle" />
-              {products.map((p, idx) => (
+              {visibleProducts.map((p) => (
                 <Line
                   key={p._id}
                   type="monotone"
                   dataKey={p.name}
-                  stroke={getBeverageColor(p.name, idx)}
-                  strokeWidth={selectedId === p._id ? 3.5 : 2.2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
+                  stroke={getBeverageColor(p.name, activeIndex)}
+                  strokeWidth={3.5}
+                  dot={{ r: 3.5 }}
+                  activeDot={{ r: 5.5 }}
                   isAnimationActive={false}
                 />
               ))}
@@ -381,15 +391,27 @@ export function SimpleSelectedDrinkCard({ product }) {
 
 /**
  * Simple horizontal bar chart replacing the technical MACD oscillator:
- * shows how many bottles of each drink have been sold.
+ * shows sales stats for ONLY the active spotlight drink when selected.
  */
-export function SimpleBottlesSoldChart({ products = [] }) {
-  const data = products.map((p, idx) => ({
+export function SimpleBottlesSoldChart({ products = [], selectedId = '' }) {
+  const activeIndex = Math.max(
+    0,
+    products.findIndex((p) => p._id === selectedId)
+  );
+  const activeProduct = selectedId ? products[activeIndex] || null : null;
+  const sourceList = activeProduct ? [activeProduct] : products;
+
+  const data = sourceList.map((p) => ({
     name: p.name,
     piecesSold: p.piecesSold ?? 0,
-    availableStock: p.availableStock ?? 0,
+    stockStatus:
+      p.availableStock === 0
+        ? 'Out of Stock'
+        : p.isLowStock
+          ? 'Low Stock (Few Left)'
+          : 'In Stock',
     currentPrice: p.currentPrice ?? 25,
-    color: getBeverageColor(p.name, idx),
+    color: getBeverageColor(p.name, activeIndex),
   }));
 
   return (
@@ -398,10 +420,14 @@ export function SimpleBottlesSoldChart({ products = [] }) {
         <div>
           <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5">
             <Flame className="h-3.5 w-3.5 text-amber-400" />
-            Most Popular Drinks (Bottles Sold)
+            {activeProduct
+              ? `${activeProduct.name} — Bottles Sold`
+              : 'Most Popular Drinks (Bottles Sold)'}
           </h3>
           <p className="text-[10px] text-slate-400 mt-0.5">
-            Longer bar = More people are buying this drink
+            {activeProduct
+              ? `${activeProduct.piecesSold ?? 0} bottles sold so far`
+              : 'Longer bar = More people are buying this drink'}
           </p>
         </div>
       </div>
