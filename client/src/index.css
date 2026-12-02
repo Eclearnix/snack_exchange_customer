@@ -35,6 +35,7 @@
     opacity: 0;
     transform: translateX(20px) scale(0.97);
   }
+
   100% {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -45,6 +46,7 @@
   0% {
     width: 100%;
   }
+
   100% {
     width: 0%;
   }

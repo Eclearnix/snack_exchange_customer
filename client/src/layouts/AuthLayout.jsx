@@ -1,10 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import ShowcaseVideo from '../components/common/ShowcaseVideo';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
-
-const SHOWCASE_VIDEO_SRC = encodeURI(
-  '/images/Beverage_bottles_commercial_anim\u2026_e7f7259e_1080p.mp4'
-);
 
 export default function AuthLayout({ title, subtitle, children }) {
   const navigate = useNavigate();
@@ -21,15 +18,7 @@ export default function AuthLayout({ title, subtitle, children }) {
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2">
       {/* Left Brand Showcase Panel with Full-Background Video */}
       <section className="relative min-h-[240px] bg-gradient-to-br from-[#5B2BD6] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
-        <video
-          src={SHOWCASE_VIDEO_SRC}
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-label="Snack Exchange beverage market showcase video"
-          className="absolute inset-0 w-full h-full object-cover object-center z-0"
-        />
+        <ShowcaseVideo className="absolute inset-0 w-full h-full object-cover object-center z-0" />
         <div
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{

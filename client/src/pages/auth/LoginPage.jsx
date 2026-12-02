@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import GoogleIcon from '../../components/common/GoogleIcon';
+import ShowcaseVideo from '../../components/common/ShowcaseVideo';
 import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 import styles from './LoginPage.module.css';
@@ -133,15 +134,7 @@ export default function LoginPage() {
         {/* Left Panel: Full-Background Video Visual Side */}
         <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
           <div className={styles.showcaseWrap}>
-            <video
-              src={encodeURI('/images/Beverage_bottles_commercial_anim\u2026_e7f7259e_1080p.mp4')}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className={styles.showcaseImage}
-              aria-label="Snack Exchange beverage market showcase video"
-            />
+            <ShowcaseVideo className={styles.showcaseImage} />
           </div>
           <div className={styles.promoOverlay} aria-hidden="true" />
 
