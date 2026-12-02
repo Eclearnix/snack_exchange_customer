@@ -23,7 +23,9 @@ mongoose.connection.on('error', (err) => {
 
 const connectWithTimeout = () =>
   mongoose.connect(env.mongoUri, {
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+    family: 4,
   });
 
 /**

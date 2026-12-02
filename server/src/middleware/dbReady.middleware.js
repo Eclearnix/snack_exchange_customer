@@ -1,7 +1,7 @@
 import { connectDB, getDbStatus } from '../config/db.js';
 import { sendError } from '../utils/apiResponse.js';
 
-const RECONNECT_WAIT_CAP_MS = 4000;
+const RECONNECT_WAIT_CAP_MS = 12000;
 
 /**
  * Ensure MongoDB Atlas is connected (attempting a bounded fast reconnect if disconnected)
