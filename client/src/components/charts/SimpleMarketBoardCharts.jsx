@@ -1,0 +1,449 @@
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { ArrowDownRight, ArrowUpRight, Flame, Minus, Sparkles } from 'lucide-react';
+import { getBeverageColor } from '../../utils/beverageColors';
+import { formatINR } from '../../utils/currency';
+
+function SimpleMultiTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const fullTime = payload[0]?.payload?.fullTime || payload[0]?.payload?.time;
+
+  return (
+    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3.5 py-2.5 shadow-2xl text-xs text-slate-100 min-w-[190px]">
+      <p className="text-[11px] text-slate-400 mb-2">Time: {fullTime}</p>
+      <div className="space-y-1.5">
+        {payload.map((entry) => (
+          <div key={entry.dataKey} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 font-semibold">
+              <span
+                className="h-2.5 w-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: entry.color }}
+              />
+              {entry.dataKey}
+            </span>
+            <span className="font-mono font-bold text-white">{formatINR(entry.value)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SimpleSingleTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
+  const diff = Math.round((point.price - point.previousPrice) * 100) / 100;
+
+  return (
+    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3 py-2 shadow-2xl text-xs text-slate-100">
+      <p className="text-sm font-extrabold font-mono text-white">
+        Price: {formatINR(point.price)}
+      </p>
+      <p
+        className={`text-[11px] font-bold mt-0.5 ${
+          diff > 0 ? 'text-[#22C55E]' : diff < 0 ? 'text-[#EF4444]' : 'text-slate-300'
+        }`}
+      >
+        {diff > 0
+          ? `Went up by ₹${diff}`
+          : diff < 0
+            ? `Cheaper by ₹${Math.abs(diff)} (Save!)`
+            : 'No change'}
+      </p>
+      <p className="text-[10px] text-slate-400 mt-0.5">{point.fullTime || point.time}</p>
+    </div>
+  );
+}
+
+function PopularityTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0].payload;
+
+  return (
+    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3.5 py-2.5 shadow-2xl text-xs text-slate-100">
+      <p className="font-bold text-white">{item.name}</p>
+      <p className="text-slate-300 mt-1">
+        Sold: <strong className="text-white">{item.piecesSold} bottles</strong>
+      </p>
+      <p className="text-slate-300">
+        Left in Shop: <strong className="text-white">{item.availableStock} bottles</strong>
+      </p>
+      <p className="text-slate-300">
+        Price Now: <strong className="text-white">{formatINR(item.currentPrice)}</strong>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Large beginner-friendly chart comparing all drink prices in Rupees (₹)
+ * using each drink's signature fruit color.
+ */
+export function SimpleAllDrinksPriceChart({
+  products = [],
+  combinedSeries = [],
+  selectedId = '',
+  onSelectProduct,
+}) {
+  const numericValues = [];
+  for (const pt of combinedSeries) {
+    for (const p of products) {
+      if (typeof pt[p.name] === 'number') {
+        numericValues.push(pt[p.name]);
+      }
+    }
+  }
+  const minVal = numericValues.length ? Math.min(...numericValues) : 25;
+  const maxVal = numericValues.length ? Math.max(...numericValues) : 35;
+  const pad = Math.max(1, Math.ceil((maxVal - minVal) * 0.2));
+
+  return (
+    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-4 flex flex-col justify-between h-full">
+      {/* Header + Plain Summary */}
+      <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-800">
+        <div>
+          <h3 className="text-sm sm:text-base font-extrabold text-white">
+            All Drink Prices Over Time (in ₹ Rupees)
+          </h3>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Each colored line shows one drink&apos;s price. Tap any drink pill below to inspect it.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 text-[11px] font-semibold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[#22C55E]">
+            <ArrowUpRight className="h-3.5 w-3.5" />
+            Going Up = Price Higher
+          </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-[#EF4444]">
+            <ArrowDownRight className="h-3.5 w-3.5" />
+            Going Down = Cheaper!
+          </span>
+        </div>
+      </div>
+
+      {/* Live Quick Price Cards per Drink */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
+        {products.map((p, idx) => {
+          const bevColor = getBeverageColor(p.name, idx);
+          const isSelected = selectedId === p._id;
+          const delta = Number(p.delta || 0);
+
+          return (
+            <button
+              key={p._id}
+              type="button"
+              onClick={() => onSelectProduct?.(p._id)}
+              className={`rounded-lg px-3 py-2 text-left border transition-all cursor-pointer ${
+                isSelected
+                  ? 'bg-slate-800/90 border-white/40 shadow-sm'
+                  : 'bg-[#0F1928] border-slate-800 hover:border-slate-600'
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="h-2.5 w-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: bevColor }}
+                />
+                <span className="text-xs font-bold text-white truncate">{p.name}</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2 mt-1">
+                <span className="text-base font-extrabold font-mono text-white">
+                  {formatINR(p.currentPrice)}
+                </span>
+                <span
+                  className={`text-[10px] font-bold ${
+                    delta > 0
+                      ? 'text-[#22C55E]'
+                      : delta < 0
+                        ? 'text-[#EF4444]'
+                        : 'text-slate-400'
+                  }`}
+                >
+                  {delta > 0
+                    ? `Up ₹${delta}`
+                    : delta < 0
+                      ? `Save ₹${Math.abs(delta)}`
+                      : 'Normal'}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Simple Multi-Line Price Chart */}
+      <div className="w-full h-[230px]">
+        {!products.length || !combinedSeries.length ? (
+          <div className="h-full flex items-center justify-center text-xs text-slate-400">
+            Waiting for live price updates...
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={combinedSeries} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+              <XAxis
+                dataKey="time"
+                stroke="#64748B"
+                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                tickLine={false}
+              />
+              <YAxis
+                domain={[Math.max(0, minVal - pad), maxVal + pad]}
+                stroke="#64748B"
+                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                tickLine={false}
+                tickFormatter={(v) => `₹${v}`}
+              />
+              <Tooltip content={<SimpleMultiTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} iconType="circle" />
+              {products.map((p, idx) => (
+                <Line
+                  key={p._id}
+                  type="monotone"
+                  dataKey={p.name}
+                  stroke={getBeverageColor(p.name, idx)}
+                  strokeWidth={selectedId === p._id ? 3.5 : 2.2}
+                  dot={{ r: 3 }}
+                  activeDot={{ r: 5 }}
+                  isAnimationActive={false}
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Simple focused drink card with big price, plain Min–Max meter, and 1 clean area curve.
+ */
+export function SimpleSelectedDrinkCard({ product }) {
+  if (!product) {
+    return (
+      <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-4 h-full flex items-center justify-center text-xs text-slate-400">
+        Select a drink to view its price details.
+      </div>
+    );
+  }
+
+  const bevColor = getBeverageColor(product.name);
+  const history = (product.history || []).slice(-20);
+  const chartData = history.map((entry) => {
+    const dt = new Date(entry.createdAt || Date.now());
+    return {
+      time: dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      fullTime: dt.toLocaleString('en-IN'),
+      price: entry.newPrice,
+      previousPrice: entry.previousPrice ?? entry.newPrice,
+    };
+  });
+
+  if (chartData.length === 0) {
+    chartData.push({
+      time: 'Now',
+      fullTime: new Date().toLocaleString('en-IN'),
+      price: product.currentPrice,
+      previousPrice: product.currentPrice,
+    });
+  }
+
+  const delta = Number(product.delta || 0);
+  const minP = Number(product.minPrice ?? 25);
+  const maxP = Number(product.maxPrice ?? 35);
+  const span = Math.max(maxP - minP, 1);
+  const pctAlongRange = Math.min(100, Math.max(0, ((product.currentPrice - minP) / span) * 100));
+  const atLowestPrice = product.currentPrice <= minP;
+
+  const gradId = `simpleArea-${product._id || product.name}`;
+
+  return (
+    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3.5 flex flex-col justify-between h-full">
+      {/* Top Drink + Big Price */}
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="h-3 w-3 rounded-full shrink-0"
+              style={{ backgroundColor: bevColor }}
+            />
+            <h3 className="text-sm font-extrabold text-white truncate">
+              {product.name} — Price Now
+            </h3>
+          </div>
+          {atLowestPrice && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-[#22C55E] shrink-0">
+              <Sparkles className="h-3 w-3" />
+              Best Price
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mt-2">
+          <span className="text-2xl font-extrabold font-mono text-white">
+            {formatINR(product.currentPrice)}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
+              delta > 0
+                ? 'bg-emerald-500/15 text-[#22C55E]'
+                : delta < 0
+                  ? 'bg-red-500/15 text-[#EF4444]'
+                  : 'bg-slate-800 text-slate-300'
+            }`}
+          >
+            {delta > 0 ? (
+              <>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+                Up ₹{delta}
+              </>
+            ) : delta < 0 ? (
+              <>
+                <ArrowDownRight className="h-3.5 w-3.5" />
+                Cheaper ₹{Math.abs(delta)}!
+              </>
+            ) : (
+              <>
+                <Minus className="h-3.5 w-3.5" />
+                Steady Price
+              </>
+            )}
+          </span>
+        </div>
+
+        {/* Simple Price Range Bar (Lowest to Highest) */}
+        <div className="mt-2.5 bg-[#0F1928] border border-slate-800 rounded-md p-2">
+          <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+            <span>Cheapest: <strong className="text-white">{formatINR(minP)}</strong></span>
+            <span>Highest: <strong className="text-white">{formatINR(maxP)}</strong></span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${Math.max(8, pctAlongRange)}%`, backgroundColor: bevColor }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Clean Single Area Chart */}
+      <div className="w-full h-[110px] mt-2">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={chartData} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={bevColor} stopOpacity={0.35} />
+                <stop offset="95%" stopColor={bevColor} stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+            <XAxis dataKey="time" hide />
+            <YAxis
+              domain={[Math.max(0, minP - 1), maxP + 1]}
+              stroke="#64748B"
+              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              tickLine={false}
+              tickFormatter={(v) => `₹${v}`}
+            />
+            <Tooltip content={<SimpleSingleTooltip />} />
+            <ReferenceLine y={minP} stroke="#334155" strokeDasharray="3 3" />
+            <Area
+              type="monotone"
+              dataKey="price"
+              stroke={bevColor}
+              strokeWidth={2.5}
+              fill={`url(#${gradId})`}
+              dot={{ r: 2.5, fill: bevColor }}
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Simple horizontal bar chart replacing the technical MACD oscillator:
+ * shows how many bottles of each drink have been sold.
+ */
+export function SimpleBottlesSoldChart({ products = [] }) {
+  const data = products.map((p, idx) => ({
+    name: p.name,
+    piecesSold: p.piecesSold ?? 0,
+    availableStock: p.availableStock ?? 0,
+    currentPrice: p.currentPrice ?? 25,
+    color: getBeverageColor(p.name, idx),
+  }));
+
+  return (
+    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3.5 flex flex-col justify-between h-full">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+        <div>
+          <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5">
+            <Flame className="h-3.5 w-3.5 text-amber-400" />
+            Most Popular Drinks (Bottles Sold)
+          </h3>
+          <p className="text-[10px] text-slate-400 mt-0.5">
+            Longer bar = More people are buying this drink
+          </p>
+        </div>
+      </div>
+
+      <div className="w-full h-[145px] mt-2">
+        {data.length === 0 ? (
+          <div className="h-full flex items-center justify-center text-xs text-slate-400">
+            No sales data yet.
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              layout="vertical"
+              margin={{ top: 4, right: 20, left: 4, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" horizontal={false} />
+              <XAxis
+                type="number"
+                allowDecimals={false}
+                stroke="#64748B"
+                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                tickLine={false}
+              />
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={64}
+                stroke="#64748B"
+                tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 600 }}
+                tickLine={false}
+              />
+              <Tooltip content={<PopularityTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+              <Bar dataKey="piecesSold" radius={[0, 6, 6, 0]} maxBarSize={20} isAnimationActive={false}>
+                {data.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}

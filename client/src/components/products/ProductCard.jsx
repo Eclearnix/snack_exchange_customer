@@ -88,7 +88,7 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
             }`}
           >
-            {isOutOfStock ? 'Out of Stock' : isLowStock ? `Low (${availableStock})` : `${availableStock} In Stock`}
+            {isOutOfStock ? 'Out of Stock' : isLowStock ? 'Low Stock' : 'In Stock'}
           </span>
         </div>
 

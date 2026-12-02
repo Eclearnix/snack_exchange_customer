@@ -20,6 +20,8 @@ export function SocketProvider({ children }) {
   const { token, isAuthenticated } = useAuth();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
+  const [apiConnected, setApiConnected] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
 
   useEffect(() => {
     const explicitSocketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
@@ -28,11 +30,41 @@ export function SocketProvider({ children }) {
       window.location.hostname.endsWith('.vercel.app') &&
       !explicitSocketUrl;
 
-    // Vercel serverless deployment uses built-in REST polling fallback unless VITE_SOCKET_URL points to a WS host
+    // Vercel serverless deployment uses REST auto-sync polling instead of persistent WebSockets
     if (isVercelSameOrigin) {
+      let cancelled = false;
       setSocket(null);
       setConnected(false);
-      return undefined;
+
+      if (isAuthenticated) {
+        setApiConnected(true);
+        setConnectionStatus('connected');
+      } else {
+        setConnectionStatus('connecting');
+      }
+
+      const verifyHealth = async () => {
+        try {
+          const res = await fetch('/api/health');
+          if (!cancelled) {
+            setApiConnected(res.ok);
+            setConnectionStatus(res.ok ? 'connected' : 'offline');
+          }
+        } catch {
+          if (!cancelled) {
+            setApiConnected(false);
+            setConnectionStatus('offline');
+          }
+        }
+      };
+
+      verifyHealth();
+      const pollId = setInterval(verifyHealth, 30000);
+
+      return () => {
+        cancelled = true;
+        clearInterval(pollId);
+      };
     }
 
     const socketUrl = resolveSocketUrl();
@@ -41,9 +73,11 @@ export function SocketProvider({ children }) {
         ? { token }
         : { channel: 'public_tv' };
 
+    setConnectionStatus('connecting');
+
     const client = io(socketUrl, {
       auth: authPayload,
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1500,
@@ -51,14 +85,19 @@ export function SocketProvider({ children }) {
 
     client.on('connect', () => {
       setConnected(true);
+      setApiConnected(true);
+      setConnectionStatus('connected');
     });
 
     client.on('disconnect', () => {
       setConnected(false);
+      setConnectionStatus('connecting');
     });
 
     client.on('connect_error', () => {
       setConnected(false);
+      setConnectionStatus(isAuthenticated ? 'connected' : 'connecting');
+      setApiConnected(Boolean(isAuthenticated));
     });
 
     setSocket(client);
@@ -73,8 +112,10 @@ export function SocketProvider({ children }) {
     () => ({
       socket,
       connected,
+      isConnected: connected || apiConnected || connectionStatus === 'connected',
+      connectionStatus,
     }),
-    [socket, connected]
+    [socket, connected, apiConnected, connectionStatus]
   );
 
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;

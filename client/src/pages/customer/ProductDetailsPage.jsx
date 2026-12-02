@@ -239,10 +239,10 @@ export default function ProductDetailsPage() {
                 <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
                     <Layers className="h-4 w-4 text-[#6D3FE0]" />
-                    Available Stock
+                    Availability
                   </div>
                   <p
-                    className={`text-sm font-bold font-mono mt-1.5 ${
+                    className={`text-sm font-bold mt-1.5 ${
                       isOutOfStock
                         ? 'text-market-red'
                         : product.stock?.isLowStock
@@ -250,7 +250,11 @@ export default function ProductDetailsPage() {
                           : 'text-emerald-600'
                     }`}
                   >
-                    {availableStock} bottles
+                    {isOutOfStock
+                      ? 'Out of Stock'
+                      : product.stock?.isLowStock
+                        ? 'Low Stock'
+                        : 'In Stock'}
                   </p>
                 </div>
 

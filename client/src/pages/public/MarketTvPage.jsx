@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Activity,
   ArrowLeft,
-  BarChart3,
-  CandlestickChart,
-  Layers,
   Maximize2,
   Minimize2,
-  SlidersHorizontal,
-  TrendingUp,
 } from 'lucide-react';
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
+import {
+  SimpleAllDrinksPriceChart,
+  SimpleBottlesSoldChart,
+  SimpleSelectedDrinkCard,
+} from '../../components/charts/SimpleMarketBoardCharts';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getMarketOverview } from '../../services/pricing.service';
@@ -57,6 +56,7 @@ export default function MarketTvPage() {
   const { showError, showInfo } = useToast();
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState('');
+  const [viewMode, setViewMode] = useState('simple');
   const [loading, setLoading] = useState(true);
   const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -251,23 +251,30 @@ export default function MarketTvPage() {
 
   const sectorCards = useMemo(() => {
     if (recentMovements.length > 0) {
-      return recentMovements.slice(0, 4).map((m) => ({
-        id: m._id,
-        headline: `${m.productName.toUpperCase()} ${m.delta >= 0 ? 'WENT UP' : 'DROPPED'} TO ${formatINR(m.newPrice)} (${m.delta >= 0 ? `+₹${m.delta}` : `-₹${Math.abs(m.delta)}`})`,
-        subtext: m.reason || `${m.changeType.replaceAll('_', ' ')}`,
-        positive: m.delta >= 0,
-      }));
+      return recentMovements.slice(0, 4).map((m) => {
+        const movedUp = m.delta >= 0;
+        return {
+          id: m._id,
+          headline: movedUp
+            ? `${m.productName}: Price went up ₹${m.delta} → Now ${formatINR(m.newPrice)}`
+            : `${m.productName}: Price dropped ₹${Math.abs(m.delta)} → Now ${formatINR(m.newPrice)} (Save!)`,
+          subtext: movedUp
+            ? 'More people are buying this drink'
+            : 'Cheaper price right now — good time to buy',
+          positive: movedUp,
+        };
+      });
     }
 
     return products.slice(0, 4).map((p) => ({
       id: p._id,
-      headline: `${p.name.toUpperCase()} PRICE NOW: ${formatINR(p.currentPrice)}`,
+      headline: `${p.name} — Price Now: ${formatINR(p.currentPrice)}`,
       subtext: `${p.piecesSold ?? 0} sold • ${p.availableStock} left (${
         p.isLowStock || p.demandState === 'HIGH'
-          ? 'Low Stock = High Demand'
+          ? 'Selling Fast'
           : p.demandState === 'LOW'
             ? 'Plenty Available'
-            : 'Normal Demand'
+            : 'Normal Buying'
       })`,
       positive: p.direction !== 'down',
     }));
@@ -328,42 +335,58 @@ export default function MarketTvPage() {
 
       {/* Main Terminal Body */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Vertical TradingView Tool Rail */}
-        <aside className="hidden md:flex w-11 bg-[#0B121E] border-r border-slate-800 flex-col items-center py-4 gap-5 text-slate-400 shrink-0">
-          <CandlestickChart className="h-4 w-4 text-sky-400" />
-          <TrendingUp className="h-4 w-4 hover:text-white" />
-          <BarChart3 className="h-4 w-4 hover:text-white" />
-          <Activity className="h-4 w-4 hover:text-white" />
-          <Layers className="h-4 w-4 hover:text-white" />
-          <SlidersHorizontal className="h-4 w-4 hover:text-white" />
-        </aside>
-
         {/* Center + Right Workspace */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Sub-Title & Toolbar */}
           <div className="bg-[#0B121E] border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-sm sm:text-base font-bold uppercase tracking-wide text-slate-100">
-                Snack Exchange Beverage Market Dashboard
+              <h2 className="text-sm sm:text-base font-bold tracking-wide text-slate-100">
+                Snack Exchange Live Drink Prices &amp; Analytics
               </h2>
-              <span className="hidden lg:inline text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                BEV-IDX • INR
+              <span className="hidden lg:inline text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                All prices in Indian Rupees (₹)
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+            <div className="flex items-center gap-2 overflow-x-auto">
+              {/* Simple vs Pro Stock Chart Mode Toggle */}
+              <div className="inline-flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 mr-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('simple')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewMode === 'simple'
+                      ? 'bg-[#22C55E] text-slate-950'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Easy View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('pro')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewMode === 'pro'
+                      ? 'bg-[#6D3FE0] text-white'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Stock Chart
+                </button>
+              </div>
+
               {products.map((p) => (
                 <button
                   key={p._id}
                   type="button"
                   onClick={() => setSelectedId(p._id)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                     focusedProduct?._id === p._id
                       ? 'bg-[#6D3FE0] text-white'
                       : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  {p.name.slice(0, 4).toUpperCase()}
+                  {p.name}
                 </button>
               ))}
             </div>
@@ -375,40 +398,62 @@ export default function MarketTvPage() {
             </div>
           ) : (
             <div className="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-2.5 p-2.5">
-              {/* Left Primary Composite Chart (6 cols) */}
+              {/* Left Primary Chart (6 cols) */}
               <div className="xl:col-span-6 min-h-[360px]">
-                <StockCandlestickChart
-                  title="All Drinks Average Price"
-                  history={indexHistory}
-                  currentPrice={avgIndexPrice}
-                  height={370}
-                  showVolume
-                />
+                {viewMode === 'simple' ? (
+                  <SimpleAllDrinksPriceChart
+                    products={products}
+                    combinedSeries={combinedSeries}
+                    selectedId={focusedProduct?._id || ''}
+                    onSelectProduct={setSelectedId}
+                  />
+                ) : (
+                  <StockCandlestickChart
+                    title="All Drinks Average Price"
+                    history={indexHistory}
+                    currentPrice={avgIndexPrice}
+                    height={370}
+                    showVolume
+                  />
+                )}
               </div>
 
               {/* Center Stacked Charts (3 cols) */}
               <div className="xl:col-span-3 flex flex-col gap-2.5">
-                <div className="flex-1 min-h-[195px]">
-                  <StockCandlestickChart
-                    title={
-                      focusedProduct
-                        ? `${focusedProduct.name} — Live Price`
-                        : 'Selected Drink'
-                    }
-                    history={focusedProduct?.history || []}
-                    currentPrice={focusedProduct?.currentPrice || 25}
-                    height={195}
-                    showVolume={false}
-                    accentColor={getBeverageColor(focusedProduct?.name)}
-                  />
-                </div>
-                <div className="flex-1 min-h-[175px]">
-                  <OscillatorChart
-                    products={products}
-                    combinedSeries={combinedSeries}
-                    height={160}
-                  />
-                </div>
+                {viewMode === 'simple' ? (
+                  <>
+                    <div className="flex-1 min-h-[210px]">
+                      <SimpleSelectedDrinkCard product={focusedProduct} />
+                    </div>
+                    <div className="flex-1 min-h-[180px]">
+                      <SimpleBottlesSoldChart products={products} />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex-1 min-h-[195px]">
+                      <StockCandlestickChart
+                        title={
+                          focusedProduct
+                            ? `${focusedProduct.name} — Live Price`
+                            : 'Selected Drink'
+                        }
+                        history={focusedProduct?.history || []}
+                        currentPrice={focusedProduct?.currentPrice || 25}
+                        height={195}
+                        showVolume={false}
+                        accentColor={getBeverageColor(focusedProduct?.name)}
+                      />
+                    </div>
+                    <div className="flex-1 min-h-[175px]">
+                      <OscillatorChart
+                        products={products}
+                        combinedSeries={combinedSeries}
+                        height={160}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Right Watch List + Stock Watch Sidebar (3 cols) */}
@@ -417,15 +462,15 @@ export default function MarketTvPage() {
                 <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3 flex-1">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
-                      Live Drink Prices
+                      Today&apos;s Drink Prices
                     </h3>
-                    <span className="text-[10px] font-mono text-slate-400">TAP TO VIEW</span>
+                    <span className="text-[10px] font-medium text-slate-400">TAP TO VIEW</span>
                   </div>
 
-                  <div className="grid grid-cols-12 text-[10px] font-mono uppercase text-slate-400 pb-1.5">
+                  <div className="grid grid-cols-12 text-[10px] font-semibold uppercase text-slate-400 pb-1.5">
                     <span className="col-span-5">Drink</span>
-                    <span className="col-span-4 text-right">Price Now</span>
-                    <span className="col-span-3 text-right">Change</span>
+                    <span className="col-span-3 text-right">Price</span>
+                    <span className="col-span-4 text-right">Status</span>
                   </div>
 
                   <div className="divide-y divide-slate-800/70">
@@ -450,29 +495,24 @@ export default function MarketTvPage() {
                             isSelected ? 'bg-slate-800/75' : 'hover:bg-slate-800/40'
                           }`}
                         >
-                          <div className="col-span-5 flex items-center gap-2">
+                          <div className="col-span-5 flex items-center gap-2 min-w-0">
                             <span
                               className="h-2.5 w-2.5 rounded-full shrink-0"
                               style={{ backgroundColor: bevColor }}
                             />
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-white truncate">
-                                {p.name}
-                              </p>
-                              <p className="text-[10px] font-mono text-slate-400">
-                                {p.name.slice(0, 4).toUpperCase()}
-                              </p>
-                            </div>
+                            <p className="text-xs font-bold text-white truncate">
+                              {p.name}
+                            </p>
                           </div>
-                          <span className={`col-span-4 text-right font-mono text-xs font-bold ${color}`}>
+                          <span className={`col-span-3 text-right font-mono text-sm font-extrabold ${color}`}>
                             {formatINR(p.currentPrice)}
                           </span>
-                          <span className={`col-span-3 text-right font-mono text-[11px] font-bold ${color}`}>
+                          <span className={`col-span-4 text-right text-[11px] font-bold ${color}`}>
                             {delta > 0
-                              ? `▲ ${formatINR(delta)}`
+                              ? `▲ Up ₹${delta}`
                               : delta < 0
-                                ? `▼ ${formatINR(Math.abs(delta))}`
-                                : '₹0'}
+                                ? `▼ Save ₹${Math.abs(delta)}`
+                                : 'Normal'}
                           </span>
                         </button>
                       );
@@ -480,13 +520,13 @@ export default function MarketTvPage() {
                   </div>
                 </div>
 
-                {/* Stock & Demand Watch (mirrors Commodity Watch) */}
+                {/* Stock & Demand Watch */}
                 <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
-                      Bottles Left &amp; Rush
+                      Bottles Left in Shop
                     </h3>
-                    <span className="text-[10px] font-mono text-slate-400">STOCK</span>
+                    <span className="text-[10px] font-medium text-slate-400">STOCK</span>
                   </div>
 
                   <div className="divide-y divide-slate-800/70">
@@ -499,31 +539,33 @@ export default function MarketTvPage() {
                           : effectiveDemand === 'LOW'
                             ? 'text-[#EF4444]'
                             : 'text-sky-400';
-                      const demandLabel = p.isLowStock
-                        ? 'Low Stock • High Demand'
-                        : effectiveDemand === 'HIGH'
-                          ? 'High Demand'
-                          : effectiveDemand === 'LOW'
-                            ? 'Plenty Left'
-                            : 'Normal';
+                      const demandLabel = p.availableStock === 0
+                        ? 'Sold Out'
+                        : p.isLowStock
+                          ? 'Few Left (Selling Fast)'
+                          : effectiveDemand === 'HIGH'
+                            ? 'Selling Fast'
+                            : effectiveDemand === 'LOW'
+                              ? 'Plenty Left'
+                              : 'Normal';
 
                       return (
                         <div
                           key={p._id}
-                          className="grid grid-cols-12 items-center py-2 text-xs font-mono"
+                          className="grid grid-cols-12 items-center py-2 text-xs"
                         >
                           <div className="col-span-5 min-w-0">
-                            <p className="font-sans font-semibold text-slate-200 truncate">
+                            <p className="font-semibold text-slate-200 truncate">
                               {p.name}
                             </p>
-                            <p className="text-[10px] font-sans text-slate-400">
+                            <p className="text-[10px] text-slate-400">
                               {p.piecesSold ?? 0} sold
                             </p>
                           </div>
-                          <span className="col-span-2 text-right font-bold text-white">
+                          <span className="col-span-2 text-right font-mono font-bold text-white">
                             {p.availableStock}
                           </span>
-                          <span className={`col-span-5 text-right font-sans text-[11px] font-bold ${demandColor}`}>
+                          <span className={`col-span-5 text-right text-[11px] font-bold ${demandColor}`}>
                             {demandLabel}
                           </span>
                         </div>
@@ -535,10 +577,10 @@ export default function MarketTvPage() {
             </div>
           )}
 
-          {/* Bottom Sector News / Live Market Alerts Strip */}
+          {/* Bottom Live Price Alerts Strip */}
           <footer className="bg-[#0B121E] border-t border-slate-800 px-3 py-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
-              Sector News &amp; Live Market Tape
+              Latest Price Changes &amp; Deals
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
               {sectorCards.map((card) => (

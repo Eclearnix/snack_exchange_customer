@@ -178,9 +178,6 @@ export default function CartPage() {
                           {formatINR(effectivePrice)}
                         </span>
                       </p>
-                      <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
-                        Available stock: {item.availableStock} bottles
-                      </p>
                     </div>
                   </div>
 

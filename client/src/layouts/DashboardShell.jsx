@@ -17,7 +17,7 @@ const CUSTOMER_NAV_LINKS = [
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, logout } = useAuth();
   const { totalItems, clearCart } = useCart();
-  const { connected: socketConnected } = useSocket();
+  const { connected: socketConnected, isConnected, connectionStatus } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -107,18 +107,34 @@ export default function DashboardShell({ title, description, actions = null, chi
 
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                socketConnected
+                isConnected
                   ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                  : connectionStatus === 'offline'
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
               }`}
-              title={socketConnected ? 'Real-time Socket.IO connected' : 'Connecting to live stream...'}
+              title={
+                socketConnected
+                  ? 'Real-time Socket.IO connected'
+                  : isConnected
+                    ? 'Connected (auto-sync active)'
+                    : 'Connecting to live stream...'
+              }
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  socketConnected ? 'bg-market-green animate-pulse' : 'bg-amber-500'
+                  isConnected
+                    ? 'bg-market-green animate-pulse'
+                    : connectionStatus === 'offline'
+                      ? 'bg-market-red'
+                      : 'bg-amber-500'
                 }`}
               />
-              {socketConnected ? 'Live Sync' : 'Connecting...'}
+              {isConnected
+                ? 'Connected'
+                : connectionStatus === 'offline'
+                  ? 'Offline'
+                  : 'Connecting...'}
             </span>
 
             <button

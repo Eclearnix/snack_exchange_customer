@@ -248,10 +248,10 @@ export default function CustomerDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <h2 className="text-base font-bold text-[#1E1B4B]">
-              Overall Beverage Market Chart
+              Compare All Drink Prices (₹)
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Live Socket.IO price movement comparison across all active beverages
+              See how each drink&apos;s price rises or drops in real time
             </p>
           </div>
           <Link

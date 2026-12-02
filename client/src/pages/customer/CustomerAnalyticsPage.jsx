@@ -102,7 +102,7 @@ export default function CustomerAnalyticsPage() {
                 {formatINR(summary.totalSpent || 0)}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
-                Avg {formatINR(summary.avgOrderValue || 0)} per order
+                Average bill: {formatINR(summary.avgOrderValue || 0)}
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export default function CustomerAnalyticsPage() {
                     {highlights.bestValueDrink.name} — {formatINR(highlights.bestValueDrink.currentPrice)}
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
-                    {highlights.bestValueDrink.availableStock} bottles left • Good deal to buy now
+                    In stock now • Good deal to buy
                   </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-[#6D3FE0] shrink-0" />
@@ -187,7 +187,7 @@ export default function CustomerAnalyticsPage() {
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
                     {highlights.hottestDrink.isLowStock
-                      ? `Low stock (${highlights.hottestDrink.availableStock} left) = High demand`
+                      ? 'Low stock = High demand'
                       : `Live price ${formatINR(highlights.hottestDrink.currentPrice)}`}
                   </p>
                 </div>
