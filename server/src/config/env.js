@@ -54,6 +54,7 @@ export const env = {
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
   jwtSecret,
   jwtExpiresIn: (process.env.JWT_EXPIRES_IN || '7d').trim(),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim(),
   primaryOwnerEmail: (process.env.PRIMARY_OWNER_EMAIL || 'cloudnotify.apps@gmail.com')
     .trim()
     .toLowerCase(),

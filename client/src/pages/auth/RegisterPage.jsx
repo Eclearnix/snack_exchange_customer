@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
+import GoogleIcon from '../../components/common/GoogleIcon';
 import { useAuth } from '../../hooks/useAuth';
+import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -19,6 +21,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const handleChange = (e) => {
@@ -67,6 +70,20 @@ export default function RegisterPage() {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignUp = async () => {
+    setError('');
+    setGoogleSubmitting(true);
+    try {
+      const accessToken = await requestGoogleAccessToken();
+      const user = await loginWithGoogle({ accessToken });
+      navigate(getDashboardPathByRole(user.role), { replace: true });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -207,13 +224,29 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || googleSubmitting}
           className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer"
         >
           {submitting ? 'Creating Account...' : 'Register'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
+
+      <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-gray-400">
+        <span className="h-px flex-1 bg-gray-200" />
+        <span>or</span>
+        <span className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      <button
+        type="button"
+        disabled={submitting || googleSubmitting}
+        onClick={handleGoogleSignUp}
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#1E1B4B] shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+      >
+        <GoogleIcon size={18} />
+        <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
+      </button>
 
       <p className="mt-5 text-center text-xs text-[#6B7280]">
         Already have an account?{' '}

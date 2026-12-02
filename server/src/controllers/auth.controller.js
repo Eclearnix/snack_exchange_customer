@@ -50,6 +50,22 @@ export const login = async (req, res, next) => {
 };
 
 /**
+ * POST /api/auth/google
+ */
+export const googleAuth = async (req, res, next) => {
+  try {
+    const result = await authService.authenticateWithGoogle(req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Google authentication successful',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
  * GET /api/auth/me
  */
 export const getMe = async (req, res, next) => {

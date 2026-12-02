@@ -5,6 +5,83 @@ import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signAccessToken } from '../utils/jwt.js';
 
+/**
+ * Verify a Google OAuth accessToken or idToken directly with Google endpoints
+ * and validate the audience against configured GOOGLE_CLIENT_ID.
+ */
+export const verifyGoogleToken = async ({ accessToken, idToken }) => {
+  if (!env.googleClientId) {
+    throw new ApiError(
+      503,
+      'Google Sign-In is not configured on the server. Set GOOGLE_CLIENT_ID in environment variables.'
+    );
+  }
+
+  let profile = null;
+
+  if (idToken) {
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+    );
+    if (!res.ok) {
+      throw new ApiError(401, 'Invalid or expired Google credential.');
+    }
+    const payload = await res.json();
+    if (payload.aud !== env.googleClientId) {
+      throw new ApiError(401, 'Google credential does not belong to this application.');
+    }
+    if (payload.email_verified !== 'true' && payload.email_verified !== true) {
+      throw new ApiError(401, 'Google account email is not verified.');
+    }
+    profile = {
+      googleId: payload.sub,
+      email: String(payload.email || '').trim().toLowerCase(),
+      name: String(payload.name || payload.email?.split('@')[0] || 'Customer').trim(),
+      avatar: payload.picture || '',
+    };
+  } else if (accessToken) {
+    const [tokenInfoRes, userInfoRes] = await Promise.all([
+      fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+      ),
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
+    ]);
+
+    if (!tokenInfoRes.ok || !userInfoRes.ok) {
+      throw new ApiError(401, 'Invalid or expired Google access token.');
+    }
+
+    const [tokenInfo, userInfo] = await Promise.all([
+      tokenInfoRes.json(),
+      userInfoRes.json(),
+    ]);
+
+    if (tokenInfo.aud !== env.googleClientId && tokenInfo.azp !== env.googleClientId) {
+      throw new ApiError(401, 'Google access token does not belong to this application.');
+    }
+
+    const emailVerified = userInfo.email_verified === true || userInfo.email_verified === 'true';
+    if (!emailVerified || !userInfo.email) {
+      throw new ApiError(401, 'Google account email is not verified.');
+    }
+
+    profile = {
+      googleId: userInfo.sub || tokenInfo.sub,
+      email: String(userInfo.email).trim().toLowerCase(),
+      name: String(userInfo.name || userInfo.email.split('@')[0] || 'Customer').trim(),
+      avatar: userInfo.picture || '',
+    };
+  }
+
+  if (!profile?.email || !profile?.googleId) {
+    throw new ApiError(401, 'Unable to read verified Google account details.');
+  }
+
+  return profile;
+};
+
 const ensureInitialPrimaryOwnerState = async (user) => {
   if (!user || user.role !== 'owner') return user;
 
@@ -146,8 +223,16 @@ export const loginUser = async ({ email, password, portal }) => {
     throw new ApiError(401, 'Invalid email or password.');
   }
 
-  const isPasswordValid = await user.comparePassword(password);
+  const isPasswordValid = user.password
+    ? await user.comparePassword(password)
+    : false;
   if (!isPasswordValid) {
+    if (user.authProvider === 'google' && !user.password) {
+      throw new ApiError(
+        401,
+        'This account uses Google Sign-In. Click "Continue with Google" to log in.'
+      );
+    }
     throw new ApiError(401, 'Invalid email or password.');
   }
 
@@ -215,12 +300,66 @@ export const updateUserProfile = async (userId, { name, phone }) => {
 };
 
 /**
+ * Sign in or register a customer using a verified Google account.
+ */
+export const authenticateWithGoogle = async ({ accessToken, idToken }) => {
+  const googleProfile = await verifyGoogleToken({ accessToken, idToken });
+
+  let user = await User.findOne({
+    $or: [{ googleId: googleProfile.googleId }, { email: googleProfile.email }],
+  });
+
+  if (!user) {
+    user = await User.create({
+      name: googleProfile.name.slice(0, 80),
+      email: googleProfile.email,
+      authProvider: 'google',
+      googleId: googleProfile.googleId,
+      avatar: googleProfile.avatar,
+      role: 'customer',
+      status: 'active',
+    });
+  } else {
+    if (user.status !== 'active') {
+      throw new ApiError(403, 'Your account is inactive. Please contact an administrator.');
+    }
+
+    let updated = false;
+    if (!user.googleId) {
+      user.googleId = googleProfile.googleId;
+      updated = true;
+    }
+    if (!user.avatar && googleProfile.avatar) {
+      user.avatar = googleProfile.avatar;
+      updated = true;
+    }
+    if (updated) {
+      await user.save();
+    }
+  }
+
+  const token = signAccessToken(user);
+
+  return {
+    user: user.toJSON(),
+    token,
+  };
+};
+
+/**
  * Change authenticated user's password after verifying current password.
  */
 export const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
   const user = await User.findById(userId).select('+password');
   if (!user) {
     throw new ApiError(404, 'User not found.');
+  }
+
+  if (!user.password) {
+    throw new ApiError(
+      400,
+      'This account uses Google Sign-In and does not have a local password to change.'
+    );
   }
 
   const isCurrentValid = await user.comparePassword(currentPassword);

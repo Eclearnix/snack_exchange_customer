@@ -1,6 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { TOKEN_STORAGE_KEY } from '../services/api';
-import { getCurrentUser, loginUser, registerCustomer } from '../services/auth.service';
+import {
+  getCurrentUser,
+  loginUser,
+  loginWithGoogleToken,
+  registerCustomer,
+} from '../services/auth.service';
 
 export const AuthContext = createContext(null);
 
@@ -74,6 +79,21 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
+  const loginWithGoogle = useCallback(
+    async (tokenPayload) => {
+      const response = await loginWithGoogleToken(tokenPayload);
+      const { token: accessToken, user: loggedInUser } = response.data;
+      if (loggedInUser?.role !== 'customer') {
+        throw new Error(
+          'This portal is for Customers only. Please use the Shop Owner or Admin application for your account.'
+        );
+      }
+      persistSession(accessToken, loggedInUser);
+      return loggedInUser;
+    },
+    [persistSession]
+  );
+
   const updateLocalUser = useCallback((nextUser) => {
     setUser(nextUser);
   }, []);
@@ -85,12 +105,13 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(user && token && user.role === 'customer'),
       login,
+      loginWithGoogle,
       register,
       logout,
       refreshUser: hydrateSession,
       updateLocalUser,
     }),
-    [user, token, loading, login, register, logout, hydrateSession, updateLocalUser]
+    [user, token, loading, login, loginWithGoogle, register, logout, hydrateSession, updateLocalUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

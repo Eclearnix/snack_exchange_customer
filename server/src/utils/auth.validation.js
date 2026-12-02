@@ -90,3 +90,12 @@ export const changePasswordSchema = z.object({
     .min(6, 'New password must be at least 6 characters')
     .max(100, 'New password cannot exceed 100 characters'),
 });
+
+export const googleAuthSchema = z
+  .object({
+    accessToken: z.string().trim().min(10).optional(),
+    idToken: z.string().trim().min(10).optional(),
+  })
+  .refine((data) => Boolean(data.accessToken || data.idToken), {
+    message: 'Google authentication token is required',
+  });
