@@ -28,6 +28,9 @@ const uploadsDir = path.resolve(__dirname, '../uploads');
 
 const app = express();
 
+// Trust reverse-proxy headers (X-Forwarded-For on Vercel / cloud hosts) for rate limiting
+app.set('trust proxy', 1);
+
 // Security HTTP headers (allow cross-origin image loading for Customer & Owner portals)
 app.use(
   helmet({
@@ -59,10 +62,10 @@ app.use('/uploads', express.static(uploadsDir));
 // HTTP request logging
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 
-// API rate limiting (generous in development across Customer, Owner, and TV portals)
+// API rate limiting (generous across shared Campus/Wi-Fi networks and live polling)
 const apiLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,
-  max: env.nodeEnv === 'development' ? Math.max(env.rateLimitMax, 2000) : env.rateLimitMax,
+  max: Math.max(env.rateLimitMax, 1000),
   standardHeaders: true,
   legacyHeaders: false,
   message: {

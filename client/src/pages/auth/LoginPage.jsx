@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
+import GoogleIcon from '../../components/common/GoogleIcon';
+import ShowcaseVideo from '../../components/common/ShowcaseVideo';
+import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 import styles from './LoginPage.module.css';
 
@@ -47,31 +51,9 @@ function SnackExchangeLogoIcon() {
   );
 }
 
-function GoogleLogoIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-      />
-    </svg>
-  );
-}
-
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
+  const { showError, showInfo, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -83,9 +65,8 @@ export default function LoginPage() {
   });
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
   const [showPassword, setShowPassword] = useState(false);
-  const [infoMessage, setInfoMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -94,19 +75,28 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setInfoMessage('');
+
+    const cleanEmail = formData.email.trim().toLowerCase();
+    if (!cleanEmail || !formData.password) {
+      showError('Please enter your email address and password.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const user = await login(formData);
+      const user = await login({
+        email: cleanEmail,
+        password: formData.password,
+      });
 
       if (rememberMe) {
-        localStorage.setItem(REMEMBERED_EMAIL_KEY, formData.email);
+        localStorage.setItem(REMEMBERED_EMAIL_KEY, cleanEmail);
       } else {
         localStorage.removeItem(REMEMBERED_EMAIL_KEY);
       }
 
+      showSuccess(`Welcome back, ${user.name}!`, 'Signed In');
       const targetPath = getDashboardPathByRole(user.role);
       const fromPath = location.state?.from?.pathname;
       const shouldUseFrom =
@@ -114,9 +104,27 @@ export default function LoginPage() {
 
       navigate(shouldUseFrom ? fromPath : targetPath, { replace: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Login Failed');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setGoogleSubmitting(true);
+
+    try {
+      const accessToken = await requestGoogleAccessToken();
+      const user = await loginWithGoogle({ accessToken });
+      showSuccess(`Welcome, ${user.name}!`, 'Google Sign-In');
+      const targetPath = getDashboardPathByRole(user.role);
+      const fromPath = location.state?.from?.pathname;
+      const shouldUseFrom = fromPath && fromPath.startsWith(`/${user.role}`);
+      navigate(shouldUseFrom ? fromPath : targetPath, { replace: true });
+    } catch (err) {
+      showError(err.message, 'Google Sign-In Failed');
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -126,15 +134,7 @@ export default function LoginPage() {
         {/* Left Panel: Full-Background Video Visual Side */}
         <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
           <div className={styles.showcaseWrap}>
-            <video
-              src={encodeURI('/images/Beverage_bottles_commercial_anim\u2026_e7f7259e_1080p.mp4')}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className={styles.showcaseImage}
-              aria-label="Snack Exchange beverage market showcase video"
-            />
+            <ShowcaseVideo className={styles.showcaseImage} />
           </div>
           <div className={styles.promoOverlay} aria-hidden="true" />
 
@@ -204,20 +204,6 @@ export default function LoginPage() {
               <p className={styles.formSubtitle}>Welcome back!</p>
             </div>
 
-            {error && (
-              <div className={styles.errorAlert} role="alert">
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {infoMessage && (
-              <div className={styles.infoAlert} role="status">
-                <Info size={15} className="shrink-0 mt-0.5" />
-                <span>{infoMessage}</span>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className={styles.form}>
               <div>
                 <label htmlFor="email" className={styles.srOnly}>
@@ -281,8 +267,9 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    setInfoMessage(
-                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.'
+                    showInfo(
+                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.',
+                      'Password Recovery'
                     )
                   }
                   className={styles.forgotBtn}
@@ -307,15 +294,12 @@ export default function LoginPage() {
 
             <button
               type="button"
-              onClick={() =>
-                setInfoMessage(
-                  'Google Sign-In is not configured in this environment. Please sign in with your email and password.'
-                )
-              }
+              disabled={submitting || googleSubmitting}
+              onClick={handleGoogleSignIn}
               className={styles.googleBtn}
             >
-              <GoogleLogoIcon />
-              <span>Continue with Google</span>
+              <GoogleIcon size={18} />
+              <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
             </button>
 
             <p className={styles.registerPrompt}>

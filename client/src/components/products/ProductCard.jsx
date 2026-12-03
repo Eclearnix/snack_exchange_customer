@@ -13,6 +13,7 @@ import {
 import ProductImage from './ProductImage';
 import ProductCardBackground from './ProductCardBackground';
 import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
 import { formatINR } from '../../utils/currency';
 
 const DEMAND_BADGE = {
@@ -23,6 +24,7 @@ const DEMAND_BADGE = {
 
 export default function ProductCard({ product, onBuyNow, buyingProductId = '' }) {
   const { addToCart } = useCart();
+  const { showSuccess } = useToast();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -46,6 +48,7 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
   const handleAddToCart = () => {
     if (isOutOfStock) return;
     addToCart(product, qty);
+    showSuccess(`Added ${qty} × ${product.name} to cart.`, 'Added to Cart');
     setAdded(true);
     setQty(1);
     setTimeout(() => setAdded(false), 1500);
@@ -85,7 +88,7 @@ export default function ProductCard({ product, onBuyNow, buyingProductId = '' })
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
             }`}
           >
-            {isOutOfStock ? 'Out of Stock' : isLowStock ? `Low (${availableStock})` : `${availableStock} In Stock`}
+            {isOutOfStock ? 'Out of Stock' : isLowStock ? 'Low Stock' : 'In Stock'}
           </span>
         </div>
 

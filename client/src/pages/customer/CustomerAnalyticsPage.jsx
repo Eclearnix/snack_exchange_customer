@@ -20,6 +20,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import { useToast } from '../../hooks/useToast';
 import { getCustomerAnalytics } from '../../services/analytics.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
@@ -41,22 +42,21 @@ function SpendTooltip({ active, payload, label }) {
 }
 
 export default function CustomerAnalyticsPage() {
+  const { showError } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
-    setError('');
     try {
       const response = await getCustomerAnalytics();
       setData(response.data);
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Failed to Load Insights');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     loadAnalytics();
@@ -83,12 +83,6 @@ export default function CustomerAnalyticsPage() {
         </button>
       }
     >
-      {error && (
-        <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
       {loading && !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((item) => (
@@ -108,7 +102,7 @@ export default function CustomerAnalyticsPage() {
                 {formatINR(summary.totalSpent || 0)}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
-                Avg {formatINR(summary.avgOrderValue || 0)} per order
+                Average bill: {formatINR(summary.avgOrderValue || 0)}
               </p>
             </div>
 
@@ -171,7 +165,7 @@ export default function CustomerAnalyticsPage() {
                     {highlights.bestValueDrink.name} — {formatINR(highlights.bestValueDrink.currentPrice)}
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
-                    {highlights.bestValueDrink.availableStock} bottles left • Good deal to buy now
+                    In stock now • Good deal to buy
                   </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-[#6D3FE0] shrink-0" />
@@ -193,7 +187,7 @@ export default function CustomerAnalyticsPage() {
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
                     {highlights.hottestDrink.isLowStock
-                      ? `Low stock (${highlights.hottestDrink.availableStock} left) = High demand`
+                      ? 'Low stock = High demand'
                       : `Live price ${formatINR(highlights.hottestDrink.currentPrice)}`}
                   </p>
                 </div>

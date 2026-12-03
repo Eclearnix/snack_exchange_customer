@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
   Minus,
   Plus,
@@ -15,6 +14,7 @@ import ProductImage from '../../components/products/ProductImage';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useCart } from '../../hooks/useCart';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { getProducts } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
@@ -33,10 +33,10 @@ export default function CartPage() {
   } = useCart();
 
   const { socket, connected: socketConnected } = useSocket();
+  const { showError, showSuccess } = useToast();
   const [liveProducts, setLiveProducts] = useState([]);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   const refreshMarketPrices = useCallback(async () => {
@@ -79,7 +79,6 @@ export default function CartPage() {
   const handleCheckout = async (e) => {
     e.preventDefault();
     if (!items.length) return;
-    setError('');
     setSubmitting(true);
 
     try {
@@ -96,8 +95,9 @@ export default function CartPage() {
       setConfirmedOrder(response.data.order);
       clearCart();
       setNotes('');
+      showSuccess('Order placed! Your shop collection bill is ready.', 'Order Confirmed');
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Checkout Failed');
       await refreshMarketPrices();
     } finally {
       setSubmitting(false);
@@ -117,13 +117,6 @@ export default function CartPage() {
         </Link>
       }
     >
-      {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
       {priceChangedItems.length > 0 && (
         <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800">
           <div>
@@ -184,9 +177,6 @@ export default function CartPage() {
                         <span className="font-mono text-[#1E1B4B] font-bold">
                           {formatINR(effectivePrice)}
                         </span>
-                      </p>
-                      <p className="text-[11px] font-mono text-[#6B7280] mt-0.5">
-                        Available stock: {item.availableStock} bottles
                       </p>
                     </div>
                   </div>

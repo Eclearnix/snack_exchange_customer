@@ -23,7 +23,9 @@ mongoose.connection.on('error', (err) => {
 
 const connectWithTimeout = () =>
   mongoose.connect(env.mongoUri, {
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+    family: 4,
   });
 
 /**
@@ -46,7 +48,7 @@ export const connectDB = async ({ force = false } = {}) => {
   }
 
   const now = Date.now();
-  if (!force && lastAttemptAt && now - lastAttemptAt < 15000) {
+  if (!force && lastAttemptAt && now - lastAttemptAt < 3000) {
     return false;
   }
   lastAttemptAt = now;

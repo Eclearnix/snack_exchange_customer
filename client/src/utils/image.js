@@ -7,7 +7,8 @@ const getBackendOrigin = () => {
     return apiUrl.replace(/\/api\/?$/, '');
   }
 
-  return 'http://localhost:5000';
+  // Relative path works with both Vite dev proxy (/uploads -> 5000) and Vercel same-origin routing
+  return '';
 };
 
 export const resolveProductImageUrl = (src) => {

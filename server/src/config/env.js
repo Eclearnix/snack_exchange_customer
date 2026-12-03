@@ -18,6 +18,20 @@ const parseOrigins = (raw) => {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  for (const vercelHost of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (vercelHost) {
+      const origin = `https://${vercelHost.trim().replace(/^https?:\/\//, '')}`;
+      if (!list.includes(origin)) {
+        list.push(origin);
+      }
+    }
+  }
+
   return list.length > 0 ? list : ['http://localhost:5173'];
 };
 
@@ -40,6 +54,7 @@ export const env = {
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
   jwtSecret,
   jwtExpiresIn: (process.env.JWT_EXPIRES_IN || '7d').trim(),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim(),
   primaryOwnerEmail: (process.env.PRIMARY_OWNER_EMAIL || 'cloudnotify.apps@gmail.com')
     .trim()
     .toLowerCase(),

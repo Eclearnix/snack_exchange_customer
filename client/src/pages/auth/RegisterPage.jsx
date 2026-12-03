@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Lock, Mail, Phone, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
+import GoogleIcon from '../../components/common/GoogleIcon';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
+import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
+  const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -16,8 +20,10 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -26,26 +32,59 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim().toLowerCase();
+    const cleanPhone = formData.phone.trim();
+
+    if (cleanName.length < 2) {
+      showError('Name must be at least 2 characters.');
+      return;
+    }
+
+    if (!/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
+      showError('Please enter a valid phone number (7–20 digits).');
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      showError('Password must be at least 6 characters.');
+      return;
+    }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.');
+      showError('Passwords do not match.');
       return;
     }
 
     setSubmitting(true);
     try {
       const user = await register({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
         password: formData.password,
       });
+      showSuccess(`Welcome to Snack Exchange, ${user.name}!`, 'Account Created');
       navigate(getDashboardPathByRole(user.role), { replace: true });
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Registration Failed');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignUp = async () => {
+    setGoogleSubmitting(true);
+    try {
+      const accessToken = await requestGoogleAccessToken();
+      const user = await loginWithGoogle({ accessToken });
+      showSuccess(`Welcome, ${user.name}!`, 'Google Sign-Up');
+      navigate(getDashboardPathByRole(user.role), { replace: true });
+    } catch (err) {
+      showError(err.message, 'Google Sign-Up Failed');
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -57,13 +96,6 @@ export default function RegisterPage() {
       title="Create Account"
       subtitle="Join Snack Exchange to track live beverage prices and order."
     >
-      {error && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
-          <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label htmlFor="name" className="sr-only">
@@ -134,15 +166,23 @@ export default function RegisterPage() {
               <input
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Password"
-                className={inputClass}
+                placeholder="Password (min 6)"
+                className={`${inputClass} pr-9`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#6D3FE0] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
@@ -155,28 +195,52 @@ export default function RegisterPage() {
               <input
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
+                type={showConfirm ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Confirm"
-                className={inputClass}
+                className={`${inputClass} pr-9`}
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#6D3FE0] cursor-pointer"
+                aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+              >
+                {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
         </div>
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || googleSubmitting}
           className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer"
         >
           {submitting ? 'Creating Account...' : 'Register'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
+
+      <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-gray-400">
+        <span className="h-px flex-1 bg-gray-200" />
+        <span>or</span>
+        <span className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      <button
+        type="button"
+        disabled={submitting || googleSubmitting}
+        onClick={handleGoogleSignUp}
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#1E1B4B] shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+      >
+        <GoogleIcon size={18} />
+        <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
+      </button>
 
       <p className="mt-5 text-center text-xs text-[#6B7280]">
         Already have an account?{' '}

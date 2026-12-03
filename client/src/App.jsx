@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { CartProvider } from './context/CartContext';
@@ -36,10 +37,11 @@ function RootRedirect() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SocketProvider>
-        <CartProvider>
-          <BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <SocketProvider>
+          <CartProvider>
+            <BrowserRouter>
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/tv" element={<MarketTvPage />} />
@@ -116,5 +118,6 @@ export default function App() {
         </CartProvider>
       </SocketProvider>
     </AuthProvider>
+    </ToastProvider>
   );
 }

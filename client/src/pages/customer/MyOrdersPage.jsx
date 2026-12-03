@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
   CheckCircle2,
   Clock,
   Receipt,
@@ -12,6 +11,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useSocket } from '../../hooks/useSocket';
+import { useToast } from '../../hooks/useToast';
 import { cancelMyOrder, getMyOrders } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
@@ -31,30 +31,29 @@ const ORDER_TEXT = {
 
 export default function MyOrdersPage() {
   const { socket, connected: socketConnected } = useSocket();
+  const { showError, showInfo, showSuccess } = useToast();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
   const [selectedBill, setSelectedBill] = useState(null);
 
   const loadOrders = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
       setLoading(true);
-      setError('');
     }
     try {
       const response = await getMyOrders();
       setOrders(response.data.orders || []);
     } catch (err) {
       if (!silent) {
-        setError(err.message);
+        showError(err.message, 'Failed to Load Orders');
       }
     } finally {
       if (!silent) {
         setLoading(false);
       }
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     loadOrders();
@@ -79,6 +78,10 @@ export default function MyOrdersPage() {
         prev.map((o) => (o._id === order._id ? order : o))
       );
       setSelectedBill((prev) => (prev && prev._id === order._id ? order : prev));
+      showInfo(
+        `Bill #${order.billNumber}: ${ORDER_TEXT[order.orderStatus] || order.orderStatus}`,
+        'Order Status Updated'
+      );
     };
 
     socket.on('newOrder', handleNewOrder);
@@ -88,16 +91,16 @@ export default function MyOrdersPage() {
       socket.off('newOrder', handleNewOrder);
       socket.off('orderStatusUpdated', handleOrderStatus);
     };
-  }, [socket]);
+  }, [socket, showInfo]);
 
   const handleCancelOrder = async (order) => {
     setBusyId(order._id);
-    setError('');
     try {
       await cancelMyOrder(order._id, 'Cancelled by customer');
+      showSuccess('Order cancelled and reserved bottles returned to stock.', 'Order Cancelled');
       await loadOrders();
     } catch (err) {
-      setError(err.message);
+      showError(err.message, 'Cancel Failed');
     } finally {
       setBusyId('');
     }
@@ -119,13 +122,6 @@ export default function MyOrdersPage() {
         </button>
       }
     >
-      {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4 text-market-red shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
       {loading ? (
         <div className="space-y-4">
           {[1, 2].map((s) => (

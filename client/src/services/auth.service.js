@@ -8,6 +8,10 @@ export const loginUser = (payload) => {
   return api.post('/auth/login', payload);
 };
 
+export const loginWithGoogleToken = (payload) => {
+  return api.post('/auth/google', payload);
+};
+
 export const getCurrentUser = () => {
   return api.get('/auth/me');
 };
