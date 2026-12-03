@@ -1,4 +1,4 @@
-import { ArrowLeft, LogOut, Package } from 'lucide-react';
+import { ArrowLeft, Boxes, LogOut, Package } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
@@ -27,6 +27,7 @@ export default function DashboardShell({ title, description, actions = null, chi
     ? [
         ...COUNTER_NAV_LINKS.slice(0, 2),
         { label: 'Manage Drinks', to: '/customer/manage-products', isProductManager: true },
+        { label: 'Soda Stock', to: '/customer/manage-stock', isStockManager: true },
         ...COUNTER_NAV_LINKS.slice(2),
       ]
     : COUNTER_NAV_LINKS;
@@ -37,7 +38,11 @@ export default function DashboardShell({ title, description, actions = null, chi
 
   const navItems = visibleNavLinks.map((item) => ({
     value: item.to,
-    icon: item.isProductManager ? <Package className="h-3.5 w-3.5" /> : null,
+    icon: item.isProductManager ? (
+      <Package className="h-3.5 w-3.5" />
+    ) : item.isStockManager ? (
+      <Boxes className="h-3.5 w-3.5" />
+    ) : null,
     label: item.label,
   }));
 

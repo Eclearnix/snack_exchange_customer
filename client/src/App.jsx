@@ -14,6 +14,7 @@ import MyOrdersPage from './pages/customer/MyOrdersPage';
 import CustomerAnalyticsPage from './pages/customer/CustomerAnalyticsPage';
 import CustomerProfilePage from './pages/customer/CustomerProfilePage';
 import ManageProductsPage from './pages/customer/ManageProductsPage';
+import CounterStockPage from './pages/customer/CounterStockPage';
 import MarketTvPage from './pages/public/MarketTvPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 
@@ -104,6 +105,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['customer']}>
                     <ManageProductsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/manage-stock"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CounterStockPage />
                   </ProtectedRoute>
                 }
               />

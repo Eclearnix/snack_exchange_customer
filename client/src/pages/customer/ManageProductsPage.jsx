@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, Edit3, Lock, Plus, Power, RefreshCw, Search } from 'lucide-react';
+import { Archive, Boxes, Edit3, Lock, Plus, Power, RefreshCw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/products/ProductImage';
@@ -150,7 +150,14 @@ export default function ManageProductsPage() {
       title="Manage Drinks"
       description="Add new drinks, update photos and prices, or show/hide drinks at the counter."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/customer/manage-stock"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-bold text-[#6D3FE0] hover:text-white transition-colors"
+          >
+            <Boxes className="h-3.5 w-3.5" />
+            <span>Soda Stock &amp; Refill</span>
+          </Link>
           <button
             type="button"
             onClick={() => {

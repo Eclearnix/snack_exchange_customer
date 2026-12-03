@@ -8,6 +8,7 @@ import {
 import {
   authenticate,
   authorizeRoles,
+  requireOwnerReadOrEnabledCounter,
   requirePrimaryOwnerOrEnabledCounter,
 } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
@@ -17,8 +18,8 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/', authorizeRoles('owner', 'admin'), getOwnerInventory);
-router.get('/:productId', authorizeRoles('owner', 'admin'), getOwnerProductInventory);
+router.get('/', authorizeRoles('owner', 'admin', 'customer'), requireOwnerReadOrEnabledCounter, getOwnerInventory);
+router.get('/:productId', authorizeRoles('owner', 'admin', 'customer'), requireOwnerReadOrEnabledCounter, getOwnerProductInventory);
 router.post('/stock-in', authorizeRoles('owner', 'admin', 'customer'), requirePrimaryOwnerOrEnabledCounter, validateBody(stockInSchema), stockIn);
 router.patch('/:productId', authorizeRoles('owner', 'admin', 'customer'), requirePrimaryOwnerOrEnabledCounter, validateBody(updateInventorySchema), updateOwnerInventory);
 

@@ -192,3 +192,35 @@ export const requirePrimaryOwnerOrEnabledCounter = async (req, _res, next) => {
     return next(error);
   }
 };
+
+/**
+ * Allow any authorized Owner / Admin to read, or Counter Person ('customer')
+ * when Shop Owner enables Counter Person product & stock manipulation.
+ */
+export const requireOwnerReadOrEnabledCounter = async (req, _res, next) => {
+  try {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required.'));
+    }
+
+    if (req.user.role === 'admin' || (req.user.role === 'owner' && isAuthorizedOwnerUser(req.user))) {
+      return next();
+    }
+
+    if (req.user.role === 'customer') {
+      const settings = await getShopSettings();
+      if (settings?.allowCounterProductManipulation) {
+        return next();
+      }
+    }
+
+    return next(
+      new ApiError(
+        403,
+        'Counter Person soda stock access is currently turned OFF by the Shop Owner.'
+      )
+    );
+  } catch (error) {
+    return next(error);
+  }
+};

@@ -39,3 +39,11 @@ export const stockInCounterProduct = (payload) => {
 export const updateCounterProductInventory = (productId, payload) => {
   return api.patch(`/owner/inventory/${productId}`, payload);
 };
+
+export const getManageableInventory = () => {
+  return api.get('/owner/inventory');
+};
+
+export const getCounterProductInventory = (productId) => {
+  return api.get(`/owner/inventory/${productId}`);
+};
