@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as productService from '../services/product.service.js';
+import { getShopSettings } from '../services/shopSetting.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -19,7 +20,14 @@ const MIME_TO_EXT = {
   'image/svg+xml': 'svg',
 };
 
-const canViewInactive = (user) => ['owner', 'admin'].includes(user?.role);
+const canViewInactive = async (user) => {
+  if (['owner', 'admin'].includes(user?.role)) return true;
+  if (user?.role === 'customer') {
+    const settings = await getShopSettings();
+    return Boolean(settings?.allowCounterProductManipulation);
+  }
+  return false;
+};
 
 /**
  * GET /api/products
@@ -27,7 +35,7 @@ const canViewInactive = (user) => ['owner', 'admin'].includes(user?.role);
 export const getProducts = async (req, res, next) => {
   try {
     const includeInactive =
-      canViewInactive(req.user) && req.query.includeInactive === 'true';
+      req.query.includeInactive === 'true' && (await canViewInactive(req.user));
 
     const products = await productService.listProducts({
       includeInactive,
@@ -55,7 +63,7 @@ export const getProducts = async (req, res, next) => {
 export const getProductById = async (req, res, next) => {
   try {
     const product = await productService.getProductById(req.params.id, {
-      includeInactive: canViewInactive(req.user),
+      includeInactive: await canViewInactive(req.user),
     });
 
     return sendSuccess(res, {
@@ -137,17 +145,37 @@ export const uploadOwnerProductImage = async (req, res, next) => {
       throw new ApiError(400, 'Image size must be 5 MB or smaller.');
     }
 
-    await fs.mkdir(PRODUCT_UPLOADS_DIR, { recursive: true });
-    const fileName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    await fs.writeFile(path.join(PRODUCT_UPLOADS_DIR, fileName), buffer);
+    if (process.env.VERCEL) {
+      return sendSuccess(res, {
+        statusCode: 201,
+        message: 'Product image prepared successfully',
+        data: {
+          imageUrl: dataUrl,
+        },
+      });
+    }
 
-    return sendSuccess(res, {
-      statusCode: 201,
-      message: 'Product image uploaded successfully',
-      data: {
-        imageUrl: `/uploads/products/${fileName}`,
-      },
-    });
+    try {
+      await fs.mkdir(PRODUCT_UPLOADS_DIR, { recursive: true });
+      const fileName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+      await fs.writeFile(path.join(PRODUCT_UPLOADS_DIR, fileName), buffer);
+
+      return sendSuccess(res, {
+        statusCode: 201,
+        message: 'Product image uploaded successfully',
+        data: {
+          imageUrl: `/uploads/products/${fileName}`,
+        },
+      });
+    } catch {
+      return sendSuccess(res, {
+        statusCode: 201,
+        message: 'Product image stored inline successfully',
+        data: {
+          imageUrl: dataUrl,
+        },
+      });
+    }
   } catch (error) {
     return next(error);
   }

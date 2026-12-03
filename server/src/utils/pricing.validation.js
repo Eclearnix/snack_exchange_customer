@@ -32,6 +32,7 @@ export const updatePriceConfigSchema = z
     lowDemandThreshold: nonNegativeInt.optional(),
     lowStockThreshold: nonNegativeInt.optional(),
     autoPriceBreak: z.boolean().optional(),
+    autoBreakOnMax: z.boolean().optional(),
     manualPriceBreak: z.boolean().optional(),
     priceBreakTarget: priceNumber.optional(),
     cooldownMinutes: nonNegativeInt.optional(),

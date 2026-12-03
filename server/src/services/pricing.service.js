@@ -56,7 +56,7 @@ export const getCooldownStatus = (config, now = new Date()) => {
  */
 export const ensurePriceConfigForProduct = async (product) => {
   const defaultBreakTarget = clampPrice(
-    Math.round((product.minPrice + product.maxPrice) / 2),
+    product.minPrice,
     product.minPrice,
     product.maxPrice
   );
@@ -76,13 +76,15 @@ export const ensurePriceConfigForProduct = async (product) => {
         lowDemandThreshold: 2,
         lowStockThreshold: 10,
         autoPriceBreak: false,
+        autoBreakOnMax: true,
         manualPriceBreak: true,
         priceBreakTarget: defaultBreakTarget,
         cooldownMinutes: 5,
-        continuousPurchaseEnabled: true,
+        continuousPurchaseEnabled: false,
         continuousPurchaseAmount: null,
         continuousPurchaseOrderCount: 2,
         continuousPurchaseWindowMinutes: 10,
+        ordersSinceLastStep: 0,
       },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -114,6 +116,7 @@ const applyPriceChange = async ({
   reason,
   demandState = 'NORMAL',
   triggeredBy = null,
+  consumedOrders = null,
 }) => {
   const previousPrice = product.currentPrice;
   const boundedPrice = clampPrice(newPrice, product.minPrice, product.maxPrice);
@@ -129,6 +132,11 @@ const applyPriceChange = async ({
   config.lastPriceChangeAt = now;
   if (changeType === 'AUTO_PRICE_BREAK') {
     config.lastAutoBreakAt = now;
+    config.ordersSinceLastStep = 0;
+  } else if (changeType === 'MANUAL_PRICE_BREAK' || changeType === 'CONFIG_RESET') {
+    config.ordersSinceLastStep = 0;
+  } else if (Number.isFinite(consumedOrders) && consumedOrders > 0) {
+    config.ordersSinceLastStep = Math.max(0, (config.ordersSinceLastStep ?? 0) - consumedOrders);
   }
   await config.save();
 
@@ -185,25 +193,39 @@ export const evaluateAndAdjustPrice = async (
   }
   await ensurePriceConfigForProduct(productDoc);
 
-  const { demandEvent, config, product, inventory, continuousMeta } = await evaluateProductDemand(
-    productId,
-    {
+  const { demandEvent, config: evaluatedConfig, product, inventory, continuousMeta } =
+    await evaluateProductDemand(productId, {
       simulatedPurchases,
       simulatedBottles,
       evaluatedBy,
-    }
-  );
+    });
+
+  let config = evaluatedConfig;
+  const activeAutoRule = Number(config.salesThreshold || 10) < 90000;
+
+  // Each confirmed customer order (any bottle count, same or different user) counts as +1 order
+  if (evaluatedBy === 'ORDER_EVENT' && activeAutoRule) {
+    config = await PriceConfig.findOneAndUpdate(
+      { productId },
+      { $inc: { ordersSinceLastStep: 1 } },
+      { new: true }
+    );
+  }
+
+  const threshold = Math.max(1, Number(config.salesThreshold || 10));
+  const pendingOrders =
+    simulatedPurchases !== undefined
+      ? simulatedPurchases
+      : Number(config.ordersSinceLastStep ?? 0);
+  const stepsDue = activeAutoRule ? Math.floor(pendingOrders / threshold) : 0;
+  const thresholdReached = stepsDue >= 1;
 
   const isContinuousOrderIncrease =
     evaluatedBy === 'ORDER_EVENT' && Boolean(continuousMeta?.isContinuousPurchasing);
-  const regimeFlipped = demandEvent.demandState !== demandEvent.previousDemandState;
-  const allowInventoryRegimeFlip = evaluatedBy === 'INVENTORY_EVENT' && regimeFlipped;
-  const allowOrderEscalation =
-    evaluatedBy === 'ORDER_EVENT' &&
-    (isContinuousOrderIncrease || (regimeFlipped && demandEvent.demandState === 'HIGH'));
+  const allowOrderStep = evaluatedBy === 'ORDER_EVENT' && (thresholdReached || isContinuousOrderIncrease);
 
   const cooldown = getCooldownStatus(config);
-  if (!ignoreCooldown && !allowInventoryRegimeFlip && !allowOrderEscalation && cooldown.active) {
+  if (!ignoreCooldown && !allowOrderStep && cooldown.active) {
     return {
       changed: false,
       cooldownActive: true,
@@ -217,44 +239,56 @@ export const evaluateAndAdjustPrice = async (
   }
 
   const currentPrice = product.currentPrice;
-  const piecesSold =
-    continuousMeta?.piecesSold ?? (inventory.soldStock ?? 0) + (inventory.reservedStock ?? 0);
   let targetPrice = currentPrice;
   let changeType = null;
   let reason = '';
+  let consumedOrders = 0;
 
-  // 1. Automatic price break when enabled and price is elevated above target while demand cools
   const breakTarget = clampPrice(config.priceBreakTarget, product.minPrice, product.maxPrice);
-  const eligibleForAutoBreak =
+  const breakOnMax = config.autoBreakOnMax !== false;
+
+  if (thresholdReached || isContinuousOrderIncrease) {
+    const stepAmount = thresholdReached
+      ? roundCurrency(config.increaseAmount * stepsDue)
+      : (config.continuousPurchaseAmount ?? config.increaseAmount);
+    const rawTarget = roundCurrency(currentPrice + stepAmount);
+    consumedOrders = thresholdReached ? stepsDue * threshold : 0;
+
+    // If the price surge crosses maxPrice (e.g. > ₹35), automatically break back to minPrice (₹25)
+    if (breakOnMax && rawTarget > product.maxPrice) {
+      targetPrice = product.minPrice;
+      changeType = 'AUTO_PRICE_BREAK';
+      reason = `Maximum ₹${product.maxPrice} exceeded (₹${currentPrice} + ₹${stepAmount} = ₹${rawTarget} after ${pendingOrders} order(s)) — auto price break to ₹${product.minPrice}`;
+    } else if (currentPrice < product.maxPrice) {
+      targetPrice = Math.min(product.maxPrice, rawTarget);
+      changeType = 'AUTO_INCREASE';
+      const actualDelta = roundCurrency(targetPrice - currentPrice);
+      reason = thresholdReached
+        ? `${pendingOrders} customer order(s) reached (step every ${threshold} order(s)) — increased by +₹${actualDelta}`
+        : `Continuous orders (${continuousMeta.recentOrderCount} orders in ${continuousMeta.continuousWindowMinutes}m) — increased by +₹${actualDelta}`;
+    } else if (consumedOrders > 0) {
+      config.ordersSinceLastStep = Math.max(0, (config.ordersSinceLastStep ?? 0) - consumedOrders);
+      await config.save();
+    }
+  } else if (
     config.autoPriceBreak &&
     currentPrice > breakTarget &&
     demandEvent.demandState !== 'HIGH' &&
-    inventory.availableStock > config.lowStockThreshold;
-
-  if (eligibleForAutoBreak) {
+    inventory.availableStock > config.lowStockThreshold
+  ) {
     targetPrice = breakTarget;
     changeType = 'AUTO_PRICE_BREAK';
     reason = `Automatic price break triggered (${demandEvent.demandState} demand, ${inventory.availableStock} bottles available)`;
-  } else if (demandEvent.demandState === 'HIGH' && currentPrice < product.maxPrice) {
-    const stepAmount = isContinuousOrderIncrease
-      ? config.continuousPurchaseAmount ?? config.increaseAmount
-      : config.increaseAmount;
-    targetPrice = Math.min(product.maxPrice, roundCurrency(currentPrice + stepAmount));
-    changeType = 'AUTO_INCREASE';
-    const actualDelta = roundCurrency(targetPrice - currentPrice);
-    reason = isContinuousOrderIncrease
-      ? `Continuous purchases (${continuousMeta.recentOrderCount} orders in ${continuousMeta.continuousWindowMinutes}m, ${piecesSold} sold) — increased by ₹${actualDelta}`
-      : inventory.availableStock <= config.lowStockThreshold
-        ? `Low stock from high sales (${piecesSold} sold, ${inventory.availableStock} bottles left ≤ threshold ${config.lowStockThreshold})`
-        : `High demand (${demandEvent.bottlesSold} bottles sold in ${config.evaluationWindowMinutes}m, stock: ${inventory.availableStock})`;
   } else if (
+    evaluatedBy !== 'ORDER_EVENT' &&
+    activeAutoRule &&
     demandEvent.demandState === 'LOW' &&
     currentPrice > product.minPrice &&
     inventory.availableStock > config.lowStockThreshold
   ) {
     targetPrice = Math.max(product.minPrice, roundCurrency(currentPrice - config.decreaseAmount));
     changeType = 'AUTO_DECREASE';
-    reason = `Abundant stock (${inventory.availableStock} bottles available) with low demand (${demandEvent.bottlesSold} sold)`;
+    reason = `Low order count (${demandEvent.purchaseCount} orders) with abundant stock (${inventory.availableStock} bottles available)`;
   }
 
   if (!changeType || targetPrice === currentPrice) {
@@ -262,7 +296,7 @@ export const evaluateAndAdjustPrice = async (
       changed: false,
       cooldownActive: false,
       cooldown: getCooldownStatus(config),
-      message: `Demand evaluated as ${demandEvent.demandState}; price remained at ₹${currentPrice}.`,
+      message: `Orders tracked (${pendingOrders}/${threshold}); price remained at ₹${currentPrice}.`,
       product,
       config,
       demandEvent,
@@ -278,6 +312,7 @@ export const evaluateAndAdjustPrice = async (
     reason,
     demandState: demandEvent.demandState,
     triggeredBy: userId,
+    consumedOrders,
   });
 
   return {
@@ -438,7 +473,12 @@ export const updatePriceConfig = async (productId, payload, userId) => {
     throw new ApiError(400, 'Low demand threshold must be less than sales threshold.');
   }
 
+  const thresholdChanged =
+    payload.salesThreshold !== undefined && payload.salesThreshold !== config.salesThreshold;
   Object.assign(config, payload);
+  if (thresholdChanged) {
+    config.ordersSinceLastStep = 0;
+  }
   await config.save();
 
   const previousPrice = product.currentPrice;

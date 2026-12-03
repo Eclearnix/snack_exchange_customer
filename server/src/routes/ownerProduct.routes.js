@@ -8,7 +8,7 @@ import {
 import {
   authenticate,
   authorizeRoles,
-  requirePrimaryOwner,
+  requirePrimaryOwnerOrEnabledCounter,
 } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import {
@@ -19,7 +19,7 @@ import {
 
 const router = Router();
 
-router.use(authenticate, authorizeRoles('owner', 'admin'), requirePrimaryOwner);
+router.use(authenticate, authorizeRoles('owner', 'admin', 'customer'), requirePrimaryOwnerOrEnabledCounter);
 
 router.post('/upload-image', validateBody(uploadProductImageSchema), uploadOwnerProductImage);
 router.post('/', validateBody(createProductSchema), createOwnerProduct);

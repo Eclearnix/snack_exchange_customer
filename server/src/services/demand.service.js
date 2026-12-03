@@ -8,25 +8,24 @@ import { ensureInventoryForProduct } from './inventory.service.js';
 import { emitDemandUpdated } from '../sockets/socket.js';
 
 /**
- * Pure demand classification based on sales volume, continuous orders, and available inventory.
- * Low stock denotes a high number of pieces sold, so scarce inventory always signals HIGH demand.
+ * Pure demand classification based on customer order count (not bottles sold)
+ * and optional continuous-burst flag.
  */
 export const classifyDemandState = ({
-  bottlesSold,
+  purchaseCount = 0,
   availableInventory,
   salesThreshold,
   lowDemandThreshold,
   lowStockThreshold,
   continuousBuying = false,
 }) => {
-  const highVolume = bottlesSold >= salesThreshold;
-  const scarceInventory = availableInventory <= lowStockThreshold;
+  const highOrderVolume = purchaseCount >= salesThreshold;
 
-  if (highVolume || scarceInventory || continuousBuying) {
+  if (highOrderVolume || continuousBuying) {
     return 'HIGH';
   }
 
-  if (bottlesSold <= lowDemandThreshold && availableInventory > lowStockThreshold * 2) {
+  if (purchaseCount <= lowDemandThreshold && availableInventory > lowStockThreshold * 2) {
     return 'LOW';
   }
 
@@ -146,7 +145,7 @@ export const evaluateProductDemand = async (
   const piecesSold = (inventory.soldStock ?? 0) + (inventory.reservedStock ?? 0);
   const salesVelocity = Number((bottlesSold / Math.max(windowMinutes, 1)).toFixed(3));
 
-  const continuousEnabled = config.continuousPurchaseEnabled ?? true;
+  const continuousEnabled = Boolean(config.continuousPurchaseEnabled);
   const continuousThreshold = config.continuousPurchaseOrderCount ?? 2;
   const continuousWindowMinutes = config.continuousPurchaseWindowMinutes ?? 10;
   const recentOrderCount =
@@ -159,7 +158,7 @@ export const evaluateProductDemand = async (
     recentOrderCount >= continuousThreshold;
 
   const demandState = classifyDemandState({
-    bottlesSold,
+    purchaseCount,
     availableInventory,
     salesThreshold: config.salesThreshold,
     lowDemandThreshold: config.lowDemandThreshold,

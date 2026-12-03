@@ -1,6 +1,7 @@
-import { createContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
+import { getShopSettings } from '../services/product.service';
 
 export const SocketContext = createContext(null);
 
@@ -22,6 +23,26 @@ export function SocketProvider({ children }) {
   const [connected, setConnected] = useState(false);
   const [apiConnected, setApiConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [allowCounterProductManipulation, setAllowCounterProductManipulation] = useState(false);
+
+  const refreshShopSettings = useCallback(async () => {
+    if (!isAuthenticated || !token) {
+      setAllowCounterProductManipulation(false);
+      return;
+    }
+    try {
+      const res = await getShopSettings();
+      setAllowCounterProductManipulation(
+        Boolean(res.data?.settings?.allowCounterProductManipulation)
+      );
+    } catch {
+      // Ignore transient read errors
+    }
+  }, [isAuthenticated, token]);
+
+  useEffect(() => {
+    refreshShopSettings();
+  }, [refreshShopSettings]);
 
   useEffect(() => {
     const explicitSocketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
@@ -56,10 +77,13 @@ export function SocketProvider({ children }) {
             setConnectionStatus('offline');
           }
         }
+        if (!cancelled && isAuthenticated) {
+          refreshShopSettings();
+        }
       };
 
       verifyHealth();
-      const pollId = setInterval(verifyHealth, 30000);
+      const pollId = setInterval(verifyHealth, 6000);
 
       return () => {
         cancelled = true;
@@ -100,13 +124,28 @@ export function SocketProvider({ children }) {
       setApiConnected(Boolean(isAuthenticated));
     });
 
+    client.on('shopSettingsUpdated', (payload) => {
+      if (payload?.allowCounterProductManipulation !== undefined) {
+        setAllowCounterProductManipulation(Boolean(payload.allowCounterProductManipulation));
+      }
+    });
+
     setSocket(client);
 
     return () => {
       setConnected(false);
       client.disconnect();
     };
-  }, [token, isAuthenticated]);
+  }, [token, isAuthenticated, refreshShopSettings]);
+
+  // Keep Counter Person product-access setting synced when Socket.IO is offline
+  useEffect(() => {
+    if (!isAuthenticated || connected) return undefined;
+    const settingsPoll = setInterval(() => {
+      refreshShopSettings();
+    }, 6000);
+    return () => clearInterval(settingsPoll);
+  }, [isAuthenticated, connected, refreshShopSettings]);
 
   const value = useMemo(
     () => ({
@@ -114,8 +153,17 @@ export function SocketProvider({ children }) {
       connected,
       isConnected: connected || apiConnected || connectionStatus === 'connected',
       connectionStatus,
+      allowCounterProductManipulation,
+      refreshShopSettings,
     }),
-    [socket, connected, apiConnected, connectionStatus]
+    [
+      socket,
+      connected,
+      apiConnected,
+      connectionStatus,
+      allowCounterProductManipulation,
+      refreshShopSettings,
+    ]
   );
 
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;

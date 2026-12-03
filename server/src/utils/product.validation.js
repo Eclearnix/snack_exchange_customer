@@ -17,7 +17,7 @@ export const createProductSchema = z
       .trim()
       .min(5, 'Description must be at least 5 characters')
       .max(500, 'Description cannot exceed 500 characters'),
-    image: z.string().trim().max(2000).optional().default(''),
+    image: z.string().trim().max(500000).optional().default(''),
     category: z
       .string()
       .trim()
@@ -63,7 +63,7 @@ export const updateProductSchema = z
       .min(5, 'Description must be at least 5 characters')
       .max(500, 'Description cannot exceed 500 characters')
       .optional(),
-    image: z.string().trim().max(2000).optional(),
+    image: z.string().trim().max(500000).optional(),
     category: z
       .string()
       .trim()

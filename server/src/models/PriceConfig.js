@@ -49,7 +49,7 @@ const priceConfigSchema = new mongoose.Schema(
     salesThreshold: {
       type: Number,
       required: true,
-      min: [1, 'Sales threshold must be at least 1 bottle'],
+      min: [1, 'Order threshold must be at least 1 order'],
       default: 10,
     },
     lowDemandThreshold: {
@@ -68,6 +68,10 @@ const priceConfigSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    autoBreakOnMax: {
+      type: Boolean,
+      default: true,
+    },
     manualPriceBreak: {
       type: Boolean,
       default: true,
@@ -76,7 +80,7 @@ const priceConfigSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [1, 'Price break target must be at least ₹1'],
-      default: 30,
+      default: 25,
     },
     cooldownMinutes: {
       type: Number,
@@ -86,7 +90,12 @@ const priceConfigSchema = new mongoose.Schema(
     },
     continuousPurchaseEnabled: {
       type: Boolean,
-      default: true,
+      default: false,
+    },
+    ordersSinceLastStep: {
+      type: Number,
+      min: [0, 'Pending order counter cannot be negative'],
+      default: 0,
     },
     continuousPurchaseAmount: {
       type: Number,

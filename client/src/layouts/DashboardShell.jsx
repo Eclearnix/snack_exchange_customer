@@ -1,4 +1,4 @@
-import { ArrowLeft, LogOut, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, LogOut, Package, ShoppingCart } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useSocket } from '../hooks/useSocket';
 
-const CUSTOMER_NAV_LINKS = [
+const BASE_CUSTOMER_NAV_LINKS = [
   { label: 'Market Catalogue', to: '/customer/dashboard' },
   { label: 'Cart', to: '/customer/cart', showCartBadge: true },
   { label: 'My Orders', to: '/customer/orders' },
@@ -17,19 +17,36 @@ const CUSTOMER_NAV_LINKS = [
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, logout } = useAuth();
   const { totalItems, clearCart } = useCart();
-  const { connected: socketConnected, isConnected, connectionStatus } = useSocket();
+  const {
+    connected: socketConnected,
+    isConnected,
+    connectionStatus,
+    allowCounterProductManipulation,
+  } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const activeNavValue = CUSTOMER_NAV_LINKS.some((item) => item.to === location.pathname)
+  const visibleNavLinks = allowCounterProductManipulation
+    ? [
+        ...BASE_CUSTOMER_NAV_LINKS.slice(0, 3),
+        { label: 'Manage Drinks', to: '/customer/manage-products', isProductManager: true },
+        ...BASE_CUSTOMER_NAV_LINKS.slice(3),
+      ]
+    : BASE_CUSTOMER_NAV_LINKS;
+
+  const activeNavValue = visibleNavLinks.some((item) => item.to === location.pathname)
     ? location.pathname
     : '/customer/dashboard';
 
-  const navItems = CUSTOMER_NAV_LINKS.map((item) => {
+  const navItems = visibleNavLinks.map((item) => {
     const isActive = activeNavValue === item.to;
     return {
       value: item.to,
-      icon: item.showCartBadge ? <ShoppingCart className="h-3.5 w-3.5" /> : null,
+      icon: item.showCartBadge ? (
+        <ShoppingCart className="h-3.5 w-3.5" />
+      ) : item.isProductManager ? (
+        <Package className="h-3.5 w-3.5" />
+      ) : null,
       label: item.showCartBadge && totalItems > 0 ? (
         <span className="inline-flex items-center gap-1.5">
           <span>{item.label}</span>

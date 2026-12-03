@@ -18,6 +18,7 @@ import orderRoutes from './routes/order.routes.js';
 import ownerOrderRoutes from './routes/ownerOrder.routes.js';
 import ownerTeamRoutes from './routes/ownerTeam.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
+import shopSettingRoutes from './routes/shopSetting.routes.js';
 import { requireDatabase } from './middleware/dbReady.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
@@ -98,6 +99,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/owner/orders', ownerOrderRoutes);
 app.use('/api/owner/team', ownerTeamRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/settings', shopSettingRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);

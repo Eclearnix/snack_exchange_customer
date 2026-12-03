@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import { env } from '../config/env.js';
+import { getShopSettings } from '../services/shopSetting.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../utils/jwt.js';
 import { ensureDatabaseReady } from './dbReady.middleware.js';
@@ -145,4 +146,48 @@ export const requirePrimaryOwner = (req, _res, next) => {
   }
 
   return next();
+};
+
+/**
+ * Allow Primary Owner / Admin always, or Counter Person ('customer')
+ * when Shop Owner enables Counter Person product manipulation.
+ */
+export const requirePrimaryOwnerOrEnabledCounter = async (req, _res, next) => {
+  try {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required.'));
+    }
+
+    if (req.user.role === 'admin') {
+      return next();
+    }
+
+    if (req.user.role === 'owner') {
+      if (isAuthorizedOwnerUser(req.user) && req.user.isPrimaryOwner) {
+        return next();
+      }
+      return next(
+        new ApiError(
+          403,
+          'View-only Normal Owner access: only the Primary Owner can add, edit, or hide products.'
+        )
+      );
+    }
+
+    if (req.user.role === 'customer') {
+      const settings = await getShopSettings();
+      if (settings?.allowCounterProductManipulation) {
+        return next();
+      }
+    }
+
+    return next(
+      new ApiError(
+        403,
+        'Counter Person product management is currently turned OFF by the Shop Owner.'
+      )
+    );
+  } catch (error) {
+    return next(error);
+  }
 };
