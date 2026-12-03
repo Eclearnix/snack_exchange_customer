@@ -61,3 +61,35 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+@keyframes market-siren-bg-flicker {
+  0%,
+  100% {
+    background-color: #dc2626;
+  }
+
+  50% {
+    background-color: #7f1d1d;
+  }
+}
+
+@keyframes market-siren-overlay-flicker {
+  0%,
+  100% {
+    background-color: rgba(239, 68, 68, 0.34);
+    box-shadow: inset 0 0 130px rgba(220, 38, 38, 0.9);
+  }
+
+  50% {
+    background-color: rgba(185, 28, 28, 0.08);
+    box-shadow: inset 0 0 40px rgba(239, 68, 68, 0.35);
+  }
+}
+
+.animate-siren-bg {
+  animation: market-siren-bg-flicker 0.38s ease-in-out infinite;
+}
+
+.animate-siren-overlay {
+  animation: market-siren-overlay-flicker 0.38s ease-in-out infinite;
+}

@@ -106,25 +106,51 @@ function CandlestickShape(props) {
   );
 }
 
-function CandleTooltip({ active, payload }) {
+function CandleTooltip({ active, payload, isDay = false }) {
   if (!active || !payload?.length) return null;
   const d = payload[0]?.payload;
   if (!d) return null;
   const diff = Math.round((d.close - d.open) * 100) / 100;
 
   return (
-    <div className="rounded-lg bg-[#0B121E]/95 border border-slate-700 px-3 py-2 text-[11px] shadow-2xl text-slate-100">
-      <p className="text-slate-400 mb-1">{d.fullTime}</p>
+    <div
+      className={`rounded-lg border px-3 py-2 text-[11px] shadow-2xl ${
+        isDay
+          ? 'bg-white border-slate-200 text-slate-900'
+          : 'bg-[#0B121E]/95 border-slate-700 text-slate-100'
+      }`}
+    >
+      <p className={`mb-1 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>{d.fullTime}</p>
       <div className="flex items-center justify-between gap-4 font-mono">
         <span>Before: {formatINR(d.open)}</span>
-        <span className={d.isUp ? 'text-[#22C55E] font-bold' : 'text-[#EF4444] font-bold'}>
+        <span
+          className={
+            d.isUp
+              ? isDay
+                ? 'text-emerald-600 font-bold'
+                : 'text-[#22C55E] font-bold'
+              : isDay
+                ? 'text-red-600 font-bold'
+                : 'text-[#EF4444] font-bold'
+          }
+        >
           After: {formatINR(d.close)}
         </span>
       </div>
-      <p className={`mt-0.5 font-semibold ${d.isUp ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+      <p
+        className={`mt-0.5 font-semibold ${
+          d.isUp
+            ? isDay
+              ? 'text-emerald-600'
+              : 'text-[#22C55E]'
+            : isDay
+              ? 'text-red-600'
+              : 'text-[#EF4444]'
+        }`}
+      >
         {diff > 0 ? `▲ Went Up +₹${diff}` : diff < 0 ? `▼ Dropped -₹${Math.abs(diff)}` : 'No Change'}
       </p>
-      {d.reason && <p className="text-sky-300 mt-1 max-w-[200px]">{d.reason}</p>}
+      {d.reason && <p className={`mt-1 max-w-[200px] ${isDay ? 'text-sky-600' : 'text-sky-300'}`}>{d.reason}</p>}
     </div>
   );
 }
@@ -136,6 +162,7 @@ export default function StockCandlestickChart({
   height = 280,
   showVolume = true,
   accentColor = '#38BDF8',
+  isDay = false,
 }) {
   const data = buildCandleSeries(history, currentPrice);
   const lows = data.map((d) => d.low);
@@ -153,39 +180,49 @@ export default function StockCandlestickChart({
   const volHeight = showVolume ? Math.max(56, height - mainHeight - 18) : 0;
 
   return (
-    <div className="flex flex-col h-full bg-[#0B1320] border border-slate-800/90 rounded-lg p-3">
+    <div
+      className={`flex flex-col h-full border rounded-lg p-3 transition-colors ${
+        isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
+      }`}
+    >
       {/* Plain-Language + Stock Price Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-bold text-slate-100 text-xs">
+          <span className={`inline-flex items-center gap-1.5 font-bold text-xs ${isDay ? 'text-slate-900' : 'text-slate-100'}`}>
             <span
               className="h-2.5 w-2.5 rounded-full shrink-0"
               style={{ backgroundColor: accentColor }}
             />
             {title}
           </span>
-          <span className="text-slate-400 font-mono">
-            Start <strong className="text-slate-200">{formatINR(first.open)}</strong>
+          <span className={`font-mono ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+            Start <strong className={isDay ? 'text-slate-900' : 'text-slate-200'}>{formatINR(first.open)}</strong>
           </span>
-          <span className="text-slate-400 font-mono">
-            Low <strong className="text-[#22C55E]">{formatINR(Math.min(...data.map((d) => d.close)))}</strong>
+          <span className={`font-mono ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+            Low <strong className={isDay ? 'text-emerald-600' : 'text-[#22C55E]'}>{formatINR(Math.min(...data.map((d) => d.close)))}</strong>
           </span>
-          <span className="text-slate-400 font-mono">
-            High <strong className="text-[#EF4444]">{formatINR(Math.max(...data.map((d) => d.close)))}</strong>
+          <span className={`font-mono ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+            High <strong className={isDay ? 'text-red-600' : 'text-[#EF4444]'}>{formatINR(Math.max(...data.map((d) => d.close)))}</strong>
           </span>
         </div>
 
         <div className="flex items-center gap-2 font-mono">
-          <span className="text-xs font-extrabold text-white">
+          <span className={`text-xs font-extrabold ${isDay ? 'text-slate-900' : 'text-white'}`}>
             Now: {formatINR(latest.close)}
           </span>
           <span
             className={`px-2 py-0.5 rounded font-bold ${
               netDelta > 0
-                ? 'bg-[#22C55E]/15 text-[#22C55E]'
+                ? isDay
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-[#22C55E]/15 text-[#22C55E]'
                 : netDelta < 0
-                  ? 'bg-[#EF4444]/15 text-[#EF4444]'
-                  : 'bg-slate-800 text-slate-300'
+                  ? isDay
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-[#EF4444]/15 text-[#EF4444]'
+                  : isDay
+                    ? 'bg-slate-100 text-slate-600'
+                    : 'bg-slate-800 text-slate-300'
             }`}
           >
             {netDelta > 0
@@ -201,24 +238,24 @@ export default function StockCandlestickChart({
       <div style={{ width: '100%', height: mainHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 6, right: 4, left: -12, bottom: 0 }}>
-            <CartesianGrid stroke="#172235" strokeDasharray="3 3" />
+            <CartesianGrid stroke={isDay ? '#E2E8F0' : '#172235'} strokeDasharray="3 3" />
             <XAxis
               dataKey="time"
               hide={showVolume}
-              stroke="#475569"
-              tick={{ fill: '#64748B', fontSize: 10 }}
+              stroke={isDay ? '#CBD5E1' : '#475569'}
+              tick={{ fill: isDay ? '#475569' : '#64748B', fontSize: 10 }}
               tickLine={false}
             />
             <YAxis
               orientation="right"
               domain={[Math.max(0, minVal - pad), maxVal + pad]}
-              stroke="#334155"
-              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              stroke={isDay ? '#CBD5E1' : '#334155'}
+              tick={{ fill: isDay ? '#475569' : '#94A3B8', fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `₹${v.toFixed(0)}`}
               width={44}
             />
-            <Tooltip content={<CandleTooltip />} />
+            <Tooltip content={<CandleTooltip isDay={isDay} />} />
             <ReferenceLine
               y={latest.close}
               stroke={isPositive ? '#22C55E' : '#EF4444'}
@@ -240,7 +277,7 @@ export default function StockCandlestickChart({
             <Line
               type="monotone"
               dataKey="maSlow"
-              stroke="#FACC15"
+              stroke="#F59E0B"
               strokeWidth={1.4}
               dot={false}
               isAnimationActive={false}
@@ -252,16 +289,16 @@ export default function StockCandlestickChart({
       {/* Activity Bars Sub-Pane */}
       {showVolume && (
         <div
-          className="border-t border-slate-800/80 pt-1"
+          className={`border-t pt-1 ${isDay ? 'border-slate-200' : 'border-slate-800/80'}`}
           style={{ width: '100%', height: volHeight }}
         >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 2, right: 4, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="#152031" vertical={false} />
+              <CartesianGrid stroke={isDay ? '#E2E8F0' : '#152031'} vertical={false} />
               <XAxis
                 dataKey="time"
-                stroke="#475569"
-                tick={{ fill: '#64748B', fontSize: 10 }}
+                stroke={isDay ? '#CBD5E1' : '#475569'}
+                tick={{ fill: isDay ? '#475569' : '#64748B', fontSize: 10 }}
                 tickLine={false}
               />
               <YAxis orientation="right" hide width={44} />
@@ -280,11 +317,11 @@ export default function StockCandlestickChart({
       )}
 
       {/* Simple Guide for Everyone */}
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+      <div className={`mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
         <span>
-          <strong className="text-[#22C55E]">Green Bar</strong> = Price Went Up
-          <span className="mx-2 text-slate-600">•</span>
-          <strong className="text-[#EF4444]">Red Bar</strong> = Price Dropped (Cheaper)
+          <strong className={isDay ? 'text-emerald-600' : 'text-[#22C55E]'}>Green Bar</strong> = Price Went Up
+          <span className={`mx-2 ${isDay ? 'text-slate-300' : 'text-slate-600'}`}>•</span>
+          <strong className={isDay ? 'text-red-600' : 'text-[#EF4444]'}>Red Bar</strong> = Price Dropped (Cheaper)
         </span>
         <span>Line = Average Trend</span>
       </div>

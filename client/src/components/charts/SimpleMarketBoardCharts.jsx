@@ -18,13 +18,21 @@ import { ArrowDownRight, ArrowUpRight, Flame, Minus, Sparkles } from 'lucide-rea
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
 
-function SimpleMultiTooltip({ active, payload }) {
+function SimpleMultiTooltip({ active, payload, isDay = false }) {
   if (!active || !payload?.length) return null;
   const fullTime = payload[0]?.payload?.fullTime || payload[0]?.payload?.time;
 
   return (
-    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3.5 py-2.5 shadow-2xl text-xs text-slate-100 min-w-[190px]">
-      <p className="text-[11px] text-slate-400 mb-2">Time: {fullTime}</p>
+    <div
+      className={`rounded-xl border px-3.5 py-2.5 shadow-2xl text-xs min-w-[190px] ${
+        isDay
+          ? 'bg-white border-slate-200 text-slate-900'
+          : 'bg-[#0F172A] border-slate-700 text-slate-100'
+      }`}
+    >
+      <p className={`text-[11px] mb-2 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+        Time: {fullTime}
+      </p>
       <div className="space-y-1.5">
         {payload.map((entry) => (
           <div key={entry.dataKey} className="flex items-center justify-between gap-4">
@@ -35,7 +43,9 @@ function SimpleMultiTooltip({ active, payload }) {
               />
               {entry.dataKey}
             </span>
-            <span className="font-mono font-bold text-white">{formatINR(entry.value)}</span>
+            <span className={`font-mono font-bold ${isDay ? 'text-slate-900' : 'text-white'}`}>
+              {formatINR(entry.value)}
+            </span>
           </div>
         ))}
       </div>
@@ -43,19 +53,35 @@ function SimpleMultiTooltip({ active, payload }) {
   );
 }
 
-function SimpleSingleTooltip({ active, payload }) {
+function SimpleSingleTooltip({ active, payload, isDay = false }) {
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   const diff = Math.round((point.price - point.previousPrice) * 100) / 100;
 
   return (
-    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3 py-2 shadow-2xl text-xs text-slate-100">
-      <p className="text-sm font-extrabold font-mono text-white">
+    <div
+      className={`rounded-xl border px-3 py-2 shadow-2xl text-xs ${
+        isDay
+          ? 'bg-white border-slate-200 text-slate-900'
+          : 'bg-[#0F172A] border-slate-700 text-slate-100'
+      }`}
+    >
+      <p className={`text-sm font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
         Price: {formatINR(point.price)}
       </p>
       <p
         className={`text-[11px] font-bold mt-0.5 ${
-          diff > 0 ? 'text-[#22C55E]' : diff < 0 ? 'text-[#EF4444]' : 'text-slate-300'
+          diff > 0
+            ? isDay
+              ? 'text-emerald-600'
+              : 'text-[#22C55E]'
+            : diff < 0
+              ? isDay
+                ? 'text-red-600'
+                : 'text-[#EF4444]'
+              : isDay
+                ? 'text-slate-600'
+                : 'text-slate-300'
         }`}
       >
         {diff > 0
@@ -64,26 +90,34 @@ function SimpleSingleTooltip({ active, payload }) {
             ? `Cheaper by ₹${Math.abs(diff)} (Save!)`
             : 'No change'}
       </p>
-      <p className="text-[10px] text-slate-400 mt-0.5">{point.fullTime || point.time}</p>
+      <p className={`text-[10px] mt-0.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+        {point.fullTime || point.time}
+      </p>
     </div>
   );
 }
 
-function PopularityTooltip({ active, payload }) {
+function PopularityTooltip({ active, payload, isDay = false }) {
   if (!active || !payload?.length) return null;
   const item = payload[0].payload;
 
   return (
-    <div className="rounded-xl bg-[#0F172A] border border-slate-700 px-3.5 py-2.5 shadow-2xl text-xs text-slate-100">
-      <p className="font-bold text-white">{item.name}</p>
-      <p className="text-slate-300 mt-1">
-        Sold: <strong className="text-white">{item.piecesSold} bottles</strong>
+    <div
+      className={`rounded-xl border px-3.5 py-2.5 shadow-2xl text-xs ${
+        isDay
+          ? 'bg-white border-slate-200 text-slate-900'
+          : 'bg-[#0F172A] border-slate-700 text-slate-100'
+      }`}
+    >
+      <p className={`font-bold ${isDay ? 'text-slate-900' : 'text-white'}`}>{item.name}</p>
+      <p className={`mt-1 ${isDay ? 'text-slate-600' : 'text-slate-300'}`}>
+        Sold: <strong className={isDay ? 'text-slate-900' : 'text-white'}>{item.piecesSold} bottles</strong>
       </p>
-      <p className="text-slate-300">
-        Availability: <strong className="text-white">{item.stockStatus}</strong>
+      <p className={isDay ? 'text-slate-600' : 'text-slate-300'}>
+        Availability: <strong className={isDay ? 'text-slate-900' : 'text-white'}>{item.stockStatus}</strong>
       </p>
-      <p className="text-slate-300">
-        Price Now: <strong className="text-white">{formatINR(item.currentPrice)}</strong>
+      <p className={isDay ? 'text-slate-600' : 'text-slate-300'}>
+        Price Now: <strong className={isDay ? 'text-slate-900' : 'text-white'}>{formatINR(item.currentPrice)}</strong>
       </p>
     </div>
   );
@@ -98,6 +132,7 @@ export function SimpleAllDrinksPriceChart({
   combinedSeries = [],
   selectedId = '',
   onSelectProduct,
+  isDay = false,
 }) {
   const activeIndex = Math.max(
     0,
@@ -119,16 +154,24 @@ export function SimpleAllDrinksPriceChart({
   const pad = Math.max(1, Math.ceil((maxVal - minVal) * 0.25));
 
   return (
-    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-4 flex flex-col justify-between h-full">
+    <div
+      className={`border rounded-lg p-4 flex flex-col justify-between h-full transition-colors ${
+        isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
+      }`}
+    >
       {/* Header + Plain Summary */}
-      <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-800">
+      <div
+        className={`flex flex-wrap items-start justify-between gap-2 pb-3 border-b ${
+          isDay ? 'border-slate-200' : 'border-slate-800'
+        }`}
+      >
         <div>
-          <h3 className="text-sm sm:text-base font-extrabold text-white">
+          <h3 className={`text-sm sm:text-base font-extrabold ${isDay ? 'text-slate-900' : 'text-white'}`}>
             {activeProduct
               ? `${activeProduct.name} — Live Price Over Time (in ₹ Rupees)`
               : 'Live Drink Price Over Time (in ₹ Rupees)'}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className={`text-xs mt-0.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             {activeProduct
               ? `Showing analytics for ${activeProduct.name} only (${activeIndex + 1} of ${products.length})`
               : 'Waiting for drink price history...'}
@@ -136,11 +179,23 @@ export function SimpleAllDrinksPriceChart({
         </div>
 
         <div className="flex items-center gap-2 text-[11px] font-semibold">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[#22C55E]">
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
+              isDay
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-[#22C55E]'
+            }`}
+          >
             <ArrowUpRight className="h-3.5 w-3.5" />
             Going Up = Price Higher
           </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-[#EF4444]">
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
+              isDay
+                ? 'bg-red-50 border-red-200 text-red-600'
+                : 'bg-red-500/10 border-red-500/30 text-[#EF4444]'
+            }`}
+          >
             <ArrowDownRight className="h-3.5 w-3.5" />
             Going Down = Cheaper!
           </span>
@@ -158,7 +213,11 @@ export function SimpleAllDrinksPriceChart({
               <button
                 type="button"
                 onClick={() => onSelectProduct?.(activeProduct._id)}
-                className="w-full rounded-lg px-4 py-3 text-left border border-white/25 bg-[#0F1928] flex flex-wrap items-center justify-between gap-3 cursor-pointer"
+                className={`w-full rounded-lg px-4 py-3 text-left border flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  isDay
+                    ? 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                    : 'border-white/25 bg-[#0F1928]'
+                }`}
               >
                 <div className="flex items-center gap-2.5">
                   <span
@@ -166,21 +225,31 @@ export function SimpleAllDrinksPriceChart({
                     style={{ backgroundColor: bevColor }}
                   />
                   <div>
-                    <span className="text-sm font-extrabold text-white">{activeProduct.name}</span>
-                    <p className="text-[11px] text-slate-400">{activeProduct.category}</p>
+                    <span className={`text-sm font-extrabold ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                      {activeProduct.name}
+                    </span>
+                    <p className={`text-[11px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                      {activeProduct.category}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-xl font-extrabold font-mono text-white">
+                  <span className={`text-xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
                     {formatINR(activeProduct.currentPrice)}
                   </span>
                   <span
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                       delta > 0
-                        ? 'bg-emerald-500/15 text-[#22C55E]'
+                        ? isDay
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-emerald-500/15 text-[#22C55E]'
                         : delta < 0
-                          ? 'bg-red-500/15 text-[#EF4444]'
-                          : 'bg-slate-800 text-slate-300'
+                          ? isDay
+                            ? 'bg-red-50 text-red-600'
+                            : 'bg-red-500/15 text-[#EF4444]'
+                          : isDay
+                            ? 'bg-slate-200 text-slate-700'
+                            : 'bg-slate-800 text-slate-300'
                     }`}
                   >
                     {delta > 0
@@ -199,28 +268,31 @@ export function SimpleAllDrinksPriceChart({
       {/* Simple Single-Drink Line Chart */}
       <div className="w-full h-[230px]">
         {!visibleProducts.length || !combinedSeries.length ? (
-          <div className="h-full flex items-center justify-center text-xs text-slate-400">
+          <div className={`h-full flex items-center justify-center text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             Waiting for live price updates...
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={combinedSeries} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+              <CartesianGrid strokeDasharray="3 3" stroke={isDay ? '#E2E8F0' : '#1E293B'} />
               <XAxis
                 dataKey="time"
-                stroke="#64748B"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke={isDay ? '#CBD5E1' : '#64748B'}
+                tick={{ fill: isDay ? '#475569' : '#94A3B8', fontSize: 11 }}
                 tickLine={false}
               />
               <YAxis
                 domain={[Math.max(0, minVal - pad), maxVal + pad]}
-                stroke="#64748B"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke={isDay ? '#CBD5E1' : '#64748B'}
+                tick={{ fill: isDay ? '#475569' : '#94A3B8', fontSize: 11 }}
                 tickLine={false}
                 tickFormatter={(v) => `₹${v}`}
               />
-              <Tooltip content={<SimpleMultiTooltip />} />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} iconType="circle" />
+              <Tooltip content={<SimpleMultiTooltip isDay={isDay} />} />
+              <Legend
+                wrapperStyle={{ fontSize: '12px', paddingTop: '6px', color: isDay ? '#0F172A' : '#E2E8F0' }}
+                iconType="circle"
+              />
               {visibleProducts.map((p) => (
                 <Line
                   key={p._id}
@@ -244,10 +316,16 @@ export function SimpleAllDrinksPriceChart({
 /**
  * Simple focused drink card with big price, plain Min–Max meter, and 1 clean area curve.
  */
-export function SimpleSelectedDrinkCard({ product }) {
+export function SimpleSelectedDrinkCard({ product, isDay = false }) {
   if (!product) {
     return (
-      <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-4 h-full flex items-center justify-center text-xs text-slate-400">
+      <div
+        className={`border rounded-lg p-4 h-full flex items-center justify-center text-xs ${
+          isDay
+            ? 'bg-white border-slate-200 text-slate-500 shadow-sm'
+            : 'bg-[#0B1320] border-slate-800/90 text-slate-400'
+        }`}
+      >
         Select a drink to view its price details.
       </div>
     );
@@ -284,7 +362,11 @@ export function SimpleSelectedDrinkCard({ product }) {
   const gradId = `simpleArea-${product._id || product.name}`;
 
   return (
-    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3.5 flex flex-col justify-between h-full">
+    <div
+      className={`border rounded-lg p-3.5 flex flex-col justify-between h-full transition-colors ${
+        isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
+      }`}
+    >
       {/* Top Drink + Big Price */}
       <div>
         <div className="flex items-center justify-between gap-2">
@@ -293,12 +375,18 @@ export function SimpleSelectedDrinkCard({ product }) {
               className="h-3 w-3 rounded-full shrink-0"
               style={{ backgroundColor: bevColor }}
             />
-            <h3 className="text-sm font-extrabold text-white truncate">
+            <h3 className={`text-sm font-extrabold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
               {product.name} — Price Now
             </h3>
           </div>
           {atLowestPrice && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-[#22C55E] shrink-0">
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${
+                isDay
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-emerald-500/15 border-emerald-500/30 text-[#22C55E]'
+              }`}
+            >
               <Sparkles className="h-3 w-3" />
               Best Price
             </span>
@@ -306,16 +394,22 @@ export function SimpleSelectedDrinkCard({ product }) {
         </div>
 
         <div className="flex flex-wrap items-baseline justify-between gap-2 mt-2">
-          <span className="text-2xl font-extrabold font-mono text-white">
+          <span className={`text-2xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
             {formatINR(product.currentPrice)}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
               delta > 0
-                ? 'bg-emerald-500/15 text-[#22C55E]'
+                ? isDay
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-emerald-500/15 text-[#22C55E]'
                 : delta < 0
-                  ? 'bg-red-500/15 text-[#EF4444]'
-                  : 'bg-slate-800 text-slate-300'
+                  ? isDay
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-red-500/15 text-[#EF4444]'
+                  : isDay
+                    ? 'bg-slate-100 text-slate-600'
+                    : 'bg-slate-800 text-slate-300'
             }`}
           >
             {delta > 0 ? (
@@ -338,12 +432,16 @@ export function SimpleSelectedDrinkCard({ product }) {
         </div>
 
         {/* Simple Price Range Bar (Lowest to Highest) */}
-        <div className="mt-2.5 bg-[#0F1928] border border-slate-800 rounded-md p-2">
-          <div className="flex justify-between text-[10px] text-slate-400 mb-1">
-            <span>Cheapest: <strong className="text-white">{formatINR(minP)}</strong></span>
-            <span>Highest: <strong className="text-white">{formatINR(maxP)}</strong></span>
+        <div
+          className={`mt-2.5 border rounded-md p-2 ${
+            isDay ? 'bg-slate-50 border-slate-200' : 'bg-[#0F1928] border-slate-800'
+          }`}
+        >
+          <div className={`flex justify-between text-[10px] mb-1 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+            <span>Cheapest: <strong className={isDay ? 'text-slate-900' : 'text-white'}>{formatINR(minP)}</strong></span>
+            <span>Highest: <strong className={isDay ? 'text-slate-900' : 'text-white'}>{formatINR(maxP)}</strong></span>
           </div>
-          <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div className={`h-2 w-full rounded-full overflow-hidden ${isDay ? 'bg-slate-200' : 'bg-slate-800'}`}>
             <div
               className="h-full rounded-full transition-all"
               style={{ width: `${Math.max(8, pctAlongRange)}%`, backgroundColor: bevColor }}
@@ -358,21 +456,21 @@ export function SimpleSelectedDrinkCard({ product }) {
           <AreaChart data={chartData} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={bevColor} stopOpacity={0.35} />
+                <stop offset="5%" stopColor={bevColor} stopOpacity={isDay ? 0.28 : 0.35} />
                 <stop offset="95%" stopColor={bevColor} stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+            <CartesianGrid strokeDasharray="3 3" stroke={isDay ? '#E2E8F0' : '#1E293B'} />
             <XAxis dataKey="time" hide />
             <YAxis
               domain={[Math.max(0, minP - 1), maxP + 1]}
-              stroke="#64748B"
-              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              stroke={isDay ? '#CBD5E1' : '#64748B'}
+              tick={{ fill: isDay ? '#475569' : '#94A3B8', fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `₹${v}`}
             />
-            <Tooltip content={<SimpleSingleTooltip />} />
-            <ReferenceLine y={minP} stroke="#334155" strokeDasharray="3 3" />
+            <Tooltip content={<SimpleSingleTooltip isDay={isDay} />} />
+            <ReferenceLine y={minP} stroke={isDay ? '#CBD5E1' : '#334155'} strokeDasharray="3 3" />
             <Area
               type="monotone"
               dataKey="price"
@@ -393,7 +491,7 @@ export function SimpleSelectedDrinkCard({ product }) {
  * Simple horizontal bar chart replacing the technical MACD oscillator:
  * shows sales stats for ONLY the active spotlight drink when selected.
  */
-export function SimpleBottlesSoldChart({ products = [], selectedId = '' }) {
+export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay = false }) {
   const activeIndex = Math.max(
     0,
     products.findIndex((p) => p._id === selectedId)
@@ -415,16 +513,20 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '' }) {
   }));
 
   return (
-    <div className="bg-[#0B1320] border border-slate-800/90 rounded-lg p-3.5 flex flex-col justify-between h-full">
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+    <div
+      className={`border rounded-lg p-3.5 flex flex-col justify-between h-full transition-colors ${
+        isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
+      }`}
+    >
+      <div className={`flex items-center justify-between gap-2 pb-2 border-b ${isDay ? 'border-slate-200' : 'border-slate-800'}`}>
         <div>
-          <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5">
-            <Flame className="h-3.5 w-3.5 text-amber-400" />
+          <h3 className={`text-xs font-extrabold flex items-center gap-1.5 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+            <Flame className="h-3.5 w-3.5 text-amber-500" />
             {activeProduct
               ? `${activeProduct.name} — Bottles Sold`
               : 'Most Popular Drinks (Bottles Sold)'}
           </h3>
-          <p className="text-[10px] text-slate-400 mt-0.5">
+          <p className={`text-[10px] mt-0.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             {activeProduct
               ? `${activeProduct.piecesSold ?? 0} bottles sold so far`
               : 'Longer bar = More people are buying this drink'}
@@ -434,7 +536,7 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '' }) {
 
       <div className="w-full h-[145px] mt-2">
         {data.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-xs text-slate-400">
+          <div className={`h-full flex items-center justify-center text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             No sales data yet.
           </div>
         ) : (
@@ -444,23 +546,26 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '' }) {
               layout="vertical"
               margin={{ top: 4, right: 20, left: 4, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" horizontal={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={isDay ? '#E2E8F0' : '#1E293B'} horizontal={false} />
               <XAxis
                 type="number"
                 allowDecimals={false}
-                stroke="#64748B"
-                tick={{ fill: '#94A3B8', fontSize: 10 }}
+                stroke={isDay ? '#CBD5E1' : '#64748B'}
+                tick={{ fill: isDay ? '#475569' : '#94A3B8', fontSize: 10 }}
                 tickLine={false}
               />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={64}
-                stroke="#64748B"
-                tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 600 }}
+                stroke={isDay ? '#CBD5E1' : '#64748B'}
+                tick={{ fill: isDay ? '#0F172A' : '#E2E8F0', fontSize: 11, fontWeight: 600 }}
                 tickLine={false}
               />
-              <Tooltip content={<PopularityTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+              <Tooltip
+                content={<PopularityTooltip isDay={isDay} />}
+                cursor={{ fill: isDay ? 'rgba(15, 23, 42, 0.04)' : 'rgba(255,255,255,0.04)' }}
+              />
               <Bar dataKey="piecesSold" radius={[0, 6, 6, 0]} maxBarSize={20} isAnimationActive={false}>
                 {data.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />
