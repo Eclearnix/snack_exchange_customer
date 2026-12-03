@@ -2,11 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Calendar,
-  Check,
   Layers,
   Minus,
   Plus,
-  ShoppingCart,
   Tag,
   TrendingDown,
   TrendingUp,
@@ -17,7 +15,6 @@ import ProductImage from '../../components/products/ProductImage';
 import ProductCardBackground from '../../components/products/ProductCardBackground';
 import PriceHistoryChart from '../../components/charts/PriceHistoryChart';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
-import { useCart } from '../../hooks/useCart';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getProductById } from '../../services/product.service';
@@ -28,14 +25,12 @@ import { formatINR } from '../../utils/currency';
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
   const { socket, connected: socketConnected } = useSocket();
   const { showError, showSuccess } = useToast();
 
   const [product, setProduct] = useState(null);
   const [history, setHistory] = useState([]);
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
   const [buying, setBuying] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -161,14 +156,6 @@ export default function ProductDetailsPage() {
   const availableStock = product?.stock?.availableStock ?? 0;
   const isOutOfStock = availableStock === 0;
 
-  const handleAdd = () => {
-    if (!product || isOutOfStock) return;
-    addToCart(product, qty);
-    showSuccess(`Added ${qty} × ${product.name} to cart.`, 'Added to Cart');
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1800);
-  };
-
   const handleBuyNow = async () => {
     if (!product || isOutOfStock) return;
     setBuying(true);
@@ -183,11 +170,11 @@ export default function ProductDetailsPage() {
         ],
       });
       setInstantOrder(response.data.order);
-      showSuccess(`Order confirmed for ${qty} × ${product.name}!`, 'Order Placed');
+      showSuccess(`Bill generated for ${qty} × ${product.name}!`, 'Counter Bill Generated');
       setQty(1);
       await loadProduct({ silent: true });
     } catch (err) {
-      showError(err.message, 'Order Failed');
+      showError(err.message, 'Billing Failed');
       await loadProduct({ silent: true });
     } finally {
       setBuying(false);
@@ -307,7 +294,7 @@ export default function ProductDetailsPage() {
                   {formatINR(product.currentPrice)}
                 </p>
                 <p className="text-xs text-[#6B7280] mt-1">
-                  Confirmed shop collection price per bottle
+                  Live counter rate per bottle
                 </p>
 
                 <div className="mt-5 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
@@ -332,7 +319,7 @@ export default function ProductDetailsPage() {
                 </div>
               </div>
 
-              {/* Quantity & Buy Now / Add to Cart */}
+              {/* Quantity & Single Buy Now */}
               <div className="mt-6 space-y-3 pt-4 border-t border-[#E5E7EB]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[#6B7280]">Quantity</span>
@@ -366,40 +353,15 @@ export default function ProductDetailsPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={isOutOfStock || buying}
-                    onClick={handleAdd}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                      added
-                        ? 'bg-[#6D3FE0] text-white'
-                        : 'bg-[#F3EEFF] hover:bg-[#E9DFFE] text-[#6D3FE0] border border-[#6D3FE0]/20'
-                    }`}
-                  >
-                    {added ? (
-                      <>
-                        <Check className="h-4 w-4" />
-                        Added
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart className="h-4 w-4" />
-                        Add to Cart
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isOutOfStock || buying}
-                    onClick={handleBuyNow}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    <Zap className="h-4 w-4" />
-                    {buying ? 'Buying...' : isOutOfStock ? 'Unavailable' : 'Buy Now'}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={isOutOfStock || buying}
+                  onClick={handleBuyNow}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-white shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <Zap className="h-4 w-4" />
+                  {buying ? 'Generating Bill...' : isOutOfStock ? 'Unavailable' : 'BUY NOW — Generate Bill'}
+                </button>
               </div>
             </div>
           </div>
@@ -441,7 +403,7 @@ export default function ProductDetailsPage() {
             }}
             className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
           >
-            Track in My Orders
+            View All Bills
           </button>
         }
       />

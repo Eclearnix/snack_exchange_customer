@@ -25,7 +25,7 @@ const ORDER_BADGE = {
 const ORDER_TEXT = {
   confirmed: 'Confirmed — Preparing',
   ready_for_collection: 'Ready for Pickup',
-  completed: 'Collected & Paid',
+  completed: 'Paid & Completed',
   cancelled: 'Cancelled',
 };
 
@@ -108,8 +108,8 @@ export default function MyOrdersPage() {
 
   return (
     <DashboardShell
-      title="My Orders & Purchase History"
-      description="Track physical shop collection codes, inspect historical bills, or cancel pending orders."
+      title="Counter Bill History"
+      description="Inspect generated counter bills, reprint receipts, and review completed sales."
       actions={
         <button
           type="button"
@@ -118,7 +118,7 @@ export default function MyOrdersPage() {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 text-[#6D3FE0] ${loading ? 'animate-spin' : ''}`} />
-          Refresh Orders
+          Refresh Bills
         </button>
       }
     >
@@ -134,15 +134,15 @@ export default function MyOrdersPage() {
       ) : orders.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-2xl p-12 text-center shadow-sm">
           <ShoppingBag className="h-10 w-10 text-[#6D3FE0] mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-[#1E1B4B]">No orders yet</h2>
+          <h2 className="text-lg font-bold text-[#1E1B4B]">No bills generated yet</h2>
           <p className="text-sm text-[#6B7280] mt-1">
-            Explore the beverage market and place your first order to generate a shop collection bill.
+            Adjust beverage counts on the counter billing screen and click BUY NOW to generate your first bill.
           </p>
           <Link
             to="/customer/dashboard"
             className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-xs font-bold text-white shadow-md shadow-[#5B2BD6]/20"
           >
-            Browse Beverages
+            Open Counter Billing
           </Link>
         </div>
       ) : (
@@ -179,7 +179,7 @@ export default function MyOrdersPage() {
                       </span>
                       {order.orderStatus !== 'cancelled' && (
                         <span className="px-2.5 py-0.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 font-mono text-xs font-bold text-[#6D3FE0]">
-                          Pickup #{order.collectionCode}
+                          Token #{order.collectionCode}
                         </span>
                       )}
                     </div>

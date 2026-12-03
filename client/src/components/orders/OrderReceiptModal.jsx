@@ -4,14 +4,14 @@ import { formatINR } from '../../utils/currency';
 const STATUS_LABEL = {
   confirmed: 'Confirmed — Preparing',
   ready_for_collection: 'Ready for Pickup',
-  completed: 'Collected & Paid',
+  completed: 'Paid & Completed',
   cancelled: 'Cancelled',
 };
 
 export default function OrderReceiptModal({ isOpen, order, onClose, footerAction = null }) {
   if (!isOpen || !order) return null;
 
-  const customer = order.customerId;
+  const counterUser = order.customerId;
   const createdAt = order.createdAt ? new Date(order.createdAt).toLocaleString('en-IN') : '';
 
   return (
@@ -21,7 +21,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#F8F7FC] print:hidden">
           <div className="flex items-center gap-2">
             <Receipt className="h-5 w-5 text-[#6D3FE0]" />
-            <h2 className="text-base font-bold text-[#1E1B4B]">Order Bill / Receipt</h2>
+            <h2 className="text-base font-bold text-[#1E1B4B]">Counter Bill / Receipt</h2>
           </div>
           <button
             type="button"
@@ -41,7 +41,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
                 SNACK <span className="text-[#6D3FE0]">EXCHANGE</span>
               </p>
               <p className="text-[11px] text-[#6B7280] mt-0.5">
-                Demand-Based Beverage Market • Counter Pickup Bill
+                Demand-Based Beverage Market • Counter POS Bill
               </p>
             </div>
 
@@ -52,7 +52,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
                 <p className="font-bold text-[#1E1B4B]">{order.billNumber}</p>
               </div>
               <div className="text-right">
-                <span className="text-[#6B7280]">PICKUP CODE:</span>
+                <span className="text-[#6B7280]">TOKEN NO:</span>
                 <p className="font-extrabold text-[#6D3FE0] text-sm">#{order.collectionCode}</p>
               </div>
               <div>
@@ -65,11 +65,11 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
                   {STATUS_LABEL[order.orderStatus] || order.orderStatus}
                 </p>
               </div>
-              {customer && (
+              {counterUser && (
                 <div className="col-span-2 pt-1">
-                  <span className="text-[#6B7280]">CUSTOMER: </span>
+                  <span className="text-[#6B7280]">BILLED BY: </span>
                   <span className="text-[#1E1B4B] font-semibold">
-                    {customer.name} ({customer.phone || customer.email})
+                    {counterUser.name} ({counterUser.phone || counterUser.email})
                   </span>
                 </div>
               )}
@@ -127,7 +127,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
             )}
 
             <p className="text-center text-[10px] text-[#6B7280] pt-2">
-              Show Pickup Code #{order.collectionCode} at the Snack Exchange counter to collect your order.
+              Thank you for buying from Snack Exchange • Counter Bill #{order.billNumber}
             </p>
           </div>
         </div>

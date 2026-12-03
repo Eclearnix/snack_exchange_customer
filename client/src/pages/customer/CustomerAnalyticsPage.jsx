@@ -69,8 +69,8 @@ export default function CustomerAnalyticsPage() {
 
   return (
     <DashboardShell
-      title="My Spending & Drink Insights"
-      description="Track how much you spend, your favorite beverages, and the best live prices."
+      title="Counter Sales & Drink Insights"
+      description="Track total counter billings, top-selling beverages, and live pricing deals."
       actions={
         <button
           type="button"
@@ -95,7 +95,7 @@ export default function CustomerAnalyticsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#6B7280]">Total Spent</span>
+                <span className="text-xs font-semibold text-[#6B7280]">Total Billed</span>
                 <Wallet className="h-4 w-4 text-[#6D3FE0]" />
               </div>
               <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
@@ -121,20 +121,20 @@ export default function CustomerAnalyticsPage() {
 
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#6B7280]">Orders Placed</span>
+                <span className="text-xs font-semibold text-[#6B7280]">Bills Issued</span>
                 <Receipt className="h-4 w-4 text-[#6D3FE0]" />
               </div>
               <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
                 {summary.totalOrders || 0}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
-                {summary.completedOrders || 0} picked up • {summary.cancelledOrders || 0} cancelled
+                {summary.completedOrders || 0} completed • {summary.cancelledOrders || 0} cancelled
               </p>
             </div>
 
             <div className="rounded-2xl bg-gradient-to-br from-[#6D3FE0] to-[#5B2BD6] text-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-white/85">Waiting for Pickup</span>
+                <span className="text-xs font-semibold text-white/85">Open Counter Orders</span>
                 <Sparkles className="h-4 w-4 text-white" />
               </div>
               <p className="text-2xl font-extrabold font-mono mt-2">
@@ -144,7 +144,7 @@ export default function CustomerAnalyticsPage() {
                 to="/customer/orders"
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/90 hover:text-white mt-1"
               >
-                Open Pickup Bills
+                Open Bill History
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -200,19 +200,19 @@ export default function CustomerAnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Favorite Drinks Chart */}
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#1E1B4B]">Drinks You Buy Most</h2>
+              <h2 className="text-base font-bold text-[#1E1B4B]">Top Billed Beverages</h2>
               <p className="text-xs text-[#6B7280] mb-4">
-                Number of bottles ordered per flavor (in each drink&apos;s color)
+                Number of bottles billed per flavor (in each drink&apos;s color)
               </p>
 
               {favorites.length === 0 ? (
                 <div className="h-56 flex flex-col items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs text-[#6B7280]">
-                  <p>You have not ordered any drinks yet.</p>
+                  <p>No counter bills generated yet.</p>
                   <Link
                     to="/customer/dashboard"
                     className="mt-2 font-semibold text-[#6D3FE0] hover:underline"
                   >
-                    Explore Beverage Market
+                    Open Counter Billing
                   </Link>
                 </div>
               ) : (
@@ -237,14 +237,14 @@ export default function CustomerAnalyticsPage() {
 
             {/* Daily Spending Chart */}
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#1E1B4B]">Your Spending by Day</h2>
+              <h2 className="text-base font-bold text-[#1E1B4B]">Counter Sales by Day</h2>
               <p className="text-xs text-[#6B7280] mb-4">
-                Total rupee amount spent across your recent market visits
+                Total rupee amount billed across recent counter sessions
               </p>
 
               {timeline.length === 0 ? (
                 <div className="h-56 flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs text-[#6B7280]">
-                  Spending history will appear here once you place your first order.
+                  Billing history will appear here once you generate your first bill.
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height={240}>

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { RefreshCw, Search, Tv } from 'lucide-react';
+import { Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
-import CombinedMarketChart from '../../components/charts/CombinedMarketChart';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getProducts } from '../../services/product.service';
-import { getMarketOverview } from '../../services/pricing.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
@@ -17,11 +15,11 @@ export default function CustomerDashboard() {
   const { socket, connected: socketConnected } = useSocket();
   const { showError, showInfo, showSuccess } = useToast();
   const [products, setProducts] = useState([]);
-  const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [buyingProductId, setBuyingProductId] = useState('');
+  const [quantities, setQuantities] = useState({});
+  const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
 
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
@@ -29,12 +27,8 @@ export default function CustomerDashboard() {
       setLoading(true);
     }
     try {
-      const [prodRes, overviewRes] = await Promise.all([
-        getProducts(),
-        getMarketOverview(40),
-      ]);
+      const prodRes = await getProducts();
       setProducts(prodRes.data.products || []);
-      setOverview(overviewRes.data || null);
     } catch (err) {
       if (!silent) {
         showError(err.message, 'Failed to Load Market');
@@ -76,37 +70,6 @@ export default function CustomerDashboard() {
             : p
         )
       );
-
-      setOverview((prev) => {
-        if (!prev) return prev;
-        const nextProducts = (prev.products || []).map((p) =>
-          p._id === payload.productId
-            ? {
-                ...p,
-                currentPrice: payload.newPrice,
-                delta: payload.delta,
-                direction: payload.direction,
-                demandState: payload.demandState || p.demandState,
-              }
-            : p
-        );
-
-        const lastPoint = prev.combinedSeries?.[prev.combinedSeries.length - 1] || {};
-        const dt = new Date(payload.createdAt || Date.now());
-        const nextPoint = {
-          ...lastPoint,
-          timestamp: dt.toISOString(),
-          time: dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-          fullTime: dt.toLocaleString('en-IN'),
-          [payload.name]: payload.newPrice,
-        };
-
-        return {
-          ...prev,
-          products: nextProducts,
-          combinedSeries: [...(prev.combinedSeries || []), nextPoint].slice(-45),
-        };
-      });
     };
 
     const handlePriceBreak = (payload) => {
@@ -177,26 +140,69 @@ export default function CustomerDashboard() {
     };
   }, [socket, showInfo]);
 
-  const handleBuyNow = async (product, qty) => {
-    setBuyingProductId(product._id);
+  const handleQtyChange = useCallback((productId, nextQty) => {
+    setQuantities((prev) => {
+      if (!nextQty || nextQty <= 0) {
+        if (!(productId in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[productId];
+        return copy;
+      }
+      return { ...prev, [productId]: nextQty };
+    });
+  }, []);
+
+  const selectedItems = useMemo(() => {
+    return products
+      .map((product) => {
+        const available = product.stock?.availableStock ?? 0;
+        const rawQty = quantities[product._id] || 0;
+        const quantity = Math.min(rawQty, available);
+        if (quantity <= 0) return null;
+        return {
+          product,
+          quantity,
+          lineTotal: Math.round(product.currentPrice * quantity * 100) / 100,
+        };
+      })
+      .filter(Boolean);
+  }, [products, quantities]);
+
+  const totalBottles = useMemo(
+    () => selectedItems.reduce((sum, entry) => sum + entry.quantity, 0),
+    [selectedItems]
+  );
+
+  const totalBillAmount = useMemo(
+    () => selectedItems.reduce((sum, entry) => sum + entry.lineTotal, 0),
+    [selectedItems]
+  );
+
+  const handleBuyNow = async () => {
+    if (selectedItems.length === 0 || submittingBill) return;
+    setSubmittingBill(true);
     try {
       const response = await createCustomerOrder({
-        items: [
-          {
-            productId: product._id,
-            quantity: qty,
-            expectedUnitPrice: product.currentPrice,
-          },
-        ],
+        items: selectedItems.map(({ product, quantity }) => ({
+          productId: product._id,
+          quantity,
+          expectedUnitPrice: product.currentPrice,
+        })),
       });
       setInstantOrder(response.data.order);
-      showSuccess(`Order confirmed for ${qty} × ${product.name}!`, 'Order Placed');
+      setQuantities({});
+      showSuccess(
+        `Bill generated for ${totalBottles} bottle${totalBottles === 1 ? '' : 's'} (${formatINR(
+          response.data.order.totalAmount
+        )})!`,
+        'Counter Bill Generated'
+      );
       await fetchCatalogue({ silent: true });
     } catch (err) {
-      showError(err.message, 'Order Failed');
+      showError(err.message, 'Billing Failed');
       await fetchCatalogue({ silent: true });
     } finally {
-      setBuyingProductId('');
+      setSubmittingBill(false);
     }
   };
 
@@ -220,8 +226,8 @@ export default function CustomerDashboard() {
 
   return (
     <DashboardShell
-      title="Beverage Market Catalogue"
-      description="Monitor live beverage prices, overall market trends, and buy instantly at the current rate."
+      title="Counter Beverage Billing"
+      description="Increase drink quantities requested by the customer and click BUY NOW once to generate the bill."
       actions={
         <div className="flex items-center gap-2">
           <Link
@@ -243,32 +249,6 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {/* Overall Multi-Beverage Market Chart */}
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 mb-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h2 className="text-base font-bold text-[#1E1B4B]">
-              Compare All Drink Prices (₹)
-            </h2>
-            <p className="text-xs text-[#6B7280]">
-              See how each drink&apos;s price rises or drops in real time
-            </p>
-          </div>
-          <Link
-            to="/tv"
-            className="text-xs text-[#6D3FE0] hover:text-[#5B2BD6] hover:underline font-semibold shrink-0"
-          >
-            Open Fullscreen TV Board →
-          </Link>
-        </div>
-
-        <CombinedMarketChart
-          products={overview?.products || []}
-          combinedSeries={overview?.combinedSeries || []}
-          height={240}
-        />
-      </div>
-
       {/* Search & Category Filter */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
@@ -323,14 +303,94 @@ export default function CustomerDashboard() {
             <ProductCard
               key={product._id}
               product={product}
-              onBuyNow={handleBuyNow}
-              buyingProductId={buyingProductId}
+              qty={quantities[product._id] || 0}
+              onChangeQty={handleQtyChange}
             />
           ))}
         </div>
       )}
 
-      {/* Instant Buy Now Bill Modal */}
+      {/* Sticky Counter BUY NOW Bar */}
+      <div className="sticky bottom-4 z-30 mt-6">
+        <div
+          className={`rounded-2xl border-2 px-4 sm:px-6 py-4 shadow-xl backdrop-blur-md transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${
+            selectedItems.length > 0
+              ? 'bg-white/95 border-[#6D3FE0]/45'
+              : 'bg-white/90 border-[#E5E7EB]'
+          }`}
+        >
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Receipt className="h-4 w-4 text-[#6D3FE0] shrink-0" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B4B]">
+                Counter Order Summary
+              </span>
+              {totalBottles > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#F3EEFF] text-[#6D3FE0] text-[11px] font-mono font-bold">
+                  {totalBottles} {totalBottles === 1 ? 'Bottle' : 'Bottles'}
+                </span>
+              )}
+            </div>
+
+            {selectedItems.length === 0 ? (
+              <p className="text-xs text-[#6B7280] mt-1">
+                Tap <strong>+</strong> on any beverage card above to set the customer&apos;s quantities, then click <strong>BUY NOW</strong> to generate a single combined bill.
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                {selectedItems.map(({ product, quantity, lineTotal }) => (
+                  <span
+                    key={product._id}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B]"
+                  >
+                    <span>
+                      {product.name} × <strong className="font-mono text-[#6D3FE0]">{quantity}</strong>
+                    </span>
+                    <span className="text-[11px] font-mono text-[#6B7280]">
+                      ({formatINR(lineTotal)})
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0">
+            {selectedItems.length > 0 && (
+              <button
+                type="button"
+                disabled={submittingBill}
+                onClick={() => setQuantities({})}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs font-semibold text-[#6B7280] hover:text-red-600 cursor-pointer disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            )}
+
+            <div className="text-right">
+              <span className="block text-[10px] uppercase tracking-wider font-semibold text-[#6B7280]">
+                Total Bill
+              </span>
+              <span className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
+                {formatINR(totalBillAmount)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={selectedItems.length === 0 || submittingBill}
+              onClick={handleBuyNow}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-sm font-extrabold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              <Zap className="h-4 w-4" />
+              {submittingBill ? 'Generating Bill...' : 'BUY NOW — Generate Bill'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Instant Counter Bill Modal */}
       <OrderReceiptModal
         isOpen={Boolean(instantOrder)}
         order={instantOrder}
@@ -344,7 +404,7 @@ export default function CustomerDashboard() {
             }}
             className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
           >
-            Track in My Orders
+            View All Bills
           </button>
         }
       />

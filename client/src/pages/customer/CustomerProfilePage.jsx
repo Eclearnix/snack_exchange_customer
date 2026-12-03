@@ -71,8 +71,8 @@ export default function CustomerProfilePage() {
 
   return (
     <DashboardShell
-      title="My Account & Profile"
-      description="Update your contact details and keep your Snack Exchange password secure."
+      title="Counter Account & Profile"
+      description="Update counter staff contact details and keep your Snack Exchange password secure."
     >
       <div className="space-y-6">
         {/* Account Overview Banner */}
@@ -85,7 +85,7 @@ export default function CustomerProfilePage() {
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-extrabold text-[#1E1B4B]">{user?.name}</h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#F3EEFF] text-[#6D3FE0] border border-[#6D3FE0]/25">
-                  Customer
+                  Counter Staff
                 </span>
               </div>
               <p className="text-xs text-[#6B7280] mt-0.5 flex items-center gap-1.5">

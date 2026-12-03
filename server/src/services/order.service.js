@@ -131,6 +131,7 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
   });
 
   try {
+    const now = new Date();
     const totalQuantity = snapshotItems.reduce((sum, item) => sum + item.quantity, 0);
     const totalAmount = roundCurrency(
       snapshotItems.reduce((sum, item) => sum + item.lineTotal, 0)
@@ -147,9 +148,10 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
       items: snapshotItems,
       totalQuantity,
       totalAmount,
-      orderStatus: 'confirmed',
-      paymentStatus: 'pending',
-      collectionStatus: 'pending',
+      orderStatus: 'completed',
+      paymentStatus: 'paid',
+      collectionStatus: 'collected',
+      collectedAt: now,
       notes: notes.trim(),
     });
 
@@ -159,7 +161,13 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
       billNumber,
       amount: totalAmount,
       paymentMethod: 'counter_cash',
-      status: 'pending',
+      status: 'completed',
+      collectedBy: customerId,
+    });
+
+    await fulfillReservedStockForItems(snapshotItems, {
+      userId: customerId,
+      orderId: orderId.toString(),
     });
 
     await triggerOrderDemandEvaluation(snapshotItems, customerId);
@@ -171,6 +179,8 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
     emitNewOrder(populatedOrder);
     return populatedOrder;
   } catch (error) {
+    await Order.deleteOne({ _id: orderId }).catch(() => {});
+    await Transaction.deleteOne({ orderId }).catch(() => {});
     // Release stock if Order or Transaction creation failed after reservation
     await releaseReservedStockForItems(snapshotItems, {
       userId: customerId,

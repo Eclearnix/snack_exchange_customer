@@ -1,51 +1,31 @@
-import { ArrowLeft, LogOut, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
 import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useAuth } from '../hooks/useAuth';
-import { useCart } from '../hooks/useCart';
 import { useSocket } from '../hooks/useSocket';
 
-const CUSTOMER_NAV_LINKS = [
-  { label: 'Market Catalogue', to: '/customer/dashboard' },
-  { label: 'Cart', to: '/customer/cart', showCartBadge: true },
-  { label: 'My Orders', to: '/customer/orders' },
-  { label: 'My Insights', to: '/customer/analytics' },
-  { label: 'Profile', to: '/customer/profile' },
+const COUNTER_NAV_LINKS = [
+  { label: 'Counter Billing', to: '/customer/dashboard' },
+  { label: 'Bill History', to: '/customer/orders' },
+  { label: 'Sales Analytics', to: '/customer/analytics' },
+  { label: 'Counter Profile', to: '/customer/profile' },
 ];
 
 export default function DashboardShell({ title, description, actions = null, children }) {
   const { user, logout } = useAuth();
-  const { totalItems, clearCart } = useCart();
   const { connected: socketConnected, isConnected, connectionStatus } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const activeNavValue = CUSTOMER_NAV_LINKS.some((item) => item.to === location.pathname)
+  const activeNavValue = COUNTER_NAV_LINKS.some((item) => item.to === location.pathname)
     ? location.pathname
     : '/customer/dashboard';
 
-  const navItems = CUSTOMER_NAV_LINKS.map((item) => {
-    const isActive = activeNavValue === item.to;
-    return {
-      value: item.to,
-      icon: item.showCartBadge ? <ShoppingCart className="h-3.5 w-3.5" /> : null,
-      label: item.showCartBadge && totalItems > 0 ? (
-        <span className="inline-flex items-center gap-1.5">
-          <span>{item.label}</span>
-          <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
-              isActive ? 'bg-white text-[#6D3FE0]' : 'bg-[#6D3FE0] text-white'
-            }`}
-          >
-            {totalItems}
-          </span>
-        </span>
-      ) : (
-        item.label
-      ),
-    };
-  });
+  const navItems = COUNTER_NAV_LINKS.map((item) => ({
+    value: item.to,
+    label: item.label,
+  }));
 
   const handleNavChange = (routePath) => {
     if (routePath !== location.pathname) {
@@ -62,7 +42,6 @@ export default function DashboardShell({ title, description, actions = null, chi
   };
 
   const handleLogout = () => {
-    clearCart();
     logout();
     navigate('/login', { replace: true });
   };
@@ -95,7 +74,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                 bounce={0.25}
                 stagger={22}
                 stiffness={580}
-                ariaLabel="Customer Navigation"
+                ariaLabel="Counter Navigation"
               />
             </nav>
           </div>
@@ -168,7 +147,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             bounce={0.25}
             stagger={22}
             stiffness={580}
-            ariaLabel="Customer Mobile Navigation"
+            ariaLabel="Counter Mobile Navigation"
           />
         </div>
       </header>
