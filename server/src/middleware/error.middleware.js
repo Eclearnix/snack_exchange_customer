@@ -1,5 +1,18 @@
+import { connectDB } from '../config/db.js';
 import { env } from '../config/env.js';
 import { sendError } from '../utils/apiResponse.js';
+
+const isDatabaseNetworkError = (err) => {
+  const name = String(err?.name || '');
+  const message = String(err?.message || '');
+  return (
+    name === 'MongoNetworkError' ||
+    name === 'MongoServerSelectionError' ||
+    name === 'MongoNotConnectedError' ||
+    message.includes('tlsv1 alert') ||
+    message.includes('Client must be connected')
+  );
+};
 
 /**
  * Handle unmatched routes with a consistent 404 response.
@@ -18,6 +31,12 @@ export const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
   let errors = err.errors || null;
+
+  if (isDatabaseNetworkError(err)) {
+    statusCode = 503;
+    message = 'Database connection was interrupted. Reconnecting to MongoDB Atlas...';
+    connectDB({ force: true }).catch(() => {});
+  }
 
   // Handle MongoDB duplicate key errors (e.g., unique email)
   if (err.code === 11000) {
