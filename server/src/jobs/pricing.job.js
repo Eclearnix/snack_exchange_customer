@@ -1,5 +1,5 @@
 import cron from 'node-cron';
-import { getDbStatus } from '../config/db.js';
+import { connectDB, getDbStatus, isTransientTlsOrNetworkError } from '../config/db.js';
 import { evaluateAllActiveProducts } from '../services/pricing.service.js';
 
 let pricingCronTask = null;
@@ -25,6 +25,11 @@ export const startPricingJob = () => {
         console.log(`[CRON][PRICING] Adjusted prices for ${changedCount} product(s).`);
       }
     } catch (error) {
+      if (isTransientTlsOrNetworkError(error)) {
+        console.warn('[CRON][PRICING] Atlas connection interrupted; triggering reconnect...');
+        connectDB({ force: true }).catch(() => {});
+        return;
+      }
       console.error('[CRON][PRICING] Evaluation failed:', error.message);
     }
   });

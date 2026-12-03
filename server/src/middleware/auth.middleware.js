@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { withDbRetry } from '../config/db.js';
 import { env } from '../config/env.js';
 import { getShopSettings } from '../services/shopSetting.service.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -31,7 +32,7 @@ export const authenticate = async (req, _res, next) => {
       );
     }
 
-    const user = await User.findById(decoded.sub);
+    const user = await withDbRetry(() => User.findById(decoded.sub));
 
     if (!user) {
       throw new ApiError(401, 'User account no longer exists.');
@@ -72,7 +73,7 @@ export const optionalAuthenticate = async (req, _res, next) => {
       return next();
     }
 
-    const user = await User.findById(decoded.sub);
+    const user = await withDbRetry(() => User.findById(decoded.sub));
     if (user && user.status === 'active') {
       req.user = user;
     }

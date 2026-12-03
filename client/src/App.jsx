@@ -10,7 +10,6 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
 import ProductDetailsPage from './pages/customer/ProductDetailsPage';
-import CartPage from './pages/customer/CartPage';
 import MyOrdersPage from './pages/customer/MyOrdersPage';
 import CustomerAnalyticsPage from './pages/customer/CustomerAnalyticsPage';
 import CustomerProfilePage from './pages/customer/CustomerProfilePage';
@@ -82,11 +81,7 @@ export default function App() {
               />
               <Route
                 path="/customer/cart"
-                element={
-                  <ProtectedRoute allowedRoles={['customer']}>
-                    <CartPage />
-                  </ProtectedRoute>
-                }
+                element={<Navigate to="/customer/dashboard" replace />}
               />
               <Route
                 path="/customer/orders"

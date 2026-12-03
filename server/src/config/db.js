@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import dns from 'node:dns';
+import tls from 'node:tls';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -21,23 +23,36 @@ mongoose.connection.on('error', (err) => {
   lastDbError = err.message;
 });
 
+const atlasSecureContext = tls.createSecureContext({
+  secureOptions: crypto.constants.SSL_OP_NO_TICKET,
+});
+
 const MONGO_OPTIONS = {
-  serverSelectionTimeoutMS: 8000,
-  connectTimeoutMS: 8000,
-  socketTimeoutMS: 20000,
+  serverSelectionTimeoutMS: 15000,
+  connectTimeoutMS: 10000,
+  socketTimeoutMS: 30000,
   heartbeatFrequencyMS: 10000,
-  maxPoolSize: 10,
+  minPoolSize: 2,
+  maxPoolSize: 6,
+  retryWrites: true,
+  retryReads: true,
   family: 4,
   autoSelectFamily: false,
+  secureContext: atlasSecureContext,
 };
 
-const isTransientTlsOrNetworkError = (error) => {
+export const isTransientTlsOrNetworkError = (error) => {
+  const name = String(error?.name || '');
   const msg = String(error?.message || '');
   const code = String(error?.code || error?.cause?.code || '');
   return (
+    name === 'MongoNetworkError' ||
+    name === 'MongoServerSelectionError' ||
+    name === 'MongoNotConnectedError' ||
     code.startsWith('ERR_SSL_') ||
     msg.includes('tlsv1 alert') ||
     msg.includes('SSL routines') ||
+    msg.includes('ReplicaSetNoPrimary') ||
     msg.includes('ECONNRESET') ||
     msg.includes('ETIMEDOUT')
   );
@@ -47,7 +62,7 @@ const connectWithTimeout = () => mongoose.connect(env.mongoUri, MONGO_OPTIONS);
 
 /**
  * Connect to MongoDB Atlas using Mongoose.
- * Deduplicates concurrent attempts, retries transient TLS/network blips once,
+ * Deduplicates concurrent attempts, retries transient TLS/network blips with backoff,
  * and falls back to public DNS if local router refuses SRV lookups.
  */
 export const connectDB = async ({ force = false } = {}) => {
@@ -94,18 +109,22 @@ export const connectDB = async ({ force = false } = {}) => {
       }
 
       if (isTransientTlsOrNetworkError(error)) {
-        try {
-          await mongoose.disconnect().catch(() => {});
-          await new Promise((resolve) => setTimeout(resolve, 400));
-          const conn = await connectWithTimeout();
-          lastDbError = null;
-          console.log(`[DB] MongoDB reconnected after TLS/network retry: ${conn.connection.host}/${conn.connection.name}`);
-          return true;
-        } catch (retryError) {
-          lastDbError = retryError.message;
-          console.error(`[DB] MongoDB connection error: ${retryError.message}`);
-          return false;
+        for (const delayMs of [400, 1000]) {
+          try {
+            await mongoose.disconnect().catch(() => {});
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            const conn = await connectWithTimeout();
+            lastDbError = null;
+            console.log(
+              `[DB] MongoDB reconnected after TLS/network retry: ${conn.connection.host}/${conn.connection.name}`
+            );
+            return true;
+          } catch (retryError) {
+            lastDbError = retryError.message;
+          }
         }
+        console.error(`[DB] MongoDB connection error: ${lastDbError}`);
+        return false;
       }
 
       lastDbError = error.message;
@@ -117,6 +136,23 @@ export const connectDB = async ({ force = false } = {}) => {
   })();
 
   return connectingPromise;
+};
+
+/**
+ * Execute an async database operation with one automatic reconnect + retry
+ * when MongoDB Atlas triggers a transient TLS/network disconnect.
+ */
+export const withDbRetry = async (operation, { retries = 1 } = {}) => {
+  try {
+    return await operation();
+  } catch (error) {
+    if (retries > 0 && isTransientTlsOrNetworkError(error)) {
+      await mongoose.disconnect().catch(() => {});
+      await connectDB({ force: true });
+      return operation();
+    }
+    throw error;
+  }
 };
 
 /**

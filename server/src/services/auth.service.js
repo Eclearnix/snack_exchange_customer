@@ -1,5 +1,6 @@
 import OwnerInvite from '../models/OwnerInvite.js';
 import User from '../models/User.js';
+import { withDbRetry } from '../config/db.js';
 import { env } from '../config/env.js';
 import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -305,45 +306,47 @@ export const updateUserProfile = async (userId, { name, phone }) => {
 export const authenticateWithGoogle = async ({ accessToken, idToken }) => {
   const googleProfile = await verifyGoogleToken({ accessToken, idToken });
 
-  let user = await User.findOne({
-    $or: [{ googleId: googleProfile.googleId }, { email: googleProfile.email }],
-  });
-
-  if (!user) {
-    user = await User.create({
-      name: googleProfile.name.slice(0, 80),
-      email: googleProfile.email,
-      authProvider: 'google',
-      googleId: googleProfile.googleId,
-      avatar: googleProfile.avatar,
-      role: 'customer',
-      status: 'active',
+  return withDbRetry(async () => {
+    let user = await User.findOne({
+      $or: [{ googleId: googleProfile.googleId }, { email: googleProfile.email }],
     });
-  } else {
-    if (user.status !== 'active') {
-      throw new ApiError(403, 'Your account is inactive. Please contact an administrator.');
+
+    if (!user) {
+      user = await User.create({
+        name: googleProfile.name.slice(0, 80),
+        email: googleProfile.email,
+        authProvider: 'google',
+        googleId: googleProfile.googleId,
+        avatar: googleProfile.avatar,
+        role: 'customer',
+        status: 'active',
+      });
+    } else {
+      if (user.status !== 'active') {
+        throw new ApiError(403, 'Your account is inactive. Please contact an administrator.');
+      }
+
+      let updated = false;
+      if (!user.googleId) {
+        user.googleId = googleProfile.googleId;
+        updated = true;
+      }
+      if (!user.avatar && googleProfile.avatar) {
+        user.avatar = googleProfile.avatar;
+        updated = true;
+      }
+      if (updated) {
+        await user.save();
+      }
     }
 
-    let updated = false;
-    if (!user.googleId) {
-      user.googleId = googleProfile.googleId;
-      updated = true;
-    }
-    if (!user.avatar && googleProfile.avatar) {
-      user.avatar = googleProfile.avatar;
-      updated = true;
-    }
-    if (updated) {
-      await user.save();
-    }
-  }
+    const token = signAccessToken(user);
 
-  const token = signAccessToken(user);
-
-  return {
-    user: user.toJSON(),
-    token,
-  };
+    return {
+      user: user.toJSON(),
+      token,
+    };
+  });
 };
 
 /**

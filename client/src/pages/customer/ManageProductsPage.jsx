@@ -138,7 +138,7 @@ export default function ManageProductsPage() {
             to="/customer/dashboard"
             className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold"
           >
-            Back to Market Catalogue
+            Back to Counter Billing
           </Link>
         </div>
       </DashboardShell>
