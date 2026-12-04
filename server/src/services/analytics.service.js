@@ -213,6 +213,8 @@ export const getOwnerAnalytics = async () => {
       reservedStock: inv?.reservedStock ?? 0,
       soldStock: inv?.soldStock ?? 0,
       piecesSold: (inv?.soldStock ?? 0) + (inv?.reservedStock ?? 0),
+      servingSizeMl: inv?.servingSizeMl ?? 250,
+      tankCapacityLitres: inv?.tankCapacityLitres ?? 16,
       isLowStock,
       demandState: isLowStock ? 'HIGH' : cfg?.currentDemandState || 'NORMAL',
       bottlesOrdered: sales?.bottles ?? 0,

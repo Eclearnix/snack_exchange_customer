@@ -4,6 +4,33 @@ import Product from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { emitInventoryUpdated } from '../sockets/socket.js';
 
+const DEFAULT_SERVING_ML = 250;
+const DEFAULT_TANK_LITRES = 16;
+
+const getServingMl = (doc) =>
+  Math.max(50, Math.round(Number(doc?.servingSizeMl || DEFAULT_SERVING_ML)));
+
+const getTankLitres = (doc) => {
+  const n = Number(doc?.tankCapacityLitres);
+  return Number.isFinite(n) && n >= 0.25 ? n : DEFAULT_TANK_LITRES;
+};
+
+const getTankCapacityServings = (tankLitres, servingMl) =>
+  Math.max(1, Math.round((Number(tankLitres) * 1000) / Number(servingMl)));
+
+const isEvenServingVolume = (litres, servingMl) => {
+  const totalMl = Number(litres) * 1000;
+  const servings = Math.round(totalMl / servingMl);
+  return Number.isFinite(litres) && servings >= 1 && Math.abs(servings * servingMl - totalMl) < 0.01;
+};
+
+const formatLitresLabel = (servings, servingMl = DEFAULT_SERVING_ML) => {
+  const ml = Math.max(0, Number(servings || 0)) * servingMl;
+  if (ml === 0) return '0 L';
+  if (ml < 1000) return `${ml} ml`;
+  return `${Number((ml / 1000).toFixed(3))} L`;
+};
+
 const ensureValidObjectId = (id) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new ApiError(400, 'Invalid product ID format.');
@@ -45,6 +72,8 @@ export const ensureInventoryForProduct = async (productId, session = null) => {
         damagedStock: 0,
         expiredStock: 0,
         lowStockThreshold: 10,
+        servingSizeMl: DEFAULT_SERVING_ML,
+        tankCapacityLitres: DEFAULT_TANK_LITRES,
       },
     },
     options
@@ -133,10 +162,27 @@ export const addStock = async ({
   }
 
   const existing = await ensureInventoryForProduct(productId);
+  const servingMl = getServingMl(existing);
+  const tankLitres = getTankLitres(existing);
+  const maxServings = getTankCapacityServings(tankLitres, servingMl);
   const previousAvailable = existing.availableStock;
 
+  if (previousAvailable + quantity > maxServings) {
+    const remainingServings = Math.max(0, maxServings - previousAvailable);
+    if (remainingServings === 0) {
+      throw new ApiError(
+        400,
+        `${product.name} tank is already full (${formatLitresLabel(previousAvailable, servingMl)} / ${tankLitres} L limit). Increase Tank Capacity first to add more soda.`
+      );
+    }
+    throw new ApiError(
+      400,
+      `Cannot add ${formatLitresLabel(quantity, servingMl)} to ${product.name}. Tank limit is ${tankLitres} L (only ${formatLitresLabel(remainingServings, servingMl)} space left). Increase Tank Capacity first to exceed ${tankLitres} L.`
+    );
+  }
+
   const updated = await Inventory.findOneAndUpdate(
-    { productId },
+    { productId, availableStock: { $lte: maxServings - quantity } },
     {
       $inc: {
         totalStock: quantity,
@@ -160,6 +206,13 @@ export const addStock = async ({
     },
     { new: true }
   ).populate('productId', 'name category image currentPrice status');
+
+  if (!updated) {
+    throw new ApiError(
+      400,
+      `Tank capacity limit (${tankLitres} L) reached for ${product.name}. Increase Tank Capacity first to add more soda.`
+    );
+  }
 
   await syncPriceAfterStockChange(productId, userId);
 
@@ -239,11 +292,41 @@ export const updateInventory = async (productId, payload, userId = null) => {
     return refreshed;
   }
 
+  const currentServingMl = getServingMl(current);
+  const currentTankLitres = getTankLitres(current);
+  const targetServingMl =
+    payload.servingSizeMl !== undefined
+      ? Math.max(50, Math.round(Number(payload.servingSizeMl)))
+      : currentServingMl;
+  const targetTankLitres =
+    payload.tankCapacityLitres !== undefined
+      ? Number(payload.tankCapacityLitres)
+      : currentTankLitres;
+
+  if (
+    (payload.tankCapacityLitres !== undefined || payload.servingSizeMl !== undefined) &&
+    !isEvenServingVolume(targetTankLitres, targetServingMl)
+  ) {
+    throw new ApiError(
+      400,
+      `Tank capacity (${targetTankLitres} L) must divide evenly by ${targetServingMl} ml per serving.`
+    );
+  }
+
+  const maxServings = getTankCapacityServings(targetTankLitres, targetServingMl);
+
   const setFields = {};
   const historyEntries = [];
 
   if (payload.availableStock !== undefined) {
     const newAvailable = payload.availableStock;
+    if (newAvailable > maxServings) {
+      throw new ApiError(
+        400,
+        `Cannot set ${product.name} tank to ${formatLitresLabel(newAvailable, targetServingMl)}. Maximum tank capacity is ${targetTankLitres} L. Increase Tank Capacity first.`
+      );
+    }
+
     const delta = newAvailable - current.availableStock;
     const recalculatedTotal =
       newAvailable +
@@ -263,6 +346,33 @@ export const updateInventory = async (productId, payload, userId = null) => {
       reason: payload.reason || 'Manual available stock update by owner',
       performedBy: userId,
     });
+  }
+
+  if (payload.tankCapacityLitres !== undefined || payload.servingSizeMl !== undefined) {
+    const effectiveAvailable =
+      payload.availableStock !== undefined ? payload.availableStock : current.availableStock;
+    if (effectiveAvailable > maxServings) {
+      throw new ApiError(
+        400,
+        `Cannot set tank capacity to ${targetTankLitres} L while ${formatLitresLabel(effectiveAvailable, targetServingMl)} is in the tank. Reduce tank level first or set capacity at least ${formatLitresLabel(effectiveAvailable, targetServingMl)}.`
+      );
+    }
+
+    setFields.tankCapacityLitres = targetTankLitres;
+    setFields.servingSizeMl = targetServingMl;
+
+    if (payload.availableStock === undefined) {
+      historyEntries.push({
+        type: 'ADJUSTMENT',
+        quantityChange: 0,
+        previousAvailable: current.availableStock,
+        newAvailable: current.availableStock,
+        reason:
+          payload.reason ||
+          `Updated tank capacity to ${targetTankLitres} L (${targetServingMl} ml serving)`,
+        performedBy: userId,
+      });
+    }
   }
 
   if (payload.lowStockThreshold !== undefined) {

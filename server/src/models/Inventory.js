@@ -103,6 +103,18 @@ const inventorySchema = new mongoose.Schema(
       min: [0, 'Low stock threshold cannot be negative'],
       default: 10,
     },
+    servingSizeMl: {
+      type: Number,
+      required: true,
+      min: [50, 'Serving size must be at least 50 ml'],
+      default: 250,
+    },
+    tankCapacityLitres: {
+      type: Number,
+      required: true,
+      min: [0.25, 'Tank capacity must be at least 0.25 L'],
+      default: 16,
+    },
     history: {
       type: [inventoryHistorySchema],
       default: [],

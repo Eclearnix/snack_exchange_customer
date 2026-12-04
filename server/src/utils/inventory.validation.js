@@ -22,17 +22,32 @@ export const stockInSchema = z.object({
 
 export const updateInventorySchema = z
   .object({
-    action: z.enum(['damaged', 'expired', 'adjust', 'threshold']).optional(),
+    action: z.enum(['damaged', 'expired', 'adjust', 'threshold', 'capacity']).optional(),
     quantity: positiveInt.optional(),
     availableStock: nonNegativeInt.optional(),
     lowStockThreshold: nonNegativeInt.optional(),
+    tankCapacityLitres: z.coerce
+      .number({ invalid_type_error: 'Tank capacity must be a number' })
+      .min(0.25, 'Tank capacity must be at least 0.25 L')
+      .optional(),
+    servingSizeMl: z.coerce
+      .number({ invalid_type_error: 'Serving size must be a number' })
+      .int('Serving size must be a whole number in ml')
+      .min(50, 'Serving size must be at least 50 ml')
+      .optional(),
     reason: z.string().trim().max(250).optional().default(''),
   })
   .superRefine((data, ctx) => {
-    if (!data.action && data.lowStockThreshold === undefined && data.availableStock === undefined) {
+    if (
+      !data.action &&
+      data.lowStockThreshold === undefined &&
+      data.availableStock === undefined &&
+      data.tankCapacityLitres === undefined &&
+      data.servingSizeMl === undefined
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Provide an inventory action, availableStock, or lowStockThreshold update',
+        message: 'Provide an inventory action, availableStock, lowStockThreshold, or tankCapacityLitres update',
       });
     }
 
@@ -49,6 +64,18 @@ export const updateInventorySchema = z
         code: z.ZodIssueCode.custom,
         path: ['availableStock'],
         message: 'availableStock is required for manual inventory adjustment',
+      });
+    }
+
+    if (
+      data.action === 'capacity' &&
+      data.tankCapacityLitres === undefined &&
+      data.servingSizeMl === undefined
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['tankCapacityLitres'],
+        message: 'tankCapacityLitres or servingSizeMl is required when updating tank capacity',
       });
     }
   });
