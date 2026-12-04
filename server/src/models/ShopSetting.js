@@ -12,6 +12,12 @@ const shopSettingSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    tvSyncIntervalSec: {
+      type: Number,
+      default: 30,
+      min: 5,
+      max: 3600,
+    },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

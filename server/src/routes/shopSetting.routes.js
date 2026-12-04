@@ -6,15 +6,49 @@ import {
   requirePrimaryOwner,
 } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
-import { getShopSettings, updateShopSettings } from '../services/shopSetting.service.js';
+import {
+  getShopSettings,
+  MAX_TV_SYNC_INTERVAL_SEC,
+  MIN_TV_SYNC_INTERVAL_SEC,
+  normalizeSyncIntervalSec,
+  updateShopSettings,
+  updateTvSyncInterval,
+} from '../services/shopSetting.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 const router = Router();
+
+const syncIntervalSchema = z.object({
+  tvSyncIntervalSec: z.coerce
+    .number({
+      required_error: 'Sync time in seconds is required',
+      invalid_type_error: 'Sync time must be a number',
+    })
+    .int('Sync time must be a whole number of seconds')
+    .min(MIN_TV_SYNC_INTERVAL_SEC, `Sync time must be at least ${MIN_TV_SYNC_INTERVAL_SEC} seconds`)
+    .max(MAX_TV_SYNC_INTERVAL_SEC, `Sync time cannot exceed ${MAX_TV_SYNC_INTERVAL_SEC} seconds`),
+});
 
 const updateSettingsSchema = z.object({
   allowCounterProductManipulation: z.boolean({
     required_error: 'allowCounterProductManipulation boolean is required',
   }),
+  tvSyncIntervalSec: syncIntervalSchema.shape.tvSyncIntervalSec.optional(),
+});
+
+router.get('/public', async (_req, res, next) => {
+  try {
+    const settings = await getShopSettings();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Public shop settings retrieved successfully',
+      data: {
+        tvSyncIntervalSec: normalizeSyncIntervalSec(settings?.tvSyncIntervalSec),
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 router.use(authenticate);
@@ -31,6 +65,24 @@ router.get('/', async (_req, res, next) => {
     return next(error);
   }
 });
+
+router.patch(
+  '/sync-interval',
+  authorizeRoles('customer', 'owner', 'admin'),
+  validateBody(syncIntervalSchema),
+  async (req, res, next) => {
+    try {
+      const settings = await updateTvSyncInterval(req.body, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: `TV display sync time updated to ${settings.tvSyncIntervalSec} seconds.`,
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
 
 router.patch(
   '/',

@@ -24,17 +24,22 @@ export function SocketProvider({ children }) {
   const [apiConnected, setApiConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('connecting');
   const [allowCounterProductManipulation, setAllowCounterProductManipulation] = useState(false);
+  const [tvSyncIntervalSec, setTvSyncIntervalSec] = useState(30);
 
   const refreshShopSettings = useCallback(async () => {
     if (!isAuthenticated || !token) {
       setAllowCounterProductManipulation(false);
+      setTvSyncIntervalSec(30);
       return;
     }
     try {
       const res = await getShopSettings();
-      setAllowCounterProductManipulation(
-        Boolean(res.data?.settings?.allowCounterProductManipulation)
-      );
+      const settings = res.data?.settings;
+      setAllowCounterProductManipulation(Boolean(settings?.allowCounterProductManipulation));
+      const nextSyncSec = Number(settings?.tvSyncIntervalSec);
+      if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
+        setTvSyncIntervalSec(nextSyncSec);
+      }
     } catch {
       // Ignore transient read errors
     }
@@ -128,6 +133,12 @@ export function SocketProvider({ children }) {
       if (payload?.allowCounterProductManipulation !== undefined) {
         setAllowCounterProductManipulation(Boolean(payload.allowCounterProductManipulation));
       }
+      if (payload?.tvSyncIntervalSec !== undefined) {
+        const nextSyncSec = Number(payload.tvSyncIntervalSec);
+        if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
+          setTvSyncIntervalSec(nextSyncSec);
+        }
+      }
     });
 
     setSocket(client);
@@ -154,6 +165,7 @@ export function SocketProvider({ children }) {
       isConnected: connected || apiConnected || connectionStatus === 'connected',
       connectionStatus,
       allowCounterProductManipulation,
+      tvSyncIntervalSec,
       refreshShopSettings,
     }),
     [
@@ -162,6 +174,7 @@ export function SocketProvider({ children }) {
       apiConnected,
       connectionStatus,
       allowCounterProductManipulation,
+      tvSyncIntervalSec,
       refreshShopSettings,
     ]
   );

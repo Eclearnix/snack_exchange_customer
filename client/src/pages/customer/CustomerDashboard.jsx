@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
+import { Clock, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
-import { getProducts } from '../../services/product.service';
+import { getProducts, updateTvSyncInterval } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
 export default function CustomerDashboard() {
   const navigate = useNavigate();
-  const { socket, connected: socketConnected } = useSocket();
+  const { socket, connected: socketConnected, tvSyncIntervalSec, refreshShopSettings } = useSocket();
   const { showError, showInfo, showSuccess } = useToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,6 +23,14 @@ export default function CustomerDashboard() {
   const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [syncSecondsInput, setSyncSecondsInput] = useState(String(tvSyncIntervalSec || 30));
+  const [savingSync, setSavingSync] = useState(false);
+
+  useEffect(() => {
+    if (Number.isFinite(Number(tvSyncIntervalSec)) && Number(tvSyncIntervalSec) >= 5) {
+      setSyncSecondsInput(String(tvSyncIntervalSec));
+    }
+  }, [tvSyncIntervalSec]);
 
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
@@ -214,6 +222,26 @@ export default function CustomerDashboard() {
     }
   };
 
+  const handleSaveSyncTime = async (e) => {
+    e.preventDefault();
+    const parsed = Math.round(Number(syncSecondsInput));
+    if (!Number.isFinite(parsed) || parsed < 5 || parsed > 3600) {
+      showError('Please enter a sync time between 5 and 3600 seconds.', 'Invalid Sync Time');
+      return;
+    }
+
+    setSavingSync(true);
+    try {
+      await updateTvSyncInterval({ tvSyncIntervalSec: parsed });
+      await refreshShopSettings();
+      showSuccess(`TV display sync time updated to ${parsed} seconds.`, 'Sync Time Updated');
+    } catch (err) {
+      showError(err.message || 'Unable to update sync time.', 'Update Failed');
+    } finally {
+      setSavingSync(false);
+    }
+  };
+
   const categories = useMemo(() => {
     const unique = new Set(products.map((p) => p.category).filter(Boolean));
     return ['All', ...Array.from(unique)];
@@ -238,6 +266,38 @@ export default function CustomerDashboard() {
       description="Increase drink quantities requested by the customer and click BUY NOW once to generate the bill."
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          <form
+            onSubmit={handleSaveSyncTime}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
+            title="Set how often the Public TV Display syncs (5–3600 seconds)"
+          >
+            <Clock className="h-3.5 w-3.5 text-[#6D3FE0] shrink-0" />
+            <label
+              htmlFor="counter-sync-seconds"
+              className="text-xs font-semibold text-[#6B7280] whitespace-nowrap"
+            >
+              Sync Time
+            </label>
+            <input
+              id="counter-sync-seconds"
+              type="number"
+              min={5}
+              max={3600}
+              step={1}
+              value={syncSecondsInput}
+              onChange={(e) => setSyncSecondsInput(e.target.value)}
+              className="w-16 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#1E1B4B] text-center"
+              aria-label="Sync time in seconds"
+            />
+            <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
+            <button
+              type="submit"
+              disabled={savingSync}
+              className="px-2.5 py-1 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {savingSync ? '...' : 'Apply'}
+            </button>
+          </form>
           <button
             type="button"
             onClick={() => setResetModalOpen(true)}

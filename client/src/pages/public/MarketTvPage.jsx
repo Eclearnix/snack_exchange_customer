@@ -33,7 +33,7 @@ import {
   unlockSirenAudio,
 } from '../../utils/sirenAudio';
 
-const REFRESH_INTERVAL_SEC = 30;
+const DEFAULT_REFRESH_INTERVAL_SEC = 30;
 const SPOTLIGHT_INTERVAL_SEC = 6;
 const SIREN_DURATION_MS = 10000;
 
@@ -47,7 +47,8 @@ export default function MarketTvPage() {
   const [autoRotate, setAutoRotate] = useState(true);
   const [spotlightSec, setSpotlightSec] = useState(SPOTLIGHT_INTERVAL_SEC);
   const [loading, setLoading] = useState(true);
-  const [countdown, setCountdown] = useState(REFRESH_INTERVAL_SEC);
+  const syncIntervalRef = useRef(DEFAULT_REFRESH_INTERVAL_SEC);
+  const [countdown, setCountdown] = useState(DEFAULT_REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [priceBreakAlert, setPriceBreakAlert] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -165,6 +166,10 @@ export default function MarketTvPage() {
     try {
       const response = await getMarketOverview(40);
       const data = response.data;
+      const nextSyncSec = Number(data?.syncIntervalSec);
+      if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
+        syncIntervalRef.current = nextSyncSec;
+      }
       setOverview(data);
       setSelectedId((curr) =>
         curr && data?.products?.some((p) => p._id === curr)
@@ -205,7 +210,7 @@ export default function MarketTvPage() {
       showError(err.message, 'TV Feed Error');
     } finally {
       setLoading(false);
-      setCountdown(REFRESH_INTERVAL_SEC);
+      setCountdown(syncIntervalRef.current);
     }
   }, [showError, triggerPriceBreakAlarm]);
 
@@ -215,7 +220,7 @@ export default function MarketTvPage() {
       setCountdown((prev) => {
         if (prev <= 1) {
           loadMarket();
-          return REFRESH_INTERVAL_SEC;
+          return syncIntervalRef.current;
         }
         return prev - 1;
       });
@@ -330,16 +335,26 @@ export default function MarketTvPage() {
       });
     };
 
+    const handleShopSettingsUpdated = (payload) => {
+      const nextSyncSec = Number(payload?.tvSyncIntervalSec);
+      if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
+        syncIntervalRef.current = nextSyncSec;
+        setCountdown(nextSyncSec);
+      }
+    };
+
     socket.on('priceUpdated', handlePriceUpdated);
     socket.on('priceBreakTriggered', handlePriceBreak);
     socket.on('inventoryUpdated', handleInventoryUpdated);
     socket.on('demandUpdated', handleDemandUpdated);
+    socket.on('shopSettingsUpdated', handleShopSettingsUpdated);
 
     return () => {
       socket.off('priceUpdated', handlePriceUpdated);
       socket.off('priceBreakTriggered', handlePriceBreak);
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
+      socket.off('shopSettingsUpdated', handleShopSettingsUpdated);
     };
   }, [socket, triggerPriceBreakAlarm]);
 
@@ -548,7 +563,8 @@ export default function MarketTvPage() {
           <span className={`hidden sm:inline text-xs font-mono ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             Sync in{' '}
             <strong className={isDay ? 'text-slate-900' : 'text-white'}>
-              00:{String(countdown).padStart(2, '0')}
+              {String(Math.floor(countdown / 60)).padStart(2, '0')}:
+              {String(countdown % 60).padStart(2, '0')}
             </strong>
           </span>
 

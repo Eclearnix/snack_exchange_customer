@@ -198,7 +198,12 @@ export const emitOwnerTeamUpdated = (payload = {}) => {
 export const emitShopSettingsUpdated = (payload = {}) => {
   if (!ioInstance) return;
   ioInstance
-    .to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN, SOCKET_ROOMS.CUSTOMERS])
+    .to([
+      SOCKET_ROOMS.PUBLIC_MARKET,
+      SOCKET_ROOMS.OWNER,
+      SOCKET_ROOMS.ADMIN,
+      SOCKET_ROOMS.CUSTOMERS,
+    ])
     .emit('shopSettingsUpdated', {
       ...payload,
       updatedAt: payload.updatedAt || new Date().toISOString(),
