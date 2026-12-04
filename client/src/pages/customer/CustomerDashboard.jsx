@@ -127,18 +127,24 @@ export default function CustomerDashboard() {
       );
     };
 
+    const handleReset = () => {
+      fetchCatalogue({ silent: true });
+    };
+
     socket.on('priceUpdated', handlePriceUpdated);
     socket.on('priceBreakTriggered', handlePriceBreak);
     socket.on('inventoryUpdated', handleInventoryUpdated);
     socket.on('demandUpdated', handleDemandUpdated);
+    socket.on('shopDataReset', handleReset);
 
     return () => {
       socket.off('priceUpdated', handlePriceUpdated);
       socket.off('priceBreakTriggered', handlePriceBreak);
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
+      socket.off('shopDataReset', handleReset);
     };
-  }, [socket, showInfo]);
+  }, [socket, showInfo, fetchCatalogue]);
 
   const handleQtyChange = useCallback((productId, nextQty) => {
     setQuantities((prev) => {

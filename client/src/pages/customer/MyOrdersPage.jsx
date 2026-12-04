@@ -84,14 +84,20 @@ export default function MyOrdersPage() {
       );
     };
 
+    const handleReset = () => {
+      loadOrders({ silent: true });
+    };
+
     socket.on('newOrder', handleNewOrder);
     socket.on('orderStatusUpdated', handleOrderStatus);
+    socket.on('shopDataReset', handleReset);
 
     return () => {
       socket.off('newOrder', handleNewOrder);
       socket.off('orderStatusUpdated', handleOrderStatus);
+      socket.off('shopDataReset', handleReset);
     };
-  }, [socket, showInfo]);
+  }, [socket, showInfo, loadOrders]);
 
   const handleCancelOrder = async (order) => {
     setBusyId(order._id);

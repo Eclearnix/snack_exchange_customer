@@ -224,3 +224,28 @@ export const requireOwnerReadOrEnabledCounter = async (req, _res, next) => {
     return next(error);
   }
 };
+
+/**
+ * Allow Primary Owner, Admin, or Counter Person ('customer') to run a New Day reset.
+ * Read-only Normal Owners are blocked.
+ */
+export const requirePrimaryOwnerOrCounter = (req, _res, next) => {
+  if (!req.user) {
+    return next(new ApiError(401, 'Authentication required.'));
+  }
+
+  if (req.user.role === 'admin' || req.user.role === 'customer') {
+    return next();
+  }
+
+  if (req.user.role === 'owner' && isAuthorizedOwnerUser(req.user) && req.user.isPrimaryOwner) {
+    return next();
+  }
+
+  return next(
+    new ApiError(
+      403,
+      'Only the Primary Shop Owner or Counter Person can clear daily data for a new day.'
+    )
+  );
+};
