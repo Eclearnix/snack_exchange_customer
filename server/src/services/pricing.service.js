@@ -219,10 +219,7 @@ export const evaluateAndAdjustPrice = async (
       : Number(config.ordersSinceLastStep ?? 0);
   const stepsDue = activeAutoRule ? Math.floor(pendingOrders / threshold) : 0;
   const thresholdReached = stepsDue >= 1;
-
-  const isContinuousOrderIncrease =
-    evaluatedBy === 'ORDER_EVENT' && Boolean(continuousMeta?.isContinuousPurchasing);
-  const allowOrderStep = evaluatedBy === 'ORDER_EVENT' && (thresholdReached || isContinuousOrderIncrease);
+  const allowOrderStep = evaluatedBy === 'ORDER_EVENT' && thresholdReached;
 
   const cooldown = getCooldownStatus(config);
   if (!ignoreCooldown && !allowOrderStep && cooldown.active) {
@@ -247,12 +244,10 @@ export const evaluateAndAdjustPrice = async (
   const breakTarget = clampPrice(config.priceBreakTarget, product.minPrice, product.maxPrice);
   const breakOnMax = config.autoBreakOnMax !== false;
 
-  if (thresholdReached || isContinuousOrderIncrease) {
-    const stepAmount = thresholdReached
-      ? roundCurrency(config.increaseAmount * stepsDue)
-      : (config.continuousPurchaseAmount ?? config.increaseAmount);
+  if (thresholdReached) {
+    const stepAmount = roundCurrency(config.increaseAmount * stepsDue);
     const rawTarget = roundCurrency(currentPrice + stepAmount);
-    consumedOrders = thresholdReached ? stepsDue * threshold : 0;
+    consumedOrders = stepsDue * threshold;
 
     // If the price surge crosses maxPrice (e.g. > ₹35), automatically break back to minPrice (₹25)
     if (breakOnMax && rawTarget > product.maxPrice) {
@@ -263,9 +258,7 @@ export const evaluateAndAdjustPrice = async (
       targetPrice = Math.min(product.maxPrice, rawTarget);
       changeType = 'AUTO_INCREASE';
       const actualDelta = roundCurrency(targetPrice - currentPrice);
-      reason = thresholdReached
-        ? `${pendingOrders} customer order(s) reached (step every ${threshold} order(s)) — increased by +₹${actualDelta}`
-        : `Continuous orders (${continuousMeta.recentOrderCount} orders in ${continuousMeta.continuousWindowMinutes}m) — increased by +₹${actualDelta}`;
+      reason = `${pendingOrders} customer order(s) reached (step every ${threshold} order(s)) — increased by +₹${actualDelta}`;
     } else if (consumedOrders > 0) {
       config.ordersSinceLastStep = Math.max(0, (config.ordersSinceLastStep ?? 0) - consumedOrders);
       await config.save();

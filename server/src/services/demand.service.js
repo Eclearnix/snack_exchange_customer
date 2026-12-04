@@ -145,17 +145,11 @@ export const evaluateProductDemand = async (
   const piecesSold = (inventory.soldStock ?? 0) + (inventory.reservedStock ?? 0);
   const salesVelocity = Number((bottlesSold / Math.max(windowMinutes, 1)).toFixed(3));
 
-  const continuousEnabled = Boolean(config.continuousPurchaseEnabled);
+  const continuousEnabled = false;
   const continuousThreshold = config.continuousPurchaseOrderCount ?? 2;
   const continuousWindowMinutes = config.continuousPurchaseWindowMinutes ?? 10;
-  const recentOrderCount =
-    evaluatedBy === 'ORDER_EVENT' && continuousEnabled
-      ? await getContinuousOrderCount(productId, continuousWindowMinutes)
-      : 0;
-  const isContinuousPurchasing =
-    evaluatedBy === 'ORDER_EVENT' &&
-    continuousEnabled &&
-    recentOrderCount >= continuousThreshold;
+  const recentOrderCount = 0;
+  const isContinuousPurchasing = false;
 
   const demandState = classifyDemandState({
     purchaseCount,
