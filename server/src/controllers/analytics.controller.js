@@ -48,3 +48,21 @@ export const getAdminAnalytics = async (_req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * POST /api/analytics/reset-day
+ */
+export const resetDayAnalytics = async (req, res, next) => {
+  try {
+    const result = await analyticsService.resetNewDayAnalytics({
+      resetTanksToZero: Boolean(req.body?.resetTanksToZero),
+    });
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'All sales & analytics history cleared for the new day.',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

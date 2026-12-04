@@ -204,3 +204,13 @@ export const emitShopSettingsUpdated = (payload = {}) => {
       updatedAt: payload.updatedAt || new Date().toISOString(),
     });
 };
+
+export const emitShopDataReset = (payload = {}) => {
+  if (!ioInstance) return;
+  ioInstance
+    .to([SOCKET_ROOMS.PUBLIC_MARKET, SOCKET_ROOMS.CUSTOMERS, SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN])
+    .emit('shopDataReset', {
+      ...payload,
+      resetAt: new Date().toISOString(),
+    });
+};

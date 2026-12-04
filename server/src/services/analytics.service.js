@@ -1,9 +1,16 @@
+import DemandEvent from '../models/DemandEvent.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
+import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
+import {
+  emitInventoryUpdated,
+  emitPriceUpdated,
+  emitShopDataReset,
+} from '../sockets/socket.js';
 
 const roundCurrency = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -274,5 +281,106 @@ export const getAdminAnalytics = async () => {
     totalPriceLogs,
     topProducts: ownerAnalytics.productPerformance,
     revenueTimeline: ownerAnalytics.revenueTimeline,
+  };
+};
+
+/**
+ * Wipe past sales, orders, transactions, price logs, and demand history for a brand-new day,
+ * resetting each drink to its starting base price and zeroing daily inventory usage counters.
+ */
+export const resetNewDayAnalytics = async ({ resetTanksToZero = false } = {}) => {
+  const [orderRes, txRes, demandRes, historyRes] = await Promise.all([
+    Order.deleteMany({}),
+    Transaction.deleteMany({}),
+    DemandEvent.deleteMany({}),
+    PriceHistory.deleteMany({}),
+  ]);
+
+  const [products, configs, inventories] = await Promise.all([
+    Product.find({}).sort({ createdAt: 1 }),
+    PriceConfig.find({}),
+    Inventory.find({}).populate('productId', 'name category image currentPrice status'),
+  ]);
+
+  const cfgByProduct = new Map(configs.map((c) => [String(c.productId), c]));
+  const invByProduct = new Map(
+    inventories
+      .filter((i) => i.productId)
+      .map((i) => [String(i.productId._id || i.productId), i])
+  );
+
+  await Promise.all(
+    products.map(async (product) => {
+      const pid = String(product._id);
+      const cfg = cfgByProduct.get(pid);
+      const inv = invByProduct.get(pid);
+
+      const minP = Math.max(1, Math.round(Number(cfg?.minPrice ?? product.minPrice ?? 25)));
+      const maxP = Math.max(minP, Math.round(Number(cfg?.maxPrice ?? product.maxPrice ?? 35)));
+      const rawStart = Math.round(Number(cfg?.initialPrice ?? minP));
+      const startPrice = Math.min(maxP, Math.max(minP, rawStart));
+      const previousPrice = product.currentPrice;
+
+      product.currentPrice = startPrice;
+      await product.save();
+
+      if (cfg) {
+        cfg.ordersSinceLastStep = 0;
+        cfg.currentDemandState = 'NORMAL';
+        cfg.lastPriceChangeAt = null;
+        cfg.lastAutoBreakAt = null;
+        cfg.lastEvaluatedAt = null;
+        await cfg.save();
+      }
+
+      const initialLog = await PriceHistory.create({
+        productId: product._id,
+        previousPrice: startPrice,
+        newPrice: startPrice,
+        reason: 'New day starting market price',
+        changeType: 'INITIAL',
+        demandState: 'NORMAL',
+      });
+
+      if (inv) {
+        const nextAvailable = resetTanksToZero ? 0 : Math.max(0, Number(inv.availableStock) || 0);
+        inv.availableStock = nextAvailable;
+        inv.totalStock = nextAvailable;
+        inv.reservedStock = 0;
+        inv.soldStock = 0;
+        inv.damagedStock = 0;
+        inv.expiredStock = 0;
+        inv.history = [];
+        await inv.save();
+        emitInventoryUpdated(inv);
+      }
+
+      emitPriceUpdated({
+        productId: pid,
+        name: product.name,
+        previousPrice,
+        newPrice: startPrice,
+        delta: roundCurrency(startPrice - previousPrice),
+        direction: startPrice < previousPrice ? 'down' : startPrice > previousPrice ? 'up' : 'neutral',
+        changeType: 'INITIAL',
+        demandState: 'NORMAL',
+        reason: 'New day starting market price',
+        createdAt: initialLog.createdAt,
+      });
+    })
+  );
+
+  emitShopDataReset({
+    resetTanksToZero: Boolean(resetTanksToZero),
+    resetProducts: products.length,
+  });
+
+  return {
+    deletedOrders: orderRes.deletedCount || 0,
+    deletedTransactions: txRes.deletedCount || 0,
+    deletedDemandEvents: demandRes.deletedCount || 0,
+    deletedPriceHistory: historyRes.deletedCount || 0,
+    resetProducts: products.length,
+    resetTanksToZero: Boolean(resetTanksToZero),
   };
 };
