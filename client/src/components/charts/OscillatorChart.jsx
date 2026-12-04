@@ -51,13 +51,15 @@ export default function OscillatorChart({
           { time: 'Live', momentum: 0.4, signalFast: 0.25, signalSlow: 0.15 },
         ];
 
+  const isAutoHeight = height === 'auto';
+
   return (
     <div
-      className={`flex flex-col h-full border rounded-lg p-3 transition-colors ${
+      className={`flex flex-col h-full min-h-0 border rounded-lg p-3 transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
-      <div className="flex items-center justify-between text-[11px] mb-1.5">
+      <div className="flex items-center justify-between text-[11px] mb-1.5 shrink-0">
         <span className={`font-bold ${isDay ? 'text-slate-900' : 'text-slate-200'}`}>
           Buying Rush Meter
         </span>
@@ -66,7 +68,10 @@ export default function OscillatorChart({
         </span>
       </div>
 
-      <div style={{ width: '100%', height }}>
+      <div
+        className={isAutoHeight ? 'w-full flex-1 min-h-[75px]' : ''}
+        style={isAutoHeight ? undefined : { width: '100%', height }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 4, right: 4, left: -12, bottom: 0 }}>
             <CartesianGrid stroke={isDay ? '#E2E8F0' : '#172235'} strokeDasharray="3 3" />

@@ -155,13 +155,13 @@ export function SimpleAllDrinksPriceChart({
 
   return (
     <div
-      className={`border rounded-lg p-4 flex flex-col justify-between h-full transition-colors ${
+      className={`border rounded-lg p-3 flex flex-col gap-2 h-full min-h-0 transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
       {/* Header + Plain Summary */}
       <div
-        className={`flex flex-wrap items-start justify-between gap-2 pb-3 border-b ${
+        className={`flex flex-wrap items-start justify-between gap-2 pb-2 border-b shrink-0 ${
           isDay ? 'border-slate-200' : 'border-slate-800'
         }`}
       >
@@ -204,7 +204,7 @@ export function SimpleAllDrinksPriceChart({
 
       {/* Focused Live Drink Spotlight Banner (hides other products while this drink is live) */}
       {activeProduct && (
-        <div className="my-3">
+        <div className="shrink-0">
           {(() => {
             const bevColor = getBeverageColor(activeProduct.name, activeIndex);
             const delta = Number(activeProduct.delta || 0);
@@ -213,32 +213,32 @@ export function SimpleAllDrinksPriceChart({
               <button
                 type="button"
                 onClick={() => onSelectProduct?.(activeProduct._id)}
-                className={`w-full rounded-lg px-4 py-3 text-left border flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors ${
+                className={`w-full rounded-lg px-3.5 py-2 text-left border flex flex-wrap items-center justify-between gap-2 cursor-pointer transition-colors ${
                   isDay
                     ? 'border-slate-200 bg-slate-50 hover:bg-slate-100'
                     : 'border-white/25 bg-[#0F1928]'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <span
-                    className="h-3.5 w-3.5 rounded-full shrink-0"
+                    className="h-3 w-3 rounded-full shrink-0"
                     style={{ backgroundColor: bevColor }}
                   />
                   <div>
                     <span className={`text-sm font-extrabold ${isDay ? 'text-slate-900' : 'text-white'}`}>
                       {activeProduct.name}
                     </span>
-                    <p className={`text-[11px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                    <p className={`text-[10px] ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                       {activeProduct.category}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-baseline gap-3">
-                  <span className={`text-xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                <div className="flex items-baseline gap-2.5">
+                  <span className={`text-lg font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
                     {formatINR(activeProduct.currentPrice)}
                   </span>
                   <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       delta > 0
                         ? isDay
                           ? 'bg-emerald-50 text-emerald-700'
@@ -266,7 +266,7 @@ export function SimpleAllDrinksPriceChart({
       )}
 
       {/* Simple Single-Drink Line Chart */}
-      <div className="w-full h-[230px]">
+      <div className="w-full flex-1 min-h-[120px]">
         {!visibleProducts.length || !combinedSeries.length ? (
           <div className={`h-full flex items-center justify-center text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             Waiting for live price updates...
@@ -363,12 +363,12 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
 
   return (
     <div
-      className={`border rounded-lg p-3.5 flex flex-col justify-between h-full transition-colors ${
+      className={`border rounded-lg p-3 flex flex-col justify-between h-full min-h-0 transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
       {/* Top Drink + Big Price */}
-      <div>
+      <div className="shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
@@ -451,7 +451,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
       </div>
 
       {/* Clean Single Area Chart */}
-      <div className="w-full h-[110px] mt-2">
+      <div className="w-full flex-1 min-h-[70px] mt-1.5">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
             <defs>
@@ -514,11 +514,11 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
 
   return (
     <div
-      className={`border rounded-lg p-3.5 flex flex-col justify-between h-full transition-colors ${
+      className={`border rounded-lg p-3 flex flex-col justify-between h-full min-h-0 transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
-      <div className={`flex items-center justify-between gap-2 pb-2 border-b ${isDay ? 'border-slate-200' : 'border-slate-800'}`}>
+      <div className={`flex items-center justify-between gap-2 pb-1.5 border-b shrink-0 ${isDay ? 'border-slate-200' : 'border-slate-800'}`}>
         <div>
           <h3 className={`text-xs font-extrabold flex items-center gap-1.5 ${isDay ? 'text-slate-900' : 'text-white'}`}>
             <Flame className="h-3.5 w-3.5 text-amber-500" />
@@ -534,7 +534,7 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
         </div>
       </div>
 
-      <div className="w-full h-[145px] mt-2">
+      <div className="w-full flex-1 min-h-[70px] mt-1.5">
         {data.length === 0 ? (
           <div className={`h-full flex items-center justify-center text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             No sales data yet.

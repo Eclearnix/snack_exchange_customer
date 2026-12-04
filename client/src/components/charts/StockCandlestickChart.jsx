@@ -176,17 +176,18 @@ export default function StockCandlestickChart({
   const netDelta = Math.round((latest.close - first.open) * 100) / 100;
   const isPositive = netDelta >= 0;
 
-  const mainHeight = showVolume ? Math.round(height * 0.68) : height;
-  const volHeight = showVolume ? Math.max(56, height - mainHeight - 18) : 0;
+  const isAutoHeight = height === 'auto';
+  const mainHeight = isAutoHeight ? undefined : showVolume ? Math.round(height * 0.68) : height;
+  const volHeight = isAutoHeight ? undefined : showVolume ? Math.max(56, height - mainHeight - 18) : 0;
 
   return (
     <div
-      className={`flex flex-col h-full border rounded-lg p-3 transition-colors ${
+      className={`flex flex-col h-full min-h-0 border rounded-lg p-3 transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
       {/* Plain-Language + Stock Price Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-1.5 shrink-0">
         <div className="flex flex-wrap items-center gap-3">
           <span className={`inline-flex items-center gap-1.5 font-bold text-xs ${isDay ? 'text-slate-900' : 'text-slate-100'}`}>
             <span
@@ -235,7 +236,10 @@ export default function StockCandlestickChart({
       </div>
 
       {/* Candlestick + Trend Line Pane */}
-      <div style={{ width: '100%', height: mainHeight }}>
+      <div
+        className={isAutoHeight ? 'w-full flex-[2] min-h-[110px]' : ''}
+        style={isAutoHeight ? undefined : { width: '100%', height: mainHeight }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 6, right: 4, left: -12, bottom: 0 }}>
             <CartesianGrid stroke={isDay ? '#E2E8F0' : '#172235'} strokeDasharray="3 3" />
@@ -289,8 +293,10 @@ export default function StockCandlestickChart({
       {/* Activity Bars Sub-Pane */}
       {showVolume && (
         <div
-          className={`border-t pt-1 ${isDay ? 'border-slate-200' : 'border-slate-800/80'}`}
-          style={{ width: '100%', height: volHeight }}
+          className={`border-t pt-1 ${isAutoHeight ? 'w-full flex-1 min-h-[48px]' : ''} ${
+            isDay ? 'border-slate-200' : 'border-slate-800/80'
+          }`}
+          style={isAutoHeight ? undefined : { width: '100%', height: volHeight }}
         >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 2, right: 4, left: -12, bottom: 0 }}>

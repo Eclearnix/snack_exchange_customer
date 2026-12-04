@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
+import ProductImage from '../../components/products/ProductImage';
 import {
   SimpleAllDrinksPriceChart,
   SimpleBottlesSoldChart,
@@ -439,7 +440,7 @@ export default function MarketTvPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col select-none transition-colors duration-200 relative ${
+      className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col select-none transition-colors duration-200 relative ${
         isAlarmActive
           ? 'animate-siren-bg text-white'
           : isDay
@@ -493,7 +494,7 @@ export default function MarketTvPage() {
 
       {/* Top Broadcast Header */}
       <header
-        className={`relative z-30 border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+        className={`relative z-30 shrink-0 border-b px-4 py-2 flex flex-wrap items-center justify-between gap-3 transition-colors ${
           isDay ? 'bg-white/95 border-slate-200' : 'bg-[#0B121E]/95 border-slate-800'
         }`}
       >
@@ -641,12 +642,12 @@ export default function MarketTvPage() {
       </header>
 
       {/* Main Terminal Body */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Center + Right Workspace */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 min-h-0 flex flex-col min-w-0">
           {/* Sub-Title & Toolbar */}
           <div
-            className={`border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2 transition-colors ${
+            className={`shrink-0 border-b px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 transition-colors ${
               isDay ? 'bg-slate-50/70 border-slate-200' : 'bg-[#0B121E] border-slate-800'
             }`}
           >
@@ -748,267 +749,269 @@ export default function MarketTvPage() {
               Loading Beverage Sector Dashboard...
             </div>
           ) : (
-            <div className="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-2.5 p-2.5">
-              {/* Left Primary Chart (6 cols) */}
-              <div className="xl:col-span-6 min-h-[360px]">
-                {viewMode === 'simple' ? (
-                  <SimpleAllDrinksPriceChart
-                    products={products}
-                    combinedSeries={combinedSeries}
-                    selectedId={focusedProduct?._id || ''}
-                    onSelectProduct={handleManualSelect}
-                    isDay={isDay}
-                  />
-                ) : (
-                  <StockCandlestickChart
-                    title={
-                      focusedProduct
-                        ? `${focusedProduct.name} — Detailed Price Bars`
-                        : 'Selected Drink'
-                    }
-                    history={focusedProduct?.history || []}
-                    currentPrice={focusedProduct?.currentPrice || 25}
-                    height={370}
-                    showVolume
-                    accentColor={getBeverageColor(focusedProduct?.name)}
-                    isDay={isDay}
-                  />
-                )}
-              </div>
-
-              {/* Center Stacked Charts (3 cols) */}
-              <div className="xl:col-span-3 flex flex-col gap-2.5">
-                {viewMode === 'simple' ? (
-                  <>
-                    <div className="flex-1 min-h-[210px]">
-                      <SimpleSelectedDrinkCard product={focusedProduct} isDay={isDay} />
-                    </div>
-                    <div className="flex-1 min-h-[180px]">
-                      <SimpleBottlesSoldChart
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 p-2.5 lg:overflow-hidden">
+              {/* LEFT PANEL (7 cols): Product Analytics, Graphs & Other Details */}
+              <div className="lg:col-span-7 flex flex-col gap-2 min-h-0">
+                {/* Top Analytics & Graphs Row */}
+                <div className="flex-[1.35] min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2">
+                  <div className="md:col-span-7 h-full min-h-[240px] lg:min-h-0">
+                    {viewMode === 'simple' ? (
+                      <SimpleAllDrinksPriceChart
                         products={products}
+                        combinedSeries={combinedSeries}
                         selectedId={focusedProduct?._id || ''}
+                        onSelectProduct={handleManualSelect}
                         isDay={isDay}
                       />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex-1 min-h-[195px]">
+                    ) : (
                       <StockCandlestickChart
                         title={
                           focusedProduct
-                            ? `${focusedProduct.name} — Live Price`
+                            ? `${focusedProduct.name} — Detailed Price Bars`
                             : 'Selected Drink'
                         }
                         history={focusedProduct?.history || []}
                         currentPrice={focusedProduct?.currentPrice || 25}
-                        height={195}
-                        showVolume={false}
+                        height="auto"
+                        showVolume
                         accentColor={getBeverageColor(focusedProduct?.name)}
                         isDay={isDay}
                       />
-                    </div>
-                    <div className="flex-1 min-h-[175px]">
-                      <OscillatorChart
-                        products={displayedProducts}
-                        combinedSeries={combinedSeries}
-                        height={160}
-                        isDay={isDay}
-                      />
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Right All-Products Live Stats Sidebar (3 cols - non-graph stats for every drink) */}
-              <div className="xl:col-span-3 flex flex-col gap-2.5">
-                {/* All Drinks Live Price Table */}
-                <div
-                  className={`border rounded-lg p-3 flex-1 transition-colors ${
-                    isDay
-                      ? 'bg-white border-slate-200 shadow-sm'
-                      : 'bg-[#0B1320] border-slate-800/90'
-                  }`}
-                >
-                  <div
-                    className={`flex items-center justify-between border-b pb-2 mb-2 ${
-                      isDay ? 'border-slate-200' : 'border-slate-800'
-                    }`}
-                  >
-                    <h3
-                      className={`text-xs font-bold uppercase tracking-wider ${
-                        isDay ? 'text-slate-900' : 'text-slate-100'
-                      }`}
-                    >
-                      Today&apos;s Drink Prices
-                    </h3>
-                    <span className={`text-[10px] font-bold ${isDay ? 'text-emerald-600' : 'text-[#22C55E]'}`}>
-                      LIVE NOW
-                    </span>
+                    )}
                   </div>
 
-                  <div className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                    <span className="col-span-5">Drink</span>
-                    <span className="col-span-3 text-right">Price</span>
-                    <span className="col-span-4 text-right">Status</span>
-                  </div>
-
-                  <div className="space-y-1">
-                    {products.map((p) => {
-                      const isActive = focusedProduct?._id === p._id;
-                      const isUp = p.direction === 'up';
-                      const isDown = p.direction === 'down';
-                      const bevColor = getBeverageColor(p.name);
-                      const delta = Number(p.delta || 0);
-                      const color = isUp
-                        ? isDay
-                          ? 'text-emerald-600'
-                          : 'text-[#22C55E]'
-                        : isDown
-                          ? isDay
-                            ? 'text-red-600'
-                            : 'text-[#EF4444]'
-                          : isDay
-                            ? 'text-slate-800'
-                            : 'text-slate-200';
-
-                      return (
-                        <button
-                          key={p._id}
-                          type="button"
-                          onClick={() => handleManualSelect(p._id)}
-                          className={`w-full grid grid-cols-12 items-center py-2.5 px-2.5 rounded text-left transition-colors cursor-pointer ${
-                            isActive
-                              ? isDay
-                                ? 'bg-slate-100 border border-slate-300'
-                                : 'bg-slate-800/60 border border-slate-700/70'
-                              : isDay
-                                ? 'border border-transparent hover:bg-slate-50'
-                                : 'border border-transparent hover:bg-slate-800/35'
-                          }`}
-                        >
-                          <div className="col-span-5 flex items-center gap-2 min-w-0">
-                            <span
-                              className="h-3 w-3 rounded-full shrink-0"
-                              style={{ backgroundColor: bevColor }}
-                            />
-                            <p
-                              className={`text-sm truncate ${
-                                isActive
-                                  ? isDay
-                                    ? 'font-extrabold text-slate-900'
-                                    : 'font-extrabold text-white'
-                                  : isDay
-                                    ? 'font-bold text-slate-700'
-                                    : 'font-bold text-slate-200'
-                              }`}
-                            >
-                              {p.name}
-                            </p>
-                          </div>
-                          <span className={`col-span-3 text-right font-mono text-sm font-extrabold ${color}`}>
-                            {formatINR(p.currentPrice)}
-                          </span>
-                          <span className={`col-span-4 text-right text-xs font-bold ${color}`}>
-                            {delta > 0
-                              ? `▲ Up ₹${delta}`
-                              : delta < 0
-                                ? `▼ Save ₹${Math.abs(delta)}`
-                                : 'Normal'}
-                          </span>
-                        </button>
-                      );
-                    })}
+                  <div className="md:col-span-5 flex flex-col gap-2 h-full min-h-0">
+                    {viewMode === 'simple' ? (
+                      <>
+                        <div className="flex-1 min-h-[140px] lg:min-h-0">
+                          <SimpleSelectedDrinkCard product={focusedProduct} isDay={isDay} />
+                        </div>
+                        <div className="flex-1 min-h-[130px] lg:min-h-0">
+                          <SimpleBottlesSoldChart
+                            products={products}
+                            selectedId={focusedProduct?._id || ''}
+                            isDay={isDay}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex-1 min-h-[140px] lg:min-h-0">
+                          <StockCandlestickChart
+                            title={
+                              focusedProduct
+                                ? `${focusedProduct.name} — Live Price`
+                                : 'Selected Drink'
+                            }
+                            history={focusedProduct?.history || []}
+                            currentPrice={focusedProduct?.currentPrice || 25}
+                            height="auto"
+                            showVolume={false}
+                            accentColor={getBeverageColor(focusedProduct?.name)}
+                            isDay={isDay}
+                          />
+                        </div>
+                        <div className="flex-1 min-h-[130px] lg:min-h-0">
+                          <OscillatorChart
+                            products={displayedProducts}
+                            combinedSeries={combinedSeries}
+                            height="auto"
+                            isDay={isDay}
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
-                {/* All Drinks Sales & Demand Stats */}
-                <div
-                  className={`border rounded-lg p-3 transition-colors ${
-                    isDay
-                      ? 'bg-white border-slate-200 shadow-sm'
-                      : 'bg-[#0B1320] border-slate-800/90'
-                  }`}
-                >
+                {/* Bottom Details Row: All Drinks Prices & Demand Tables */}
+                <div className="flex-[0.65] min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {/* All Drinks Live Price Table */}
                   <div
-                    className={`flex items-center justify-between border-b pb-2 mb-2 ${
-                      isDay ? 'border-slate-200' : 'border-slate-800'
+                    className={`border rounded-lg p-2.5 flex flex-col min-h-0 overflow-hidden transition-colors ${
+                      isDay
+                        ? 'bg-white border-slate-200 shadow-sm'
+                        : 'bg-[#0B1320] border-slate-800/90'
                     }`}
                   >
-                    <h3
-                      className={`text-xs font-bold uppercase tracking-wider ${
-                        isDay ? 'text-slate-900' : 'text-slate-100'
+                    <div
+                      className={`flex items-center justify-between border-b pb-1.5 mb-1.5 shrink-0 ${
+                        isDay ? 'border-slate-200' : 'border-slate-800'
                       }`}
                     >
-                      Demand &amp; Sales
-                    </h3>
-                    <span className={`text-[10px] font-medium ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                      ALL DRINKS
-                    </span>
-                  </div>
+                      <h3
+                        className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isDay ? 'text-slate-900' : 'text-slate-100'
+                        }`}
+                      >
+                        Today&apos;s Drink Prices
+                      </h3>
+                      <span className={`text-[10px] font-bold ${isDay ? 'text-emerald-600' : 'text-[#22C55E]'}`}>
+                        LIVE NOW
+                      </span>
+                    </div>
 
-                  <div className={`grid grid-cols-12 text-[10px] font-semibold uppercase pb-1.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                    <span className="col-span-5">Drink</span>
-                    <span className="col-span-3 text-right">Stock</span>
-                    <span className="col-span-4 text-right">Demand</span>
-                  </div>
+                    <div className={`grid grid-cols-12 text-[9px] font-semibold uppercase pb-1 shrink-0 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                      <span className="col-span-5">Drink</span>
+                      <span className="col-span-3 text-right">Price</span>
+                      <span className="col-span-4 text-right">Status</span>
+                    </div>
 
-                  <div className="space-y-1">
-                    {products.map((p) => {
-                      const isActive = focusedProduct?._id === p._id;
-                      const bevColor = getBeverageColor(p.name);
-                      const effectiveDemand =
-                        p.isLowStock || p.availableStock === 0 ? 'HIGH' : p.demandState;
-                      const demandColor =
-                        effectiveDemand === 'HIGH'
+                    <div className="flex-1 min-h-0 flex flex-col justify-around space-y-0.5 overflow-hidden">
+                      {products.map((p) => {
+                        const isActive = focusedProduct?._id === p._id;
+                        const isUp = p.direction === 'up';
+                        const isDown = p.direction === 'down';
+                        const bevColor = getBeverageColor(p.name);
+                        const delta = Number(p.delta || 0);
+                        const color = isUp
                           ? isDay
                             ? 'text-emerald-600'
                             : 'text-[#22C55E]'
-                          : effectiveDemand === 'LOW'
+                          : isDown
                             ? isDay
                               ? 'text-red-600'
                               : 'text-[#EF4444]'
                             : isDay
-                              ? 'text-sky-600'
-                              : 'text-sky-400';
-                      const demandLabel = p.availableStock === 0
-                        ? 'Out of Stock'
-                        : p.isLowStock
-                          ? 'Selling Fast'
-                          : effectiveDemand === 'HIGH'
-                            ? 'Selling Fast'
-                            : effectiveDemand === 'LOW'
-                              ? 'Best Value'
-                              : 'Steady';
-                      const availabilityLabel = p.availableStock === 0
-                        ? 'Out'
-                        : p.isLowStock
-                          ? 'Low'
-                          : 'In Stock';
+                              ? 'text-slate-800'
+                              : 'text-slate-200';
 
-                      return (
-                        <button
-                          key={p._id}
-                          type="button"
-                          onClick={() => handleManualSelect(p._id)}
-                          className={`w-full grid grid-cols-12 items-center py-2 px-2 rounded text-left text-xs transition-colors cursor-pointer ${
-                            isActive
-                              ? isDay
-                                ? 'bg-slate-100 border border-slate-300'
-                                : 'bg-slate-800/60 border border-slate-700/70'
-                              : isDay
-                                ? 'border border-transparent hover:bg-slate-50'
-                                : 'border border-transparent hover:bg-slate-800/35'
-                          }`}
-                        >
-                          <div className="col-span-5 min-w-0">
-                            <div className="flex items-center gap-1.5">
+                        return (
+                          <button
+                            key={p._id}
+                            type="button"
+                            onClick={() => handleManualSelect(p._id)}
+                            className={`w-full grid grid-cols-12 items-center py-1 px-2 rounded text-left transition-colors cursor-pointer ${
+                              isActive
+                                ? isDay
+                                  ? 'bg-slate-100 border border-slate-300'
+                                  : 'bg-slate-800/60 border border-slate-700/70'
+                                : isDay
+                                  ? 'border border-transparent hover:bg-slate-50'
+                                  : 'border border-transparent hover:bg-slate-800/35'
+                            }`}
+                          >
+                            <div className="col-span-5 flex items-center gap-1.5 min-w-0">
                               <span
                                 className="h-2.5 w-2.5 rounded-full shrink-0"
                                 style={{ backgroundColor: bevColor }}
                               />
                               <p
-                                className={`truncate ${
+                                className={`text-xs truncate ${
+                                  isActive
+                                    ? isDay
+                                      ? 'font-extrabold text-slate-900'
+                                      : 'font-extrabold text-white'
+                                    : isDay
+                                      ? 'font-bold text-slate-700'
+                                      : 'font-bold text-slate-200'
+                                }`}
+                              >
+                                {p.name}
+                              </p>
+                            </div>
+                            <span className={`col-span-3 text-right font-mono text-xs font-extrabold ${color}`}>
+                              {formatINR(p.currentPrice)}
+                            </span>
+                            <span className={`col-span-4 text-right text-[10px] font-bold ${color}`}>
+                              {delta > 0
+                                ? `▲ Up ₹${delta}`
+                                : delta < 0
+                                  ? `▼ Save ₹${Math.abs(delta)}`
+                                  : 'Normal'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* All Drinks Sales & Demand Stats */}
+                  <div
+                    className={`border rounded-lg p-2.5 flex flex-col min-h-0 overflow-hidden transition-colors ${
+                      isDay
+                        ? 'bg-white border-slate-200 shadow-sm'
+                        : 'bg-[#0B1320] border-slate-800/90'
+                    }`}
+                  >
+                    <div
+                      className={`flex items-center justify-between border-b pb-1.5 mb-1.5 shrink-0 ${
+                        isDay ? 'border-slate-200' : 'border-slate-800'
+                      }`}
+                    >
+                      <h3
+                        className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isDay ? 'text-slate-900' : 'text-slate-100'
+                        }`}
+                      >
+                        Demand &amp; Sales
+                      </h3>
+                      <span className={`text-[10px] font-medium ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                        ALL DRINKS
+                      </span>
+                    </div>
+
+                    <div className={`grid grid-cols-12 text-[9px] font-semibold uppercase pb-1 shrink-0 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                      <span className="col-span-5">Drink</span>
+                      <span className="col-span-3 text-right">Stock</span>
+                      <span className="col-span-4 text-right">Demand</span>
+                    </div>
+
+                    <div className="flex-1 min-h-0 flex flex-col justify-around space-y-0.5 overflow-hidden">
+                      {products.map((p) => {
+                        const isActive = focusedProduct?._id === p._id;
+                        const bevColor = getBeverageColor(p.name);
+                        const effectiveDemand =
+                          p.isLowStock || p.availableStock === 0 ? 'HIGH' : p.demandState;
+                        const demandColor =
+                          effectiveDemand === 'HIGH'
+                            ? isDay
+                              ? 'text-emerald-600'
+                              : 'text-[#22C55E]'
+                            : effectiveDemand === 'LOW'
+                              ? isDay
+                                ? 'text-red-600'
+                                : 'text-[#EF4444]'
+                              : isDay
+                                ? 'text-sky-600'
+                                : 'text-sky-400';
+                        const demandLabel = p.availableStock === 0
+                          ? 'Out of Stock'
+                          : p.isLowStock
+                            ? 'Selling Fast'
+                            : effectiveDemand === 'HIGH'
+                              ? 'Selling Fast'
+                              : effectiveDemand === 'LOW'
+                                ? 'Best Value'
+                                : 'Steady';
+                        const availabilityLabel = p.availableStock === 0
+                          ? 'Out'
+                          : p.isLowStock
+                            ? 'Low'
+                            : 'In Stock';
+
+                        return (
+                          <button
+                            key={p._id}
+                            type="button"
+                            onClick={() => handleManualSelect(p._id)}
+                            className={`w-full grid grid-cols-12 items-center py-1 px-2 rounded text-left text-xs transition-colors cursor-pointer ${
+                              isActive
+                                ? isDay
+                                  ? 'bg-slate-100 border border-slate-300'
+                                  : 'bg-slate-800/60 border border-slate-700/70'
+                                : isDay
+                                  ? 'border border-transparent hover:bg-slate-50'
+                                  : 'border border-transparent hover:bg-slate-800/35'
+                            }`}
+                          >
+                            <div className="col-span-5 flex items-center gap-1.5 min-w-0">
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: bevColor }}
+                              />
+                              <p
+                                className={`text-xs truncate ${
                                   isActive
                                     ? isDay
                                       ? 'font-bold text-slate-900'
@@ -1020,42 +1023,164 @@ export default function MarketTvPage() {
                               >
                                 {p.name}
                               </p>
+                              <span className={`text-[9px] font-mono shrink-0 ${isDay ? 'text-slate-400' : 'text-slate-500'}`}>
+                                ({p.piecesSold ?? 0})
+                              </span>
                             </div>
-                            <p className={`text-[10px] pl-4 font-mono ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-                              {p.piecesSold ?? 0} sold
-                            </p>
-                          </div>
-                          <span className={`col-span-3 text-right text-[11px] font-semibold ${isDay ? 'text-slate-700' : 'text-slate-300'}`}>
-                            {availabilityLabel}
-                          </span>
-                          <span className={`col-span-4 text-right text-[11px] font-bold ${demandColor}`}>
-                            {demandLabel}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <span className={`col-span-3 text-right text-[10px] font-semibold ${isDay ? 'text-slate-700' : 'text-slate-300'}`}>
+                              {availabilityLabel}
+                            </span>
+                            <span className={`col-span-4 text-right text-[10px] font-bold ${demandColor}`}>
+                              {demandLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
+              </div>
+
+              {/* RIGHT PANEL (5 cols): Full-Height Dynamic Product Image Synced With Live Analytics */}
+              <div className="lg:col-span-5 flex flex-col min-h-[300px] lg:min-h-0">
+                {focusedProduct && (
+                  <div
+                    key={focusedProduct._id}
+                    className={`flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border transition-all duration-300 ${
+                      isDay
+                        ? 'bg-white border-slate-200 shadow-sm'
+                        : 'bg-[#0B1320] border-slate-800/90'
+                    }`}
+                  >
+                    {/* Hero Image Area filling most of the right panel */}
+                    <div
+                      className={`relative flex-1 min-h-[220px] lg:min-h-0 overflow-hidden ${
+                        isDay ? 'bg-slate-50' : 'bg-[#0F1928]'
+                      }`}
+                    >
+                      <ProductImage
+                        src={focusedProduct.image}
+                        alt={focusedProduct.name}
+                        variant="banner"
+                        className="w-full h-full object-cover object-center"
+                      />
+
+                      <div className="absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold backdrop-blur-md shadow-sm bg-black/65 text-white border border-white/20">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: getBeverageColor(focusedProduct.name) }}
+                        />
+                        <span>
+                          LIVE ({Math.max(1, products.findIndex((p) => p._id === focusedProduct._id) + 1)}/{products.length})
+                        </span>
+                        {autoRotate && (
+                          <span className="text-[10px] font-mono text-emerald-300">
+                            • {spotlightSec}s
+                          </span>
+                        )}
+                      </div>
+
+                      <span
+                        className={`absolute top-3 right-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border shadow-sm backdrop-blur-md ${
+                          focusedProduct.availableStock === 0
+                            ? 'bg-red-600/90 text-white border-red-400/50'
+                            : focusedProduct.isLowStock
+                              ? 'bg-amber-500/90 text-slate-950 border-amber-300/60'
+                              : 'bg-emerald-600/90 text-white border-emerald-400/50'
+                        }`}
+                      >
+                        {focusedProduct.availableStock === 0
+                          ? 'Out of Stock'
+                          : focusedProduct.isLowStock
+                            ? 'Low Stock'
+                            : 'In Stock'}
+                      </span>
+
+                      {/* Subtle Rotation Dots Indicator */}
+                      {products.length > 1 && (
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
+                          {products.map((p) => {
+                            const active = p._id === focusedProduct._id;
+                            return (
+                              <button
+                                key={p._id}
+                                type="button"
+                                onClick={() => handleManualSelect(p._id)}
+                                title={p.name}
+                                className={`h-2 rounded-full transition-all cursor-pointer ${
+                                  active ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Clean Synced Drink Info Footer */}
+                    <div
+                      className={`shrink-0 px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3 ${
+                        isDay ? 'bg-white border-slate-200' : 'bg-[#0B1320] border-slate-800'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <h3 className={`text-xl xl:text-2xl font-extrabold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                          {focusedProduct.name}
+                        </h3>
+                        <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                          {focusedProduct.category} • {focusedProduct.piecesSold ?? 0} sold
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className={`text-2xl xl:text-3xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                          {formatINR(focusedProduct.currentPrice)}
+                        </span>
+                        {(() => {
+                          const delta = Number(focusedProduct.delta || 0);
+                          return (
+                            <span
+                              className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                                delta > 0
+                                  ? isDay
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-emerald-500/15 text-[#22C55E]'
+                                  : delta < 0
+                                    ? isDay
+                                      ? 'bg-red-50 text-red-600'
+                                      : 'bg-red-500/15 text-[#EF4444]'
+                                    : isDay
+                                      ? 'bg-slate-100 text-slate-600'
+                                      : 'bg-slate-800 text-slate-300'
+                              }`}
+                            >
+                              {delta > 0
+                                ? `▲ Up ₹${delta}`
+                                : delta < 0
+                                  ? `▼ Save ₹${Math.abs(delta)}!`
+                                  : 'Normal Price'}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* Bottom Live Price Alerts Strip (focused product only) */}
+          {/* Compact Bottom Live Price Alerts Strip (focused product only) */}
           <footer
-            className={`border-t px-3 py-2.5 transition-colors ${
+            className={`shrink-0 border-t px-3 py-1.5 transition-colors ${
               isDay ? 'bg-slate-50/70 border-slate-200' : 'bg-[#0B121E] border-slate-800'
             }`}
           >
-            <p className={`text-[11px] font-bold uppercase tracking-wider mb-2 px-1 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
-              {focusedProduct
-                ? `${focusedProduct.name} — Latest Updates`
-                : 'Latest Price Changes & Deals'}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
               {sectorCards.map((card) => (
                 <div
                   key={card.id}
-                  className={`rounded border px-3 py-2 border-l-2 transition-colors ${
+                  className={`rounded border px-2.5 py-1 border-l-2 transition-colors ${
                     isDay
                       ? 'bg-white border-slate-200 shadow-xs'
                       : 'bg-[#0F1928] border-slate-800'
@@ -1067,7 +1192,7 @@ export default function MarketTvPage() {
                   <p className={`text-[11px] font-extrabold tracking-wide truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                     {card.headline}
                   </p>
-                  <p className={`text-[10px] mt-0.5 truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <p className={`text-[10px] truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                     {card.subtext}
                   </p>
                 </div>
