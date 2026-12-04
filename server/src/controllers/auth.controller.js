@@ -112,3 +112,53 @@ export const changePassword = async (req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * POST /api/auth/forgot-password
+ */
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const result = await authService.requestPasswordReset(req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: result.emailSent
+        ? 'If an account exists for that email, a 6-digit verification code has been sent.'
+        : 'Verification code generated (local SMTP is not configured).',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * POST /api/auth/verify-reset-code
+ */
+export const verifyResetCode = async (req, res, next) => {
+  try {
+    const result = await authService.verifyPasswordResetCode(req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Verification code confirmed',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * POST /api/auth/reset-password
+ */
+export const resetPassword = async (req, res, next) => {
+  try {
+    const result = await authService.resetPasswordWithCode(req.body);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Password reset successfully. You can now log in with your new password.',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

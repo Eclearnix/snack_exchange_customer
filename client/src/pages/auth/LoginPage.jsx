@@ -53,14 +53,15 @@ function SnackExchangeLogoIcon() {
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
-  const { showError, showInfo, showSuccess } = useToast();
+  const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
   const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) || '';
+  const initialEmail = location.state?.resetEmail || savedEmail;
 
   const [formData, setFormData] = useState({
-    email: savedEmail,
+    email: initialEmail,
     password: '',
   });
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
@@ -264,18 +265,17 @@ export default function LoginPage() {
                   <span>Remember me</span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    showInfo(
-                      'Password recovery is not enabled yet. Please contact an administrator to reset your password.',
-                      'Password Recovery'
-                    )
+                <Link
+                  to="/forgot-password"
+                  state={
+                    formData.email.trim()
+                      ? { email: formData.email.trim().toLowerCase() }
+                      : undefined
                   }
                   className={styles.forgotBtn}
                 >
                   Forgot Password?
-                </button>
+                </Link>
               </div>
 
               <button type="submit" disabled={submitting} className={styles.submitBtn}>

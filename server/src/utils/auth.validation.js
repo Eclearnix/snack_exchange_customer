@@ -99,3 +99,39 @@ export const googleAuthSchema = z
   .refine((data) => Boolean(data.accessToken || data.idToken), {
     message: 'Google authentication token is required',
   });
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address'),
+});
+
+export const verifyResetCodeSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address'),
+  code: z
+    .string({ required_error: 'Verification code is required' })
+    .trim()
+    .regex(/^\d{6}$/, 'Verification code must be a 6-digit number'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address'),
+  code: z
+    .string({ required_error: 'Verification code is required' })
+    .trim()
+    .regex(/^\d{6}$/, 'Verification code must be a 6-digit number'),
+  newPassword: z
+    .string({ required_error: 'New password is required' })
+    .min(6, 'New password must be at least 6 characters')
+    .max(100, 'New password cannot exceed 100 characters'),
+});

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import OwnerInvite from '../models/OwnerInvite.js';
 import User from '../models/User.js';
 import { withDbRetry } from '../config/db.js';
@@ -5,6 +6,23 @@ import { env } from '../config/env.js';
 import { isAuthorizedOwnerUser } from '../middleware/auth.middleware.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signAccessToken } from '../utils/jwt.js';
+import { isSmtpConfigured, sendPasswordResetEmail } from './email.service.js';
+
+const RESET_OTP_TTL_MINUTES = 15;
+const MAX_RESET_OTP_ATTEMPTS = 5;
+
+const hashResetOtp = (email, code) =>
+  crypto
+    .createHash('sha256')
+    .update(`${String(email).trim().toLowerCase()}:${String(code).trim()}:${env.jwtSecret}`)
+    .digest('hex');
+
+const timingSafeEqualHex = (hexA, hexB) => {
+  if (!hexA || !hexB || hexA.length !== hexB.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(Buffer.from(hexA, 'hex'), Buffer.from(hexB, 'hex'));
+};
 
 /**
  * Verify a Google OAuth accessToken or idToken directly with Google endpoints
@@ -377,4 +395,148 @@ export const changeUserPassword = async (userId, { currentPassword, newPassword 
   user.password = newPassword;
   await user.save();
   return { updated: true };
+};
+
+const verifyUserResetCode = async (user, code) => {
+  if (
+    !user ||
+    !user.resetPasswordCodeHash ||
+    !user.resetPasswordExpiresAt ||
+    new Date(user.resetPasswordExpiresAt) < new Date()
+  ) {
+    throw new ApiError(400, 'Verification code is invalid or has expired. Please request a new code.');
+  }
+
+  if ((user.resetPasswordAttempts || 0) >= MAX_RESET_OTP_ATTEMPTS) {
+    user.resetPasswordCodeHash = null;
+    user.resetPasswordExpiresAt = null;
+    user.resetPasswordAttempts = 0;
+    await withDbRetry(() => user.save());
+    throw new ApiError(429, 'Too many invalid code attempts. Please request a new verification code.');
+  }
+
+  const expectedHash = hashResetOtp(user.email, code);
+  if (!timingSafeEqualHex(user.resetPasswordCodeHash, expectedHash)) {
+    const nextAttempts = (user.resetPasswordAttempts || 0) + 1;
+    user.resetPasswordAttempts = nextAttempts;
+    if (nextAttempts >= MAX_RESET_OTP_ATTEMPTS) {
+      user.resetPasswordCodeHash = null;
+      user.resetPasswordExpiresAt = null;
+      user.resetPasswordAttempts = 0;
+    }
+    await withDbRetry(() => user.save());
+    throw new ApiError(400, 'Incorrect verification code. Please check your email and try again.');
+  }
+};
+
+/**
+ * Generate a 6-digit password reset code and send it to the user's email.
+ */
+export const requestPasswordReset = async ({ email }) => {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = await withDbRetry(() =>
+    User.findOne({ email: normalizedEmail }).select(
+      '+resetPasswordCodeHash +resetPasswordExpiresAt +resetPasswordAttempts'
+    )
+  );
+
+  // Do not leak whether an email address is registered when email delivery is active
+  if (!user || user.status !== 'active') {
+    if (!isSmtpConfigured() && env.nodeEnv !== 'production') {
+      throw new ApiError(404, 'No active account found with that email address.');
+    }
+    return {
+      sent: true,
+      emailSent: true,
+      expiresInMinutes: RESET_OTP_TTL_MINUTES,
+    };
+  }
+
+  const otpCode = String(crypto.randomInt(100000, 1000000));
+  user.resetPasswordCodeHash = hashResetOtp(user.email, otpCode);
+  user.resetPasswordExpiresAt = new Date(Date.now() + RESET_OTP_TTL_MINUTES * 60 * 1000);
+  user.resetPasswordAttempts = 0;
+  await withDbRetry(() => user.save());
+
+  const emailResult = await sendPasswordResetEmail({
+    toEmail: user.email,
+    name: user.name,
+    otpCode,
+    expiresMinutes: RESET_OTP_TTL_MINUTES,
+  });
+
+  if (emailResult.sent) {
+    return {
+      sent: true,
+      emailSent: true,
+      expiresInMinutes: RESET_OTP_TTL_MINUTES,
+    };
+  }
+
+  if (!isSmtpConfigured()) {
+    if (env.nodeEnv !== 'production') {
+      console.warn(`[AUTH] SMTP not configured. Password reset code for ${user.email}: ${otpCode}`);
+      return {
+        sent: true,
+        emailSent: false,
+        devCode: otpCode,
+        expiresInMinutes: RESET_OTP_TTL_MINUTES,
+      };
+    }
+
+    user.resetPasswordCodeHash = null;
+    user.resetPasswordExpiresAt = null;
+    user.resetPasswordAttempts = 0;
+    await withDbRetry(() => user.save());
+    throw new ApiError(
+      503,
+      'Email delivery is not configured on the server. Please contact an administrator.'
+    );
+  }
+
+  user.resetPasswordCodeHash = null;
+  user.resetPasswordExpiresAt = null;
+  user.resetPasswordAttempts = 0;
+  await withDbRetry(() => user.save());
+  throw new ApiError(
+    503,
+    emailResult.error || 'Unable to send verification email right now. Please try again shortly.'
+  );
+};
+
+/**
+ * Verify a 6-digit password reset code before allowing the user to submit a new password.
+ */
+export const verifyPasswordResetCode = async ({ email, code }) => {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = await withDbRetry(() =>
+    User.findOne({ email: normalizedEmail }).select(
+      '+resetPasswordCodeHash +resetPasswordExpiresAt +resetPasswordAttempts'
+    )
+  );
+
+  await verifyUserResetCode(user, code);
+  return { verified: true };
+};
+
+/**
+ * Reset the user's password after verifying their 6-digit email code.
+ */
+export const resetPasswordWithCode = async ({ email, code, newPassword }) => {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = await withDbRetry(() =>
+    User.findOne({ email: normalizedEmail }).select(
+      '+password +resetPasswordCodeHash +resetPasswordExpiresAt +resetPasswordAttempts'
+    )
+  );
+
+  await verifyUserResetCode(user, code);
+
+  user.password = newPassword;
+  user.resetPasswordCodeHash = null;
+  user.resetPasswordExpiresAt = null;
+  user.resetPasswordAttempts = 0;
+  await withDbRetry(() => user.save());
+
+  return { reset: true };
 };

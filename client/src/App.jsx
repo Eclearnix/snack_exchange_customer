@@ -8,6 +8,7 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import PublicOnlyRoute from './routes/PublicOnlyRoute';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import CustomerDashboard from './pages/customer/CustomerDashboard';
 import ProductDetailsPage from './pages/customer/ProductDetailsPage';
 import MyOrdersPage from './pages/customer/MyOrdersPage';
@@ -60,6 +61,14 @@ export default function App() {
                 element={
                   <PublicOnlyRoute>
                     <RegisterPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <PublicOnlyRoute>
+                    <ForgotPasswordPage />
                   </PublicOnlyRoute>
                 }
               />

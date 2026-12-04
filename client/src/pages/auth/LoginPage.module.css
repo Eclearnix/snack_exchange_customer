@@ -396,6 +396,7 @@
   font-size: 12px;
   font-weight: 600;
   color: #6d3fe0;
+  text-decoration: none;
   cursor: pointer;
   transition: color 150ms ease;
 }
