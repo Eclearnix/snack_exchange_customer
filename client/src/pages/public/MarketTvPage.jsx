@@ -35,7 +35,8 @@ import {
 
 const DEFAULT_REFRESH_INTERVAL_SEC = 30;
 const SPOTLIGHT_INTERVAL_SEC = 6;
-const SIREN_DURATION_MS = 10000;
+const SIREN_SPOTLIGHT_SEC = 5;
+const SIREN_DURATION_MS = SIREN_SPOTLIGHT_SEC * 1000;
 
 export default function MarketTvPage() {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ export default function MarketTvPage() {
   const [countdown, setCountdown] = useState(DEFAULT_REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [priceBreakAlert, setPriceBreakAlert] = useState(null);
+  const [alertCountdownSec, setAlertCountdownSec] = useState(SIREN_SPOTLIGHT_SEC);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(() => isSirenAudioUnlocked());
   const soundEnabledRef = useRef(true);
@@ -103,6 +105,7 @@ export default function MarketTvPage() {
     clearTimeout(alertTimerRef.current);
     stopLoudSiren();
     setPriceBreakAlert(null);
+    setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
   }, []);
 
   const triggerPriceBreakAlarm = useCallback(
@@ -118,6 +121,7 @@ export default function MarketTvPage() {
         setSpotlightSec(SPOTLIGHT_INTERVAL_SEC);
       }
 
+      setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
       setPriceBreakAlert({
         productId: payload.productId,
         name: payload.name || payload.productName || 'Drink',
@@ -135,6 +139,7 @@ export default function MarketTvPage() {
       alertTimerRef.current = setTimeout(() => {
         stopLoudSiren();
         setPriceBreakAlert(null);
+        setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
       }, SIREN_DURATION_MS);
 
       showInfo(
@@ -144,6 +149,14 @@ export default function MarketTvPage() {
     },
     [showInfo]
   );
+
+  useEffect(() => {
+    if (!priceBreakAlert) return undefined;
+    const intervalId = setInterval(() => {
+      setAlertCountdownSec((prev) => Math.max(1, prev - 1));
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, [priceBreakAlert]);
 
   const handleToggleSound = async () => {
     const unlocked = await unlockSirenAudio();
@@ -382,7 +395,7 @@ export default function MarketTvPage() {
 
   // Auto-cycle spotlight product: Mango -> Orange -> Grapes -> Pineapple -> ...
   useEffect(() => {
-    if (!autoRotate || products.length <= 1) {
+    if (!autoRotate || Boolean(priceBreakAlert) || products.length <= 1) {
       return undefined;
     }
 
@@ -401,7 +414,7 @@ export default function MarketTvPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [autoRotate, products]);
+  }, [autoRotate, priceBreakAlert, products]);
 
   const handleManualSelect = (productId) => {
     setSelectedId(productId);
@@ -453,6 +466,38 @@ export default function MarketTvPage() {
 
   const isAlarmActive = Boolean(priceBreakAlert);
 
+  const alertedProduct = useMemo(() => {
+    if (!priceBreakAlert) return null;
+    const matched =
+      products.find(
+        (p) =>
+          (priceBreakAlert.productId && String(p._id) === String(priceBreakAlert.productId)) ||
+          (priceBreakAlert.name && p.name === priceBreakAlert.name)
+      ) || focusedProduct;
+
+    if (!matched) {
+      return {
+        _id: priceBreakAlert.productId || 'alert-product',
+        name: priceBreakAlert.name || 'Beverage',
+        category: 'Beverage',
+        currentPrice: priceBreakAlert.newPrice ?? 0,
+        delta: priceBreakAlert.delta ?? 0,
+        minPrice: priceBreakAlert.newPrice ?? 0,
+        maxPrice: priceBreakAlert.previousPrice ?? priceBreakAlert.newPrice ?? 0,
+        availableStock: 0,
+        piecesSold: 0,
+        demandState: 'LOW',
+        history: [],
+      };
+    }
+
+    return {
+      ...matched,
+      currentPrice: priceBreakAlert.newPrice ?? matched.currentPrice,
+      delta: priceBreakAlert.delta ?? matched.delta,
+    };
+  }, [priceBreakAlert, products, focusedProduct]);
+
   return (
     <div
       className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col select-none transition-colors duration-200 relative ${
@@ -471,39 +516,172 @@ export default function MarketTvPage() {
         />
       )}
 
-      {/* Flashing Top Price Break Alert Banner */}
-      {priceBreakAlert && (
-        <div className="relative z-50 bg-red-600 border-b-2 border-red-300 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-white text-red-600 animate-bounce shrink-0">
-              <AlertTriangle className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-xs sm:text-sm font-black uppercase tracking-wider">
-                PRICE BREAK ALERT — SIREN ACTIVE
-              </p>
-              <p className="text-xs sm:text-sm font-bold text-red-50">
-                {priceBreakAlert.name}: dropped from{' '}
-                <span className="line-through opacity-80">
-                  {formatINR(priceBreakAlert.previousPrice)}
-                </span>{' '}
-                to{' '}
-                <span className="px-1.5 py-0.5 rounded bg-white text-red-700 font-extrabold font-mono">
-                  {formatINR(priceBreakAlert.newPrice)}
-                </span>
-                {priceBreakAlert.reason ? ` • ${priceBreakAlert.reason}` : ''}
-              </p>
+      {/* Large-Screen 5-Second Siren Spotlight Overlay (Product Image + Analytics) */}
+      {priceBreakAlert && alertedProduct && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${alertedProduct.name} Price Break Siren Spotlight`}
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-slate-950/92 backdrop-blur-md text-white"
+        >
+          {/* Flashing Siren Header */}
+          <div className="shrink-0 bg-red-600 border-b-2 border-red-300 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white text-red-600 animate-bounce shrink-0">
+                <AlertTriangle className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xs sm:text-base font-black uppercase tracking-wider">
+                  PRICE BREAK ALERT — SIREN ACTIVE
+                </p>
+                <p className="text-xs sm:text-sm font-bold text-red-50">
+                  {alertedProduct.name} dropped from{' '}
+                  <span className="line-through opacity-80">
+                    {formatINR(priceBreakAlert.previousPrice)}
+                  </span>{' '}
+                  to{' '}
+                  <span className="px-2 py-0.5 rounded bg-white text-red-700 font-extrabold font-mono">
+                    {formatINR(priceBreakAlert.newPrice)}
+                  </span>
+                  {priceBreakAlert.reason ? ` • ${priceBreakAlert.reason}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/35 border border-white/25 text-xs sm:text-sm font-mono font-bold text-white">
+                TV resumes in{' '}
+                <span className="text-amber-300 font-black">{alertCountdownSec}s</span>
+              </span>
+              <button
+                type="button"
+                onClick={dismissPriceBreakAlert}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+                Back to TV
+              </button>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={dismissPriceBreakAlert}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white cursor-pointer"
-          >
-            <X className="h-3.5 w-3.5" />
-            Stop Siren
-          </button>
+          {/* Large Split Spotlight Body: Product Image (Left) + Analytics Details & Chart (Right) */}
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-6 overflow-hidden">
+            {/* Left Large Product Hero Image */}
+            <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border-2 border-red-400/70 bg-[#0F1928] shadow-2xl min-h-[260px] lg:min-h-0 flex flex-col">
+              <ProductImage
+                src={alertedProduct.image}
+                alt={alertedProduct.name}
+                variant="banner"
+                className="w-full h-full min-h-0 object-cover object-center flex-1"
+              />
+
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600 text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg animate-pulse">
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-white"
+                  style={{ backgroundColor: getBeverageColor(alertedProduct.name) }}
+                />
+                Price Break Spotlight
+              </div>
+
+              <span
+                className={`absolute top-4 right-4 inline-flex items-center px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border shadow-md backdrop-blur-md ${
+                  alertedProduct.availableStock === 0
+                    ? 'bg-red-600/95 text-white border-red-300'
+                    : alertedProduct.isLowStock
+                      ? 'bg-amber-500/95 text-slate-950 border-amber-200'
+                      : 'bg-emerald-600/95 text-white border-emerald-300'
+                }`}
+              >
+                {alertedProduct.availableStock === 0
+                  ? 'Out of Stock'
+                  : alertedProduct.isLowStock
+                    ? 'Low Stock'
+                    : 'In Stock'}
+              </span>
+
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-5 py-4 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-red-300 font-bold">
+                    {alertedProduct.category}
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                    {alertedProduct.name}
+                  </h2>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="block text-xs line-through text-slate-300 font-mono">
+                    {formatINR(priceBreakAlert.previousPrice)}
+                  </span>
+                  <span className="text-3xl sm:text-4xl font-black font-mono text-emerald-400">
+                    {formatINR(priceBreakAlert.newPrice)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Product Analytics Details & Live Price Trend */}
+            <div className="lg:col-span-6 flex flex-col gap-3 min-h-0">
+              {/* Highlighted Price Break & KPI Summary */}
+              <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="rounded-xl bg-[#0B1320] border border-red-500/40 p-3">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                    Offer Price
+                  </span>
+                  <span className="text-xl sm:text-2xl font-black font-mono text-emerald-400">
+                    {formatINR(priceBreakAlert.newPrice)}
+                  </span>
+                  <span className="block text-[11px] font-bold text-red-400 mt-0.5">
+                    {Number(priceBreakAlert.delta || 0) < 0
+                      ? `▼ Save ${formatINR(Math.abs(priceBreakAlert.delta))}`
+                      : `Now Live`}
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-[#0B1320] border border-slate-800 p-3">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                    Bottles Sold
+                  </span>
+                  <span className="text-xl sm:text-2xl font-black font-mono text-white">
+                    {alertedProduct.piecesSold ?? 0}
+                  </span>
+                  <span className="block text-[11px] text-slate-400 mt-0.5">Today&apos;s volume</span>
+                </div>
+
+                <div className="rounded-xl bg-[#0B1320] border border-slate-800 p-3">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                    Stock Left
+                  </span>
+                  <span className="text-xl sm:text-2xl font-black font-mono text-white">
+                    {alertedProduct.availableStock ?? 0}
+                  </span>
+                  <span className="block text-[11px] text-slate-400 mt-0.5">Ready at counter</span>
+                </div>
+
+                <div className="rounded-xl bg-[#0B1320] border border-slate-800 p-3">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                    Demand &amp; Range
+                  </span>
+                  <span className="text-lg sm:text-xl font-black uppercase text-amber-300">
+                    {alertedProduct.demandState || 'NORMAL'}
+                  </span>
+                  <span className="block text-[11px] font-mono text-slate-400 mt-0.5">
+                    {formatINR(alertedProduct.minPrice ?? priceBreakAlert.newPrice)}–
+                    {formatINR(alertedProduct.maxPrice ?? priceBreakAlert.previousPrice)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Product Live Price Analytics Chart */}
+              <div className="flex-1 min-h-[220px]">
+                <SimpleAllDrinksPriceChart
+                  products={[alertedProduct]}
+                  combinedSeries={combinedSeries}
+                  selectedId={alertedProduct._id || ''}
+                  isDay={false}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
