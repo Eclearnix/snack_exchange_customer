@@ -4,6 +4,7 @@ import { Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
+import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { getProducts } from '../../services/product.service';
@@ -21,6 +22,7 @@ export default function CustomerDashboard() {
   const [quantities, setQuantities] = useState({});
   const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
 
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
@@ -235,7 +237,15 @@ export default function CustomerDashboard() {
       title="Counter Beverage Billing"
       description="Increase drink quantities requested by the customer and click BUY NOW once to generate the bill."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setResetModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-bold text-market-red shadow-sm cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            New Day Reset
+          </button>
           <Link
             to="/tv"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm"
@@ -413,6 +423,15 @@ export default function CustomerDashboard() {
             View All Bills
           </button>
         }
+      />
+
+      <NewDayResetModal
+        open={resetModalOpen}
+        onClose={() => setResetModalOpen(false)}
+        onResetComplete={async () => {
+          setQuantities({});
+          await fetchCatalogue({ silent: false });
+        }}
       />
     </DashboardShell>
   );
