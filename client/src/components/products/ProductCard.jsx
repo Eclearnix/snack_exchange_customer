@@ -48,7 +48,7 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
       }`}
     >
       {/* Large Full-Width Product Image Header */}
-      <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-[#FAFAFC] border-b border-[#E5E7EB]">
+      <div className="relative w-full h-48 sm:h-52 overflow-hidden bg-[#FAFAFC] border-b border-[#E5E7EB]">
         <ProductImage
           src={product.image}
           alt={product.name}
@@ -57,13 +57,13 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
         />
 
         {isSelected && (
-          <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#6D3FE0] text-white shadow-sm">
+          <span className="absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#6D3FE0] text-white shadow-sm">
             {qty} Selected
           </span>
         )}
 
         <span
-          className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-sm backdrop-blur-sm ${
+          className={`absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shadow-sm backdrop-blur-sm ${
             isOutOfStock
               ? 'bg-red-50/95 text-red-700 border-red-200'
               : isLowStock
@@ -75,72 +75,60 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
         </span>
       </div>
 
-      {/* Card Body + Counter Stepper */}
-      <div className="p-5 flex-1 flex flex-col justify-between">
+      {/* Compact Details & Counter Stepper */}
+      <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
         <div>
-          {/* Title & Category */}
-          <div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="text-base font-bold text-[#1E1B4B]">{product.name}</h3>
-              <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#F3EEFF] text-[#6D3FE0]">
+          {/* Compact Title & Category */}
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1 min-w-0">
+              <h3 className="text-xs font-extrabold text-[#1E1B4B] truncate">{product.name}</h3>
+              <span className="text-[8px] font-mono font-semibold px-1 py-0.5 rounded bg-[#F3EEFF] text-[#6D3FE0] shrink-0">
                 {ticker}
               </span>
             </div>
-            <p className="text-xs text-[#6B7280] mt-0.5">{product.category}</p>
+            <p className="text-[10px] text-[#6B7280] truncate shrink-0">{product.category}</p>
           </div>
 
-          {/* Description */}
-          <p className="text-xs text-[#6B7280] mt-2.5 line-clamp-2 leading-relaxed">
-            {product.description}
-          </p>
+          {/* Mini Live Market Price Strip */}
+          <div className="mt-1.5 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 py-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold font-mono text-[#1E1B4B]">
+                  {formatINR(product.currentPrice)}
+                </span>
+                <span
+                  className={`text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none ${
+                    DEMAND_BADGE[demandState] || DEMAND_BADGE.NORMAL
+                  }`}
+                >
+                  {demandState}
+                </span>
+              </div>
 
-          {/* Live Market Price Block */}
-          <div className="mt-4 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${
-                  DEMAND_BADGE[demandState] || DEMAND_BADGE.NORMAL
-                }`}
-              >
-                {demandState} DEMAND
-              </span>
-
-              {direction === 'up' ? (
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-emerald-600">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  +{formatINR(delta)}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-medium text-[#6B7280]">
+                  {piecesSold} sold
                 </span>
-              ) : direction === 'down' ? (
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-market-red">
-                  <TrendingDown className="h-3.5 w-3.5" />
-                  {formatINR(delta)}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[#6B7280]">
-                  <Minus className="h-3.5 w-3.5" />
-                  ₹0
-                </span>
-              )}
+                {direction === 'up' ? (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-emerald-600">
+                    <TrendingUp className="h-2.5 w-2.5" />+{formatINR(delta)}
+                  </span>
+                ) : direction === 'down' ? (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-market-red">
+                    <TrendingDown className="h-2.5 w-2.5" />{formatINR(delta)}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#6B7280]">
+                    ₹0
+                  </span>
+                )}
+              </div>
             </div>
 
-            <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
-              {formatINR(product.currentPrice)}
-            </p>
-            <p className="text-[11px] font-medium text-[#6B7280] mt-1">
-              {isOutOfStock
-                ? `${piecesSold} sold • Sold out due to high demand`
-                : isLowStock
-                  ? `${piecesSold} sold • Low stock = High demand`
-                  : demandState === 'HIGH'
-                    ? `${piecesSold} sold • Selling fast right now`
-                    : demandState === 'LOW'
-                      ? `${piecesSold} sold • Plenty in stock`
-                      : `${piecesSold} sold • Steady buying`}
-            </p>
-
-            {/* Price Band Bar */}
-            <div className="mt-3">
-              <div className="h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
+            {/* Thin Price Band Bar */}
+            <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-mono text-[#6B7280]">
+              <span className="shrink-0">{formatINR(product.minPrice)}</span>
+              <div className="h-1 flex-1 rounded-full bg-gray-200 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all ${
                     direction === 'up'
@@ -152,67 +140,58 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[11px] font-mono text-[#6B7280] mt-1.5">
-                <span>Min {formatINR(product.minPrice)}</span>
-                <span>Max {formatINR(product.maxPrice)}</span>
-              </div>
+              <span className="shrink-0">{formatINR(product.maxPrice)}</span>
             </div>
           </div>
         </div>
 
-        {/* Counter Quantity Stepper + Details Link */}
-        <div className="mt-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div
-              className={`inline-flex items-center rounded-xl border ${
-                isSelected
-                  ? 'bg-[#F3EEFF] border-[#6D3FE0]/40'
-                  : 'bg-[#FAFAFC] border-[#E5E7EB]'
-              }`}
+        {/* Single Compact Bottom Row: Stepper + Subtotal + Chart Link */}
+        <div className="flex items-center justify-between gap-1.5">
+          <div
+            className={`inline-flex items-center rounded-lg border ${
+              isSelected
+                ? 'bg-[#F3EEFF] border-[#6D3FE0]/40'
+                : 'bg-[#FAFAFC] border-[#E5E7EB]'
+            }`}
+          >
+            <button
+              type="button"
+              disabled={isOutOfStock || qty <= 0}
+              onClick={() => setSafeQty(qty - 1)}
+              aria-label={`Decrease ${product.name} count`}
+              className="p-1 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
             >
-              <button
-                type="button"
-                disabled={isOutOfStock || qty <= 0}
-                onClick={() => setSafeQty(qty - 1)}
-                aria-label={`Decrease ${product.name} count`}
-                className="p-2.5 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="px-3.5 text-sm font-mono font-extrabold text-[#1E1B4B] min-w-[2.25rem] text-center">
-                {qty}
-              </span>
-              <button
-                type="button"
-                disabled={isOutOfStock || qty >= availableStock}
-                onClick={() => setSafeQty(qty + 1)}
-                aria-label={`Increase ${product.name} count`}
-                className="p-2.5 text-[#6D3FE0] hover:text-[#5B2BD6] disabled:opacity-40 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="text-right">
-              <span className="block text-[10px] uppercase tracking-wider text-[#6B7280] font-semibold">
-                Subtotal
-              </span>
-              <strong
-                className={`text-sm font-mono font-extrabold ${
-                  isSelected ? 'text-[#6D3FE0]' : 'text-[#1E1B4B]'
-                }`}
-              >
-                {formatINR(product.currentPrice * qty)}
-              </strong>
-            </div>
+              <Minus className="h-3 w-3" />
+            </button>
+            <span className="px-2 text-xs font-mono font-extrabold text-[#1E1B4B] min-w-[1.5rem] text-center">
+              {qty}
+            </span>
+            <button
+              type="button"
+              disabled={isOutOfStock || qty >= availableStock}
+              onClick={() => setSafeQty(qty + 1)}
+              aria-label={`Increase ${product.name} count`}
+              className="p-1 text-[#6D3FE0] hover:text-[#5B2BD6] disabled:opacity-40 cursor-pointer"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
           </div>
+
+          <span
+            className={`text-[11px] font-mono font-extrabold ${
+              isSelected ? 'text-[#6D3FE0]' : 'text-[#1E1B4B]'
+            }`}
+          >
+            {formatINR(product.currentPrice * qty)}
+          </span>
 
           <Link
             to={`/customer/products/${product._id}`}
-            className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-[#FAFAFC] hover:bg-gray-100 text-[#6B7280] hover:text-[#1E1B4B] border border-[#E5E7EB] px-3 py-1.5 text-[11px] font-semibold transition-colors"
+            title="View Price Chart & Details"
+            className="inline-flex items-center gap-0.5 rounded-lg bg-[#FAFAFC] hover:bg-gray-100 text-[#6B7280] hover:text-[#1E1B4B] border border-[#E5E7EB] px-2 py-1 text-[10px] font-semibold transition-colors shrink-0"
           >
-            View Price Chart &amp; Details
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            Chart
+            <ArrowUpRight className="h-2.5 w-2.5" />
           </Link>
         </div>
       </div>

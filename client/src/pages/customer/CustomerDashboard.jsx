@@ -314,7 +314,7 @@ export default function CustomerDashboard() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product._id}
@@ -327,7 +327,7 @@ export default function CustomerDashboard() {
       )}
 
       {/* Sticky Counter BUY NOW Bar */}
-      <div className="sticky bottom-4 z-30 mt-6">
+      <div className="sticky bottom-3 z-30 mt-4">
         <div
           className={`rounded-2xl border-2 px-4 sm:px-6 py-4 shadow-xl backdrop-blur-md transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${
             selectedItems.length > 0
