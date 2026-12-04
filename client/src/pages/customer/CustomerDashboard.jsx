@@ -45,7 +45,7 @@ export default function CustomerDashboard() {
   useEffect(() => {
     fetchCatalogue();
     if (socketConnected) return undefined;
-    const fallbackPoll = setInterval(() => fetchCatalogue({ silent: true }), 20000);
+    const fallbackPoll = setInterval(() => fetchCatalogue({ silent: true }), 5000);
     return () => clearInterval(fallbackPoll);
   }, [fetchCatalogue, socketConnected]);
 

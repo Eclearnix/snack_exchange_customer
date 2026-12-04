@@ -76,7 +76,7 @@ const ACTION_COPY = {
 };
 
 export default function CounterStockPage() {
-  const { socket, allowCounterProductManipulation } = useSocket();
+  const { socket, connected, allowCounterProductManipulation } = useSocket();
   const { showError, showSuccess } = useToast();
 
   const [items, setItems] = useState([]);
@@ -125,11 +125,23 @@ export default function CounterStockPage() {
     const handleSync = () => loadInventory({ silent: true });
     socket.on('inventoryUpdated', handleSync);
     socket.on('newOrder', handleSync);
+    socket.on('orderStatusUpdated', handleSync);
+    socket.on('shopDataReset', handleSync);
     return () => {
       socket.off('inventoryUpdated', handleSync);
       socket.off('newOrder', handleSync);
+      socket.off('orderStatusUpdated', handleSync);
+      socket.off('shopDataReset', handleSync);
     };
   }, [socket, allowCounterProductManipulation, loadInventory]);
+
+  useEffect(() => {
+    if (connected || !allowCounterProductManipulation) return undefined;
+    const timer = setInterval(() => {
+      loadInventory({ silent: true });
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [connected, allowCounterProductManipulation, loadInventory]);
 
   const summary = useMemo(() => {
     let available = 0;
