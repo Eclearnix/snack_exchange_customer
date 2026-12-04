@@ -81,15 +81,19 @@ export const updateProfileSchema = z
     message: 'Provide name or phone to update',
   });
 
-export const changePasswordSchema = z.object({
-  currentPassword: z
-    .string({ required_error: 'Current password is required' })
-    .min(1, 'Current password is required'),
-  newPassword: z
-    .string({ required_error: 'New password is required' })
-    .min(6, 'New password must be at least 6 characters')
-    .max(100, 'New password cannot exceed 100 characters'),
-});
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().optional().default(''),
+    newPassword: z
+      .string({ required_error: 'New password is required' })
+      .min(6, 'New password must be at least 6 characters')
+      .max(100, 'New password cannot exceed 100 characters'),
+    accessToken: z.string().trim().min(10).optional(),
+    idToken: z.string().trim().min(10).optional(),
+  })
+  .refine((data) => Boolean(data.currentPassword || data.accessToken || data.idToken), {
+    message: 'Provide your current password or verify with Google',
+  });
 
 export const googleAuthSchema = z
   .object({

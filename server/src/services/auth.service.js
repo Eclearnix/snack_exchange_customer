@@ -368,18 +368,41 @@ export const authenticateWithGoogle = async ({ accessToken, idToken }) => {
 };
 
 /**
- * Change authenticated user's password after verifying current password.
+ * Change or set an authenticated user's local password after verifying either their
+ * current password or a fresh Google OAuth token matching this account's email.
  */
-export const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
+export const changeUserPassword = async (
+  userId,
+  { currentPassword, newPassword, accessToken, idToken }
+) => {
   const user = await User.findById(userId).select('+password');
   if (!user) {
     throw new ApiError(404, 'User not found.');
   }
 
+  if (accessToken || idToken) {
+    const googleProfile = await verifyGoogleToken({ accessToken, idToken });
+    const emailMatches = googleProfile.email === user.email;
+    const googleIdMatches = user.googleId && user.googleId === googleProfile.googleId;
+    if (!emailMatches && !googleIdMatches) {
+      throw new ApiError(
+        403,
+        `Google verification email (${googleProfile.email}) does not match your account (${user.email}).`
+      );
+    }
+
+    if (!user.googleId) {
+      user.googleId = googleProfile.googleId;
+    }
+    user.password = newPassword;
+    await user.save();
+    return { updated: true };
+  }
+
   if (!user.password) {
     throw new ApiError(
       400,
-      'This account uses Google Sign-In and does not have a local password to change.'
+      'This account does not have a local password yet. Click "Verify with Google & Set Password" to set one.'
     );
   }
 
