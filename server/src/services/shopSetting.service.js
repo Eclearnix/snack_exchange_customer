@@ -6,18 +6,39 @@ export const DEFAULT_TV_SYNC_INTERVAL_SEC = 30;
 export const MIN_TV_SYNC_INTERVAL_SEC = 5;
 export const MAX_TV_SYNC_INTERVAL_SEC = 3600;
 
-export const normalizeSyncIntervalSec = (value) => {
+export const DEFAULT_SIREN_ALERT_DURATION_SEC = 5;
+export const MIN_SIREN_ALERT_DURATION_SEC = 2;
+export const MAX_SIREN_ALERT_DURATION_SEC = 120;
+
+const clampSettingSeconds = (value, fallback, min, max) => {
   const num = Math.round(Number(value));
   if (!Number.isFinite(num) || num <= 0) {
-    return DEFAULT_TV_SYNC_INTERVAL_SEC;
+    return fallback;
   }
-  return Math.min(MAX_TV_SYNC_INTERVAL_SEC, Math.max(MIN_TV_SYNC_INTERVAL_SEC, num));
+  return Math.min(max, Math.max(min, num));
 };
+
+export const normalizeSyncIntervalSec = (value) =>
+  clampSettingSeconds(
+    value,
+    DEFAULT_TV_SYNC_INTERVAL_SEC,
+    MIN_TV_SYNC_INTERVAL_SEC,
+    MAX_TV_SYNC_INTERVAL_SEC
+  );
+
+export const normalizeSirenAlertDurationSec = (value) =>
+  clampSettingSeconds(
+    value,
+    DEFAULT_SIREN_ALERT_DURATION_SEC,
+    MIN_SIREN_ALERT_DURATION_SEC,
+    MAX_SIREN_ALERT_DURATION_SEC
+  );
 
 const emitSettingsPayload = (settings) => {
   emitShopSettingsUpdated({
     allowCounterProductManipulation: Boolean(settings.allowCounterProductManipulation),
     tvSyncIntervalSec: normalizeSyncIntervalSec(settings.tvSyncIntervalSec),
+    sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings.sirenAlertDurationSec),
     updatedAt: settings.updatedAt || new Date().toISOString(),
   });
 };
@@ -34,6 +55,7 @@ export const getShopSettings = async () => {
           key: 'global',
           allowCounterProductManipulation: false,
           tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC,
+          sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC,
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -45,7 +67,7 @@ export const getShopSettings = async () => {
  * Update shop-wide permissions controlled by the Primary Shop Owner.
  */
 export const updateShopSettings = async (
-  { allowCounterProductManipulation, tvSyncIntervalSec },
+  { allowCounterProductManipulation, tvSyncIntervalSec, sirenAlertDurationSec },
   userId
 ) => {
   const setFields = {
@@ -56,6 +78,9 @@ export const updateShopSettings = async (
   }
   if (tvSyncIntervalSec !== undefined) {
     setFields.tvSyncIntervalSec = normalizeSyncIntervalSec(tvSyncIntervalSec);
+  }
+  if (sirenAlertDurationSec !== undefined) {
+    setFields.sirenAlertDurationSec = normalizeSirenAlertDurationSec(sirenAlertDurationSec);
   }
 
   const settings = await withDbRetry(() =>
@@ -74,22 +99,19 @@ export const updateShopSettings = async (
   return settings;
 };
 
-/**
- * Update the TV display sync interval manually (Counter Person / Owner / Admin).
- */
-export const updateTvSyncInterval = async ({ tvSyncIntervalSec }, userId) => {
-  const normalized = normalizeSyncIntervalSec(tvSyncIntervalSec);
+const updateTimingField = async ({ fieldName, value, setOnInsertDefaults }, userId) => {
   const settings = await withDbRetry(() =>
     ShopSetting.findOneAndUpdate(
       { key: 'global' },
       {
         $set: {
-          tvSyncIntervalSec: normalized,
+          [fieldName]: value,
           updatedBy: userId || null,
         },
         $setOnInsert: {
           key: 'global',
           allowCounterProductManipulation: false,
+          ...setOnInsertDefaults,
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -100,3 +122,29 @@ export const updateTvSyncInterval = async ({ tvSyncIntervalSec }, userId) => {
 
   return settings;
 };
+
+/**
+ * Update the TV display sync interval manually (Counter Person / Owner / Admin).
+ */
+export const updateTvSyncInterval = async ({ tvSyncIntervalSec }, userId) =>
+  updateTimingField(
+    {
+      fieldName: 'tvSyncIntervalSec',
+      value: normalizeSyncIntervalSec(tvSyncIntervalSec),
+      setOnInsertDefaults: { sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC },
+    },
+    userId
+  );
+
+/**
+ * Update the siren price-break alert display duration manually (Counter Person / Owner / Admin).
+ */
+export const updateSirenAlertDuration = async ({ sirenAlertDurationSec }, userId) =>
+  updateTimingField(
+    {
+      fieldName: 'sirenAlertDurationSec',
+      value: normalizeSirenAlertDurationSec(sirenAlertDurationSec),
+      setOnInsertDefaults: { tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC },
+    },
+    userId
+  );

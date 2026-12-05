@@ -16,6 +16,10 @@ export const updateTvSyncInterval = (payload) => {
   return api.patch('/settings/sync-interval', payload);
 };
 
+export const updateSirenAlertDuration = (payload) => {
+  return api.patch('/settings/siren-duration', payload);
+};
+
 export const getManageableProducts = () => {
   return api.get('/products', { params: { includeInactive: true } });
 };

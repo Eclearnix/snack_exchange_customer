@@ -8,10 +8,14 @@ import {
 import { validateBody } from '../middleware/validate.middleware.js';
 import {
   getShopSettings,
+  MAX_SIREN_ALERT_DURATION_SEC,
   MAX_TV_SYNC_INTERVAL_SEC,
+  MIN_SIREN_ALERT_DURATION_SEC,
   MIN_TV_SYNC_INTERVAL_SEC,
+  normalizeSirenAlertDurationSec,
   normalizeSyncIntervalSec,
   updateShopSettings,
+  updateSirenAlertDuration,
   updateTvSyncInterval,
 } from '../services/shopSetting.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
@@ -29,11 +33,29 @@ const syncIntervalSchema = z.object({
     .max(MAX_TV_SYNC_INTERVAL_SEC, `Sync time cannot exceed ${MAX_TV_SYNC_INTERVAL_SEC} seconds`),
 });
 
+const sirenDurationSchema = z.object({
+  sirenAlertDurationSec: z.coerce
+    .number({
+      required_error: 'Siren alert duration in seconds is required',
+      invalid_type_error: 'Siren alert duration must be a number',
+    })
+    .int('Siren alert duration must be a whole number of seconds')
+    .min(
+      MIN_SIREN_ALERT_DURATION_SEC,
+      `Siren alert duration must be at least ${MIN_SIREN_ALERT_DURATION_SEC} seconds`
+    )
+    .max(
+      MAX_SIREN_ALERT_DURATION_SEC,
+      `Siren alert duration cannot exceed ${MAX_SIREN_ALERT_DURATION_SEC} seconds`
+    ),
+});
+
 const updateSettingsSchema = z.object({
   allowCounterProductManipulation: z.boolean({
     required_error: 'allowCounterProductManipulation boolean is required',
   }),
   tvSyncIntervalSec: syncIntervalSchema.shape.tvSyncIntervalSec.optional(),
+  sirenAlertDurationSec: sirenDurationSchema.shape.sirenAlertDurationSec.optional(),
 });
 
 router.get('/public', async (_req, res, next) => {
@@ -44,6 +66,7 @@ router.get('/public', async (_req, res, next) => {
       message: 'Public shop settings retrieved successfully',
       data: {
         tvSyncIntervalSec: normalizeSyncIntervalSec(settings?.tvSyncIntervalSec),
+        sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings?.sirenAlertDurationSec),
       },
     });
   } catch (error) {
@@ -76,6 +99,24 @@ router.patch(
       return sendSuccess(res, {
         statusCode: 200,
         message: `TV display sync time updated to ${settings.tvSyncIntervalSec} seconds.`,
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+router.patch(
+  '/siren-duration',
+  authorizeRoles('customer', 'owner', 'admin'),
+  validateBody(sirenDurationSchema),
+  async (req, res, next) => {
+    try {
+      const settings = await updateSirenAlertDuration(req.body, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: `Siren price-break display time updated to ${settings.sirenAlertDurationSec} seconds.`,
         data: { settings },
       });
     } catch (error) {

@@ -18,6 +18,12 @@ const shopSettingSchema = new mongoose.Schema(
       min: 5,
       max: 3600,
     },
+    sirenAlertDurationSec: {
+      type: Number,
+      default: 5,
+      min: 2,
+      max: 120,
+    },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

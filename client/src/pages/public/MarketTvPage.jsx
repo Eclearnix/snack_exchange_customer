@@ -35,8 +35,7 @@ import {
 
 const DEFAULT_REFRESH_INTERVAL_SEC = 30;
 const SPOTLIGHT_INTERVAL_SEC = 6;
-const SIREN_SPOTLIGHT_SEC = 5;
-const SIREN_DURATION_MS = SIREN_SPOTLIGHT_SEC * 1000;
+const DEFAULT_SIREN_SPOTLIGHT_SEC = 5;
 
 export default function MarketTvPage() {
   const navigate = useNavigate();
@@ -49,10 +48,11 @@ export default function MarketTvPage() {
   const [spotlightSec, setSpotlightSec] = useState(SPOTLIGHT_INTERVAL_SEC);
   const [loading, setLoading] = useState(true);
   const syncIntervalRef = useRef(DEFAULT_REFRESH_INTERVAL_SEC);
+  const sirenDurationRef = useRef(DEFAULT_SIREN_SPOTLIGHT_SEC);
   const [countdown, setCountdown] = useState(DEFAULT_REFRESH_INTERVAL_SEC);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [priceBreakAlert, setPriceBreakAlert] = useState(null);
-  const [alertCountdownSec, setAlertCountdownSec] = useState(SIREN_SPOTLIGHT_SEC);
+  const [alertCountdownSec, setAlertCountdownSec] = useState(DEFAULT_SIREN_SPOTLIGHT_SEC);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(() => isSirenAudioUnlocked());
   const soundEnabledRef = useRef(true);
@@ -105,7 +105,7 @@ export default function MarketTvPage() {
     clearTimeout(alertTimerRef.current);
     stopLoudSiren();
     setPriceBreakAlert(null);
-    setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
+    setAlertCountdownSec(sirenDurationRef.current);
   }, []);
 
   const triggerPriceBreakAlarm = useCallback(
@@ -121,7 +121,10 @@ export default function MarketTvPage() {
         setSpotlightSec(SPOTLIGHT_INTERVAL_SEC);
       }
 
-      setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
+      const activeSirenSec = sirenDurationRef.current;
+      const activeSirenMs = activeSirenSec * 1000;
+
+      setAlertCountdownSec(activeSirenSec);
       setPriceBreakAlert({
         productId: payload.productId,
         name: payload.name || payload.productName || 'Drink',
@@ -133,14 +136,14 @@ export default function MarketTvPage() {
 
       clearTimeout(alertTimerRef.current);
       if (soundEnabledRef.current) {
-        playLoudSiren(SIREN_DURATION_MS);
+        playLoudSiren(activeSirenMs);
       }
 
       alertTimerRef.current = setTimeout(() => {
         stopLoudSiren();
         setPriceBreakAlert(null);
-        setAlertCountdownSec(SIREN_SPOTLIGHT_SEC);
-      }, SIREN_DURATION_MS);
+        setAlertCountdownSec(sirenDurationRef.current);
+      }, activeSirenMs);
 
       showInfo(
         `${payload.name || payload.productName}: ${formatINR(payload.previousPrice)} → ${formatINR(payload.newPrice)}`,
@@ -182,6 +185,10 @@ export default function MarketTvPage() {
       const nextSyncSec = Number(data?.syncIntervalSec);
       if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
         syncIntervalRef.current = nextSyncSec;
+      }
+      const nextSirenSec = Number(data?.sirenAlertDurationSec);
+      if (Number.isFinite(nextSirenSec) && nextSirenSec >= 2) {
+        sirenDurationRef.current = nextSirenSec;
       }
       setOverview(data);
       setSelectedId((curr) =>
@@ -353,6 +360,10 @@ export default function MarketTvPage() {
       if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
         syncIntervalRef.current = nextSyncSec;
         setCountdown(nextSyncSec);
+      }
+      const nextSirenSec = Number(payload?.sirenAlertDurationSec);
+      if (Number.isFinite(nextSirenSec) && nextSirenSec >= 2) {
+        sirenDurationRef.current = nextSirenSec;
       }
     };
 

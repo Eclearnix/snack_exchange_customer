@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Clock, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
+import { BellRing, Clock, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
-import { getProducts, updateTvSyncInterval } from '../../services/product.service';
+import {
+  getProducts,
+  updateSirenAlertDuration,
+  updateTvSyncInterval,
+} from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
 export default function CustomerDashboard() {
   const navigate = useNavigate();
-  const { socket, connected: socketConnected, tvSyncIntervalSec, refreshShopSettings } = useSocket();
+  const {
+    socket,
+    connected: socketConnected,
+    tvSyncIntervalSec,
+    sirenAlertDurationSec,
+    refreshShopSettings,
+  } = useSocket();
   const { showError, showInfo, showSuccess } = useToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,12 +35,22 @@ export default function CustomerDashboard() {
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [syncSecondsInput, setSyncSecondsInput] = useState(String(tvSyncIntervalSec || 30));
   const [savingSync, setSavingSync] = useState(false);
+  const [sirenSecondsInput, setSirenSecondsInput] = useState(
+    String(sirenAlertDurationSec || 5)
+  );
+  const [savingSirenTime, setSavingSirenTime] = useState(false);
 
   useEffect(() => {
     if (Number.isFinite(Number(tvSyncIntervalSec)) && Number(tvSyncIntervalSec) >= 5) {
       setSyncSecondsInput(String(tvSyncIntervalSec));
     }
   }, [tvSyncIntervalSec]);
+
+  useEffect(() => {
+    if (Number.isFinite(Number(sirenAlertDurationSec)) && Number(sirenAlertDurationSec) >= 2) {
+      setSirenSecondsInput(String(sirenAlertDurationSec));
+    }
+  }, [sirenAlertDurationSec]);
 
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
@@ -242,6 +262,32 @@ export default function CustomerDashboard() {
     }
   };
 
+  const handleSaveSirenDuration = async (e) => {
+    e.preventDefault();
+    const parsed = Math.round(Number(sirenSecondsInput));
+    if (!Number.isFinite(parsed) || parsed < 2 || parsed > 120) {
+      showError(
+        'Please enter a siren alert display time between 2 and 120 seconds.',
+        'Invalid Siren Time'
+      );
+      return;
+    }
+
+    setSavingSirenTime(true);
+    try {
+      await updateSirenAlertDuration({ sirenAlertDurationSec: parsed });
+      await refreshShopSettings();
+      showSuccess(
+        `Siren product spotlight duration updated to ${parsed} seconds.`,
+        'Siren Timing Updated'
+      );
+    } catch (err) {
+      showError(err.message || 'Unable to update siren display timing.', 'Update Failed');
+    } finally {
+      setSavingSirenTime(false);
+    }
+  };
+
   const categories = useMemo(() => {
     const unique = new Set(products.map((p) => p.category).filter(Boolean));
     return ['All', ...Array.from(unique)];
@@ -296,6 +342,38 @@ export default function CustomerDashboard() {
               className="px-2.5 py-1 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
             >
               {savingSync ? '...' : 'Apply'}
+            </button>
+          </form>
+          <form
+            onSubmit={handleSaveSirenDuration}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
+            title="Set how many seconds the siren price-break product spotlight stays on screen (2–120 seconds)"
+          >
+            <BellRing className="h-3.5 w-3.5 text-red-500 shrink-0" />
+            <label
+              htmlFor="counter-siren-seconds"
+              className="text-xs font-semibold text-[#6B7280] whitespace-nowrap"
+            >
+              Siren Time
+            </label>
+            <input
+              id="counter-siren-seconds"
+              type="number"
+              min={2}
+              max={120}
+              step={1}
+              value={sirenSecondsInput}
+              onChange={(e) => setSirenSecondsInput(e.target.value)}
+              className="w-14 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#1E1B4B] text-center"
+              aria-label="Siren alert duration in seconds"
+            />
+            <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
+            <button
+              type="submit"
+              disabled={savingSirenTime}
+              className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {savingSirenTime ? '...' : 'Apply'}
             </button>
           </form>
           <button

@@ -25,11 +25,13 @@ export function SocketProvider({ children }) {
   const [connectionStatus, setConnectionStatus] = useState('connecting');
   const [allowCounterProductManipulation, setAllowCounterProductManipulation] = useState(false);
   const [tvSyncIntervalSec, setTvSyncIntervalSec] = useState(30);
+  const [sirenAlertDurationSec, setSirenAlertDurationSec] = useState(5);
 
   const refreshShopSettings = useCallback(async () => {
     if (!isAuthenticated || !token) {
       setAllowCounterProductManipulation(false);
       setTvSyncIntervalSec(30);
+      setSirenAlertDurationSec(5);
       return;
     }
     try {
@@ -39,6 +41,10 @@ export function SocketProvider({ children }) {
       const nextSyncSec = Number(settings?.tvSyncIntervalSec);
       if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
         setTvSyncIntervalSec(nextSyncSec);
+      }
+      const nextSirenSec = Number(settings?.sirenAlertDurationSec);
+      if (Number.isFinite(nextSirenSec) && nextSirenSec >= 2) {
+        setSirenAlertDurationSec(nextSirenSec);
       }
     } catch {
       // Ignore transient read errors
@@ -139,6 +145,12 @@ export function SocketProvider({ children }) {
           setTvSyncIntervalSec(nextSyncSec);
         }
       }
+      if (payload?.sirenAlertDurationSec !== undefined) {
+        const nextSirenSec = Number(payload.sirenAlertDurationSec);
+        if (Number.isFinite(nextSirenSec) && nextSirenSec >= 2) {
+          setSirenAlertDurationSec(nextSirenSec);
+        }
+      }
     });
 
     setSocket(client);
@@ -166,6 +178,7 @@ export function SocketProvider({ children }) {
       connectionStatus,
       allowCounterProductManipulation,
       tvSyncIntervalSec,
+      sirenAlertDurationSec,
       refreshShopSettings,
     }),
     [
@@ -175,6 +188,7 @@ export function SocketProvider({ children }) {
       connectionStatus,
       allowCounterProductManipulation,
       tvSyncIntervalSec,
+      sirenAlertDurationSec,
       refreshShopSettings,
     ]
   );

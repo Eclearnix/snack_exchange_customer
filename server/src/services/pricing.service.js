@@ -8,7 +8,11 @@ import Product from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { evaluateProductDemand } from './demand.service.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
-import { getShopSettings, normalizeSyncIntervalSec } from './shopSetting.service.js';
+import {
+  getShopSettings,
+  normalizeSirenAlertDurationSec,
+  normalizeSyncIntervalSec,
+} from './shopSetting.service.js';
 import { emitPriceBreakTriggered, emitPriceUpdated } from '../sockets/socket.js';
 
 const ensureValidObjectId = (id) => {
@@ -582,6 +586,9 @@ export const getCombinedMarketOverview = async (limit = 40) => {
     getShopSettings().catch(() => null),
   ]);
   const syncIntervalSec = normalizeSyncIntervalSec(shopSettings?.tvSyncIntervalSec);
+  const sirenAlertDurationSec = normalizeSirenAlertDurationSec(
+    shopSettings?.sirenAlertDurationSec
+  );
 
   if (activeProducts.length === 0) {
     return {
@@ -589,6 +596,7 @@ export const getCombinedMarketOverview = async (limit = 40) => {
       combinedSeries: [],
       recentMovements: [],
       syncIntervalSec,
+      sirenAlertDurationSec,
       generatedAt: new Date().toISOString(),
     };
   }
@@ -719,6 +727,7 @@ export const getCombinedMarketOverview = async (limit = 40) => {
     combinedSeries,
     recentMovements,
     syncIntervalSec,
+    sirenAlertDurationSec,
     generatedAt: new Date().toISOString(),
   };
 };
