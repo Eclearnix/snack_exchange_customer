@@ -363,7 +363,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
 
   return (
     <div
-      className={`border rounded-lg p-3 flex flex-col justify-between h-full min-h-0 transition-colors ${
+      className={`border rounded-lg p-2.5 flex flex-col justify-between h-full min-h-0 overflow-hidden transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
@@ -393,8 +393,8 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-2 mt-2">
-          <span className={`text-2xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1">
+          <span className={`text-xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
             {formatINR(product.currentPrice)}
           </span>
           <span
@@ -433,7 +433,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
 
         {/* Simple Price Range Bar (Lowest to Highest) */}
         <div
-          className={`mt-2.5 border rounded-md p-2 ${
+          className={`mt-1.5 border rounded-md p-1.5 ${
             isDay ? 'bg-slate-50 border-slate-200' : 'bg-[#0F1928] border-slate-800'
           }`}
         >
@@ -451,7 +451,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
       </div>
 
       {/* Clean Single Area Chart */}
-      <div className="w-full flex-1 min-h-[70px] mt-1.5">
+      <div className="w-full flex-1 min-h-0 mt-1 overflow-hidden">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
             <defs>
@@ -514,7 +514,7 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
 
   return (
     <div
-      className={`border rounded-lg p-3 flex flex-col justify-between h-full min-h-0 transition-colors ${
+      className={`border rounded-lg p-2.5 flex flex-col justify-between h-full min-h-0 overflow-hidden transition-colors ${
         isDay ? 'bg-white border-slate-200 shadow-sm' : 'bg-[#0B1320] border-slate-800/90'
       }`}
     >
@@ -534,7 +534,7 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
         </div>
       </div>
 
-      <div className="w-full flex-1 min-h-[70px] mt-1.5">
+      <div className="w-full flex-1 min-h-0 mt-1 overflow-hidden">
         {data.length === 0 ? (
           <div className={`h-full flex items-center justify-center text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             No sales data yet.

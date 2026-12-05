@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   Moon,
   Pause,
   Play,
+  QrCode,
   Sun,
   Volume2,
   VolumeX,
@@ -16,6 +17,7 @@ import {
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
 import ProductImage from '../../components/products/ProductImage';
+import LiveTvQrModal, { LiveTvQrBadge } from '../../components/common/LiveTvQrModal';
 import {
   SimpleAllDrinksPriceChart,
   SimpleBottlesSoldChart,
@@ -53,12 +55,16 @@ export default function MarketTvPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [priceBreakAlert, setPriceBreakAlert] = useState(null);
   const [alertCountdownSec, setAlertCountdownSec] = useState(DEFAULT_SIREN_SPOTLIGHT_SEC);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(() => isSirenAudioUnlocked());
   const soundEnabledRef = useRef(true);
   const seenBreakKeysRef = useRef(new Set());
   const initialPollDoneRef = useRef(false);
   const alertTimerRef = useRef(null);
+  const isFetchingRef = useRef(false);
+  const hasLoadedOverviewRef = useRef(false);
+  const consecutiveErrorsRef = useRef(0);
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('tvTheme') || 'night';
@@ -179,9 +185,15 @@ export default function MarketTvPage() {
   };
 
   const loadMarket = useCallback(async () => {
+    if (isFetchingRef.current) {
+      return;
+    }
+    isFetchingRef.current = true;
     try {
       const response = await getMarketOverview(40);
       const data = response.data;
+      hasLoadedOverviewRef.current = true;
+      consecutiveErrorsRef.current = 0;
       const nextSyncSec = Number(data?.syncIntervalSec);
       if (Number.isFinite(nextSyncSec) && nextSyncSec >= 5) {
         syncIntervalRef.current = nextSyncSec;
@@ -227,8 +239,12 @@ export default function MarketTvPage() {
         }
       }
     } catch (err) {
-      showError(err.message, 'TV Feed Error');
+      consecutiveErrorsRef.current += 1;
+      if (!hasLoadedOverviewRef.current || consecutiveErrorsRef.current >= 2) {
+        showError(err.message, 'TV Feed Error');
+      }
     } finally {
+      isFetchingRef.current = false;
       setLoading(false);
       setCountdown(syncIntervalRef.current);
     }
@@ -827,6 +843,19 @@ export default function MarketTvPage() {
 
           <button
             type="button"
+            onClick={() => setQrModalOpen(true)}
+            title="Show Large Live TV QR Code for Mobile"
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+              isDay
+                ? 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
+                : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-200'
+            }`}
+          >
+            <QrCode className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <span className="hidden md:inline">Mobile QR</span>
+          </button>
+          <button
+            type="button"
             onClick={toggleFullscreen}
             title="Fullscreen TV Mode"
             className={`p-1.5 rounded border cursor-pointer transition-colors ${
@@ -837,12 +866,6 @@ export default function MarketTvPage() {
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
-          <Link
-            to="/login"
-            className="px-3.5 py-1.5 rounded bg-[#6D3FE0] hover:bg-[#5B2BD6] text-xs font-bold text-white"
-          >
-            Order on Mobile
-          </Link>
         </div>
       </header>
 
@@ -1324,7 +1347,7 @@ export default function MarketTvPage() {
 
                     {/* Clean Synced Drink Info Footer */}
                     <div
-                      className={`shrink-0 px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3 ${
+                      className={`shrink-0 px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-3 ${
                         isDay ? 'bg-white border-slate-200' : 'bg-[#0B1320] border-slate-800'
                       }`}
                     >
@@ -1337,36 +1360,43 @@ export default function MarketTvPage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className={`text-2xl xl:text-3xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
-                          {formatINR(focusedProduct.currentPrice)}
-                        </span>
-                        {(() => {
-                          const delta = Number(focusedProduct.delta || 0);
-                          return (
-                            <span
-                              className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                                delta > 0
-                                  ? isDay
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-emerald-500/15 text-[#22C55E]'
-                                  : delta < 0
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-center gap-2">
+                          <span className={`text-2xl xl:text-3xl font-extrabold font-mono ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                            {formatINR(focusedProduct.currentPrice)}
+                          </span>
+                          {(() => {
+                            const delta = Number(focusedProduct.delta || 0);
+                            return (
+                              <span
+                                className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                                  delta > 0
                                     ? isDay
-                                      ? 'bg-red-50 text-red-600'
-                                      : 'bg-red-500/15 text-[#EF4444]'
-                                    : isDay
-                                      ? 'bg-slate-100 text-slate-600'
-                                      : 'bg-slate-800 text-slate-300'
-                              }`}
-                            >
-                              {delta > 0
-                                ? `▲ Up ₹${delta}`
-                                : delta < 0
-                                  ? `▼ Save ₹${Math.abs(delta)}!`
-                                  : 'Normal Price'}
-                            </span>
-                          );
-                        })()}
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-emerald-500/15 text-[#22C55E]'
+                                    : delta < 0
+                                      ? isDay
+                                        ? 'bg-red-50 text-red-600'
+                                        : 'bg-red-500/15 text-[#EF4444]'
+                                      : isDay
+                                        ? 'bg-slate-100 text-slate-600'
+                                        : 'bg-slate-800 text-slate-300'
+                                }`}
+                              >
+                                {delta > 0
+                                  ? `▲ Up ₹${delta}`
+                                  : delta < 0
+                                    ? `▼ Save ₹${Math.abs(delta)}!`
+                                    : 'Normal Price'}
+                              </span>
+                            );
+                          })()}
+                        </div>
+
+                        <LiveTvQrBadge
+                          onOpenModal={() => setQrModalOpen(true)}
+                          isDay={isDay}
+                        />
                       </div>
                     </div>
                   </div>
@@ -1406,6 +1436,8 @@ export default function MarketTvPage() {
           </footer>
         </div>
       </div>
+
+      <LiveTvQrModal isOpen={qrModalOpen} onClose={() => setQrModalOpen(false)} />
     </div>
   );
 }

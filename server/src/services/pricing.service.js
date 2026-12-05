@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import '../models/User.js';
+import { withDbRetry } from '../config/db.js';
 import DemandEvent from '../models/DemandEvent.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
@@ -582,7 +583,7 @@ export const getProductPriceHistory = async (productId, limit = 50) => {
 export const getCombinedMarketOverview = async (limit = 40) => {
   const safeLimit = Math.min(100, Math.max(5, Number(limit) || 40));
   const [activeProducts, shopSettings] = await Promise.all([
-    Product.find({ status: 'active' }).sort({ createdAt: 1 }),
+    withDbRetry(() => Product.find({ status: 'active' }).sort({ createdAt: 1 }).lean()),
     getShopSettings().catch(() => null),
   ]);
   const syncIntervalSec = normalizeSyncIntervalSec(shopSettings?.tvSyncIntervalSec);
@@ -602,16 +603,29 @@ export const getCombinedMarketOverview = async (limit = 40) => {
   }
 
   const productIds = activeProducts.map((p) => p._id);
+  const historyFetchLimit = Math.max(safeLimit * 4, 160);
 
-  await Promise.all(activeProducts.map((p) => ensurePriceConfigForProduct(p)));
+  const [existingConfigs, inventories, recentHistoriesDesc] = await withDbRetry(() =>
+    Promise.all([
+      PriceConfig.find({ productId: { $in: productIds } }).lean(),
+      Inventory.find({ productId: { $in: productIds } }).lean(),
+      PriceHistory.find({ productId: { $in: productIds } })
+        .sort({ createdAt: -1 })
+        .limit(historyFetchLimit)
+        .lean(),
+    ])
+  );
 
-  const [configs, inventories, allHistories] = await Promise.all([
-    PriceConfig.find({ productId: { $in: productIds } }).lean(),
-    Inventory.find({ productId: { $in: productIds } }).lean(),
-    PriceHistory.find({ productId: { $in: productIds } })
-      .sort({ createdAt: 1 })
-      .lean(),
-  ]);
+  const existingConfigIds = new Set(existingConfigs.map((c) => c.productId.toString()));
+  const missingConfigProducts = activeProducts.filter(
+    (p) => !existingConfigIds.has(p._id.toString())
+  );
+  const createdConfigs = missingConfigProducts.length
+    ? await Promise.all(missingConfigProducts.map((p) => ensurePriceConfigForProduct(p)))
+    : [];
+
+  const configs = [...existingConfigs, ...createdConfigs];
+  const allHistories = recentHistoriesDesc.reverse();
 
   const cfgMap = new Map(configs.map((c) => [c.productId.toString(), c]));
   const invMap = new Map(inventories.map((i) => [i.productId.toString(), i]));

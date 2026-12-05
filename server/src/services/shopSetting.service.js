@@ -44,11 +44,16 @@ const emitSettingsPayload = (settings) => {
 };
 
 /**
- * Retrieve the singleton ShopSetting document (creating defaults if absent).
+ * Retrieve the singleton ShopSetting document (creating defaults only if absent).
  */
 export const getShopSettings = async () => {
-  return withDbRetry(() =>
-    ShopSetting.findOneAndUpdate(
+  return withDbRetry(async () => {
+    const existing = await ShopSetting.findOne({ key: 'global' }).lean();
+    if (existing) {
+      return existing;
+    }
+
+    return ShopSetting.findOneAndUpdate(
       { key: 'global' },
       {
         $setOnInsert: {
@@ -59,8 +64,8 @@ export const getShopSettings = async () => {
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
-    )
-  );
+    );
+  });
 };
 
 /**

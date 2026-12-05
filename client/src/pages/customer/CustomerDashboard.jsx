@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BellRing, Clock, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
+import { BellRing, Clock, QrCode, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
+import LiveTvQrModal from '../../components/common/LiveTvQrModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
@@ -33,6 +34,7 @@ export default function CustomerDashboard() {
   const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [syncSecondsInput, setSyncSecondsInput] = useState(String(tvSyncIntervalSec || 30));
   const [savingSync, setSavingSync] = useState(false);
   const [sirenSecondsInput, setSirenSecondsInput] = useState(
@@ -393,6 +395,14 @@ export default function CustomerDashboard() {
           </Link>
           <button
             type="button"
+            onClick={() => setQrModalOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#E9DFFF] border border-[#6D3FE0]/25 text-xs font-bold text-[#5B2BD6] shadow-sm cursor-pointer"
+          >
+            <QrCode className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            Live TV QR
+          </button>
+          <button
+            type="button"
             onClick={() => fetchCatalogue()}
             disabled={loading}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm cursor-pointer"
@@ -571,6 +581,8 @@ export default function CustomerDashboard() {
           await fetchCatalogue({ silent: false });
         }}
       />
+
+      <LiveTvQrModal isOpen={qrModalOpen} onClose={() => setQrModalOpen(false)} />
     </DashboardShell>
   );
 }

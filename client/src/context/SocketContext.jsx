@@ -88,13 +88,10 @@ export function SocketProvider({ children }) {
             setConnectionStatus('offline');
           }
         }
-        if (!cancelled && isAuthenticated) {
-          refreshShopSettings();
-        }
       };
 
       verifyHealth();
-      const pollId = setInterval(verifyHealth, 6000);
+      const pollId = setInterval(verifyHealth, 15000);
 
       return () => {
         cancelled = true;
@@ -161,12 +158,12 @@ export function SocketProvider({ children }) {
     };
   }, [token, isAuthenticated, refreshShopSettings]);
 
-  // Keep Counter Person product-access setting synced when Socket.IO is offline
+  // Keep Counter Person settings synced when Socket.IO is offline
   useEffect(() => {
     if (!isAuthenticated || connected) return undefined;
     const settingsPoll = setInterval(() => {
       refreshShopSettings();
-    }, 6000);
+    }, 15000);
     return () => clearInterval(settingsPoll);
   }, [isAuthenticated, connected, refreshShopSettings]);
 

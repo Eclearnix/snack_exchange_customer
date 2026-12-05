@@ -27,13 +27,18 @@ const atlasSecureContext = tls.createSecureContext({
   secureOptions: crypto.constants.SSL_OP_NO_TICKET,
 });
 
+const isServerless = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+
 const MONGO_OPTIONS = {
-  serverSelectionTimeoutMS: 15000,
-  connectTimeoutMS: 10000,
-  socketTimeoutMS: 30000,
+  serverSelectionTimeoutMS: isServerless ? 8000 : 12000,
+  connectTimeoutMS: isServerless ? 8000 : 10000,
+  socketTimeoutMS: 25000,
+  maxIdleTimeMS: isServerless ? 10000 : 60000,
   heartbeatFrequencyMS: 10000,
-  minPoolSize: 2,
-  maxPoolSize: 6,
+  minPoolSize: isServerless ? 0 : 2,
+  maxPoolSize: isServerless ? 2 : 6,
   retryWrites: true,
   retryReads: true,
   family: 4,
@@ -109,7 +114,8 @@ export const connectDB = async ({ force = false } = {}) => {
       }
 
       if (isTransientTlsOrNetworkError(error)) {
-        for (const delayMs of [400, 1000]) {
+        const retryDelays = isServerless ? [300] : [400, 1000];
+        for (const delayMs of retryDelays) {
           try {
             await mongoose.disconnect().catch(() => {});
             await new Promise((resolve) => setTimeout(resolve, delayMs));
