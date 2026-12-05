@@ -90,7 +90,7 @@ export const createOwnerInvite = async ({ email, name = '' }, actingUser) => {
     .populate('invitedBy', 'name email')
     .lean();
 
-  emitOwnerTeamUpdated({ action: 'invite_sent', email: normalizedEmail });
+  emitOwnerTeamUpdated({ action: 'invite_sent', email: invite.email });
 
   return {
     invite: {
@@ -136,7 +136,7 @@ export const resendOwnerInvite = async (inviteId, actingUser) => {
     .populate('invitedBy', 'name email')
     .lean();
 
-  emitOwnerTeamUpdated({ action: 'invite_sent', email: normalizedEmail });
+  emitOwnerTeamUpdated({ action: 'invite_sent', email: invite.email });
 
   return {
     invite: {
@@ -227,6 +227,62 @@ export const assignPrimaryOwner = async (targetOwnerId, actingUser) => {
   return {
     assignedTo: targetOwner.toJSON(),
     previousPrimaryId: actingUser._id.toString(),
+    ...overview,
+  };
+};
+
+/**
+ * Permanently remove a Partner (non-Primary) Shop Owner and revoke their invites
+ * so they cannot sign in again without receiving a fresh Gmail invitation.
+ */
+export const deletePartnerOwner = async (targetOwnerId, actingUser) => {
+  if (!mongoose.Types.ObjectId.isValid(targetOwnerId)) {
+    throw new ApiError(400, 'Invalid owner user ID.');
+  }
+
+  const targetOwner = await User.findById(targetOwnerId);
+  if (!targetOwner || !isAuthorizedOwnerUser(targetOwner) || targetOwner.role !== 'owner') {
+    throw new ApiError(404, 'Partner Shop Owner not found.');
+  }
+
+  if (targetOwner._id.equals(actingUser._id)) {
+    throw new ApiError(400, 'You cannot delete your own account.');
+  }
+
+  if (targetOwner.isPrimaryOwner) {
+    throw new ApiError(
+      400,
+      'Cannot delete the Main Owner. Transfer Main Owner control first if needed.'
+    );
+  }
+
+  if (targetOwner.email.toLowerCase() === env.primaryOwnerEmail) {
+    throw new ApiError(400, 'Cannot delete the starting shop owner account.');
+  }
+
+  await OwnerInvite.updateMany(
+    {
+      email: targetOwner.email.toLowerCase(),
+      status: { $in: ['pending', 'accepted'] },
+    },
+    { $set: { status: 'revoked' } }
+  );
+
+  await User.findByIdAndDelete(targetOwner._id);
+
+  const overview = await getOwnerTeamOverview();
+  emitOwnerTeamUpdated({
+    action: 'owner_deleted',
+    deletedOwnerId: targetOwner._id.toString(),
+    email: targetOwner.email,
+  });
+
+  return {
+    deletedOwner: {
+      _id: targetOwner._id,
+      name: targetOwner.name,
+      email: targetOwner.email,
+    },
     ...overview,
   };
 };

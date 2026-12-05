@@ -102,6 +102,22 @@ export const transferPrimaryOwner = async (req, res, next) => {
 };
 
 /**
+ * DELETE /api/owner/team/:ownerId
+ */
+export const deletePartner = async (req, res, next) => {
+  try {
+    const result = await ownerTeamService.deletePartnerOwner(req.params.ownerId, req.user);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: `${result.deletedOwner.name} (${result.deletedOwner.email}) removed. They will need a new Gmail invitation to sign in again.`,
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
  * GET /api/auth/owner-invite/:token
  */
 export const previewOwnerInvite = async (req, res, next) => {
