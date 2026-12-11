@@ -38,7 +38,7 @@ export default function ProductImage({
       onError={() => setFailed(true)}
       className={
         isBanner
-          ? `${className} object-cover object-center bg-[#FAFAFC]`
+          ? `${className} object-contain object-center bg-[#FAFAFC]`
           : `${className} rounded-xl object-cover border border-[#E5E7EB] bg-[#FAFAFC] shrink-0`
       }
     />

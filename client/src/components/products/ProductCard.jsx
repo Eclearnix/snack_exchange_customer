@@ -25,8 +25,8 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
           : 'border border-[#E5E7EB] hover:border-[#6D3FE0]/50 shadow-sm'
       }`}
     >
-      {/* Compact Product Image */}
-      <div className="relative w-full h-28 sm:h-32 overflow-hidden bg-[#FAFAFC] border-b border-[#E5E7EB]">
+      {/* 1:1 Square Product Image (matches square product images with full display) */}
+      <div className="relative w-full aspect-square overflow-hidden bg-[#FAFAFC] border-b border-[#E5E7EB]">
         <ProductImage
           src={product.image}
           alt={product.name}
