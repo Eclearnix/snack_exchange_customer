@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
-import Product from '../models/Product.js';
+import Product, {
+  isPlanetSodaCategory,
+  resolveParentCategory,
+} from '../models/Product.js';
 import ZohoSyncLog from '../models/ZohoSyncLog.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
@@ -245,10 +248,24 @@ export const syncProductsFromZoho = async (actingUser = null, { importNew = fals
         }
       }
 
+      const targetCategory = item.category || existing.category || 'planet Sodas';
+      const isSoda = isPlanetSodaCategory(targetCategory);
+
       existing.zohoItemId = item.zohoItemId;
       existing.zohoItemName = item.name;
       existing.zohoPosSellingPrice = item.rate;
       existing.zohoUnit = item.unit;
+      if (item.category) {
+        existing.category = item.category.slice(0, 50);
+        existing.parentCategory = resolveParentCategory(existing.category);
+      }
+      if (!isSoda && item.rate !== null && item.rate >= 1) {
+        existing.pricingMode = 'fixed_pos';
+        existing.inventoryMode = 'retail_unit';
+        existing.minPrice = item.rate;
+        existing.maxPrice = item.rate;
+        existing.currentPrice = item.rate;
+      }
       if (item.sku && !skuConflict) {
         existing.sku = item.sku;
         bySku.set(item.sku, existing);
@@ -267,18 +284,24 @@ export const syncProductsFromZoho = async (actingUser = null, { importNew = fals
       continue;
     }
 
+    const importedCategory = (item.category || 'MRP Items').slice(0, 50);
+    const isSoda = isPlanetSodaCategory(importedCategory);
+    const posRate = item.rate !== null && item.rate >= 1 ? item.rate : 25;
     const rawDesc =
       item.description.length >= 5
         ? item.description.slice(0, 500)
-        : `${item.name} beverage synced from Zoho POS`.slice(0, 500);
+        : `${item.name} (${importedCategory}) imported from Zoho POS`.slice(0, 500);
 
     const newProduct = await Product.create({
       name: item.name.slice(0, 60),
       description: rawDesc,
-      category: item.category.slice(0, 50),
-      currentPrice: 25,
-      minPrice: 25,
-      maxPrice: 35,
+      category: importedCategory,
+      parentCategory: resolveParentCategory(importedCategory),
+      pricingMode: isSoda ? 'dynamic_soda' : 'fixed_pos',
+      inventoryMode: isSoda ? 'soda_tank' : 'retail_unit',
+      currentPrice: isSoda ? 25 : posRate,
+      minPrice: isSoda ? 25 : posRate,
+      maxPrice: isSoda ? 35 : posRate,
       status: 'active',
       sku: item.sku || undefined,
       zohoItemId: item.zohoItemId,
@@ -289,10 +312,24 @@ export const syncProductsFromZoho = async (actingUser = null, { importNew = fals
       zohoLastSyncedAt: now,
     });
 
-    await Promise.all([
+    const [createdInv] = await Promise.all([
       ensureInventoryForProduct(newProduct._id),
       ensurePriceConfigForProduct(newProduct),
     ]);
+
+    const importedStock = item.availableStock ?? item.stockOnHand;
+    if (importedStock !== null && importedStock > 0) {
+      createdInv.availableStock = Math.max(0, Math.round(importedStock));
+      createdInv.totalStock = createdInv.availableStock;
+      createdInv.history.push({
+        type: 'INITIAL_STOCK',
+        quantityChange: createdInv.availableStock,
+        previousAvailable: 0,
+        newAvailable: createdInv.availableStock,
+        reason: 'Imported opening stock from Zoho POS',
+      });
+      await createdInv.save();
+    }
 
     byZohoId.set(item.zohoItemId, newProduct);
     if (newProduct.sku) bySku.set(newProduct.sku, newProduct);

@@ -5,7 +5,7 @@ import DemandEvent from '../models/DemandEvent.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
-import Product from '../models/Product.js';
+import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { evaluateProductDemand } from './demand.service.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
@@ -197,7 +197,19 @@ export const evaluateAndAdjustPrice = async (
   if (!productDoc) {
     throw new ApiError(404, 'Product not found.');
   }
-  await ensurePriceConfigForProduct(productDoc);
+  const initialConfig = await ensurePriceConfigForProduct(productDoc);
+
+  if (productDoc.pricingMode === 'fixed_pos' || !isPlanetSodaCategory(productDoc.category)) {
+    return {
+      changed: false,
+      fixedPricing: true,
+      message: `Fixed POS price active for ${productDoc.name}; dynamic ₹25–₹35 pricing applies only to planet Sodas.`,
+      product: productDoc,
+      config: initialConfig,
+      demandEvent: null,
+      historyEntry: null,
+    };
+  }
 
   const { demandEvent, config: evaluatedConfig, product, inventory, continuousMeta } =
     await evaluateProductDemand(productId, {

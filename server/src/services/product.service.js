@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
-import Product from '../models/Product.js';
+import Product, {
+  isPlanetSodaCategory,
+  resolveParentCategory,
+} from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
@@ -136,8 +139,26 @@ export const createProduct = async (payload) => {
     throw new ApiError(409, `Product "${payload.name}" already exists.`);
   }
 
-  const currentPrice = payload.currentPrice ?? payload.minPrice;
-  const normalizedSku = payload.sku?.trim() ? payload.sku.trim().toUpperCase() : undefined;
+  const {
+    initialStock,
+    lowStockThreshold,
+    ...productFields
+  } = payload;
+
+  const isSoda = isPlanetSodaCategory(productFields.category);
+  const currentPrice = productFields.currentPrice ?? productFields.minPrice ?? 25;
+  const minPrice = isSoda ? (productFields.minPrice ?? 25) : currentPrice;
+  const maxPrice = isSoda ? (productFields.maxPrice ?? 35) : currentPrice;
+  const pricingMode = productFields.pricingMode || (isSoda ? 'dynamic_soda' : 'fixed_pos');
+  const inventoryMode = productFields.inventoryMode || (isSoda ? 'soda_tank' : 'retail_unit');
+  const parentCategory =
+    productFields.parentCategory !== undefined
+      ? productFields.parentCategory
+      : resolveParentCategory(productFields.category);
+
+  const normalizedSku = productFields.sku?.trim()
+    ? productFields.sku.trim().toUpperCase()
+    : undefined;
 
   if (normalizedSku) {
     const duplicateSku = await Product.findOne({ sku: normalizedSku });
@@ -147,8 +168,13 @@ export const createProduct = async (payload) => {
   }
 
   const product = await Product.create({
-    ...payload,
+    ...productFields,
+    parentCategory,
+    pricingMode,
+    inventoryMode,
     sku: normalizedSku,
+    minPrice,
+    maxPrice,
     currentPrice,
   });
 
@@ -156,6 +182,25 @@ export const createProduct = async (payload) => {
     ensureInventoryForProduct(product._id),
     ensurePriceConfigForProduct(product),
   ]);
+
+  if (initialStock !== undefined || lowStockThreshold !== undefined) {
+    const initQty = Math.max(0, Math.round(Number(initialStock ?? inventory.availableStock)));
+    const lowQty = Math.max(0, Math.round(Number(lowStockThreshold ?? inventory.lowStockThreshold)));
+    inventory.availableStock = initQty;
+    inventory.totalStock = initQty;
+    inventory.lowStockThreshold = lowQty;
+    if (initQty > 0) {
+      inventory.history.push({
+        type: 'INITIAL_STOCK',
+        quantityChange: initQty,
+        previousAvailable: 0,
+        newAvailable: initQty,
+        reason: isSoda ? 'Starting soda stock' : 'Opening POS stock',
+      });
+    }
+    await inventory.save();
+  }
+
   return attachMarketMetadata(product, inventory, config, null);
 };
 
@@ -180,9 +225,21 @@ export const updateProduct = async (productId, payload) => {
     }
   }
 
-  const nextMin = payload.minPrice ?? product.minPrice;
-  const nextMax = payload.maxPrice ?? product.maxPrice;
+  const nextCategory = payload.category ?? product.category;
+  const isSoda = isPlanetSodaCategory(nextCategory);
   const nextCurrent = payload.currentPrice ?? product.currentPrice;
+  const nextMin =
+    payload.minPrice !== undefined
+      ? payload.minPrice
+      : isSoda
+        ? product.minPrice
+        : nextCurrent;
+  const nextMax =
+    payload.maxPrice !== undefined
+      ? payload.maxPrice
+      : isSoda
+        ? product.maxPrice
+        : nextCurrent;
 
   if (nextMax < nextMin) {
     throw new ApiError(400, 'Maximum price must be greater than or equal to minimum price.');
@@ -194,7 +251,17 @@ export const updateProduct = async (productId, payload) => {
     );
   }
 
-  const updateData = { ...payload };
+  const updateData = {
+    ...payload,
+    minPrice: nextMin,
+    maxPrice: nextMax,
+    currentPrice: nextCurrent,
+    pricingMode: payload.pricingMode || (isSoda ? 'dynamic_soda' : 'fixed_pos'),
+    inventoryMode: payload.inventoryMode || (isSoda ? 'soda_tank' : 'retail_unit'),
+    ...(payload.category !== undefined && payload.parentCategory === undefined
+      ? { parentCategory: resolveParentCategory(nextCategory) }
+      : {}),
+  };
   if (payload.sku !== undefined) {
     const normalizedSku = payload.sku.trim() ? payload.sku.trim().toUpperCase() : undefined;
     if (normalizedSku) {

@@ -101,6 +101,34 @@ const orderSchema = new mongoose.Schema(
       enum: COLLECTION_STATUSES,
       default: 'pending',
     },
+    orderSource: {
+      type: String,
+      enum: ['customer_app', 'counter', 'se_pos'],
+      default: 'customer_app',
+      index: true,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['counter_cash', 'upi', 'card'],
+      default: 'counter_cash',
+    },
+    customerName: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    customerPhone: {
+      type: String,
+      trim: true,
+      maxlength: 30,
+      default: '',
+    },
+    discountAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
     notes: {
       type: String,
       trim: true,

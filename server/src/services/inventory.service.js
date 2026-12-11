@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import Inventory from '../models/Inventory.js';
-import Product from '../models/Product.js';
+import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { emitInventoryUpdated } from '../sockets/socket.js';
 
@@ -88,7 +88,10 @@ export const getOwnerInventorySummary = async () => {
   await Promise.all(products.map((product) => ensureInventoryForProduct(product._id)));
 
   const inventories = await Inventory.find({})
-    .populate('productId', 'name category image currentPrice minPrice maxPrice status')
+    .populate(
+      'productId',
+      'name category parentCategory pricingMode inventoryMode sku image currentPrice minPrice maxPrice status'
+    )
     .sort({ createdAt: 1 });
 
   const items = inventories.filter((inv) => Boolean(inv.productId));
@@ -162,12 +165,13 @@ export const addStock = async ({
   }
 
   const existing = await ensureInventoryForProduct(productId);
+  const isSodaTank = product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
   const servingMl = getServingMl(existing);
   const tankLitres = getTankLitres(existing);
   const maxServings = getTankCapacityServings(tankLitres, servingMl);
   const previousAvailable = existing.availableStock;
 
-  if (previousAvailable + quantity > maxServings) {
+  if (isSodaTank && previousAvailable + quantity > maxServings) {
     const remainingServings = Math.max(0, maxServings - previousAvailable);
     if (remainingServings === 0) {
       throw new ApiError(
@@ -181,8 +185,12 @@ export const addStock = async ({
     );
   }
 
+  const filterQuery = isSodaTank
+    ? { productId, availableStock: { $lte: maxServings - quantity } }
+    : { productId };
+
   const updated = await Inventory.findOneAndUpdate(
-    { productId, availableStock: { $lte: maxServings - quantity } },
+    filterQuery,
     {
       $inc: {
         totalStock: quantity,
@@ -196,7 +204,7 @@ export const addStock = async ({
               quantityChange: quantity,
               previousAvailable,
               newAvailable: previousAvailable + quantity,
-              reason: reason || 'Incoming stock replenishment',
+              reason: reason || (isSodaTank ? 'Incoming soda replenishment' : 'Incoming POS stock replenishment'),
               performedBy: userId,
             },
           ],
@@ -205,7 +213,7 @@ export const addStock = async ({
       },
     },
     { new: true }
-  ).populate('productId', 'name category image currentPrice status');
+  ).populate('productId', 'name category parentCategory pricingMode inventoryMode image currentPrice status');
 
   if (!updated) {
     throw new ApiError(
@@ -236,6 +244,7 @@ export const updateInventory = async (productId, payload, userId = null) => {
   }
 
   const current = await ensureInventoryForProduct(productId);
+  const isSodaTank = product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
 
   if (payload.action === 'damaged' || payload.action === 'expired') {
     const qty = payload.quantity;
@@ -320,7 +329,7 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
   if (payload.availableStock !== undefined) {
     const newAvailable = payload.availableStock;
-    if (newAvailable > maxServings) {
+    if (isSodaTank && newAvailable > maxServings) {
       throw new ApiError(
         400,
         `Cannot set ${product.name} tank to ${formatLitresLabel(newAvailable, targetServingMl)}. Maximum tank capacity is ${targetTankLitres} L. Increase Tank Capacity first.`
@@ -351,7 +360,7 @@ export const updateInventory = async (productId, payload, userId = null) => {
   if (payload.tankCapacityLitres !== undefined || payload.servingSizeMl !== undefined) {
     const effectiveAvailable =
       payload.availableStock !== undefined ? payload.availableStock : current.availableStock;
-    if (effectiveAvailable > maxServings) {
+    if (isSodaTank && effectiveAvailable > maxServings) {
       throw new ApiError(
         400,
         `Cannot set tank capacity to ${targetTankLitres} L while ${formatLitresLabel(effectiveAvailable, targetServingMl)} is in the tank. Reduce tank level first or set capacity at least ${formatLitresLabel(effectiveAvailable, targetServingMl)}.`
@@ -627,4 +636,78 @@ export const fulfillReservedStockForItems = async (
   }
 
   return fulfilled;
+};
+
+/**
+ * Deduct whole-product stock for an immediate SE POS counter sale.
+ * Enforces tank stock on planet Sodas (`soda_tank`) and cleanly decrements/records sales on `retail_unit` items.
+ */
+export const deductWholeStockForPosSale = async (
+  items,
+  { userId = null, orderId = '', billNumber = '' } = {}
+) => {
+  const updatedList = [];
+
+  for (const item of items) {
+    const isSodaTank = Boolean(item.isSodaTank);
+    const filter = isSodaTank
+      ? { productId: item.productId, availableStock: { $gte: item.quantity } }
+      : { productId: item.productId };
+
+    const updated = await Inventory.findOneAndUpdate(
+      filter,
+      [
+        {
+          $set: {
+            availableStock: {
+              $max: [0, { $subtract: ['$availableStock', item.quantity] }],
+            },
+            soldStock: { $add: ['$soldStock', item.quantity] },
+            history: {
+              $slice: [
+                {
+                  $concatArrays: [
+                    '$history',
+                    [
+                      {
+                        type: 'FULFILLED',
+                        quantityChange: {
+                          $subtract: [
+                            { $max: [0, { $subtract: ['$availableStock', item.quantity] }] },
+                            '$availableStock',
+                          ],
+                        },
+                        previousAvailable: '$availableStock',
+                        newAvailable: {
+                          $max: [0, { $subtract: ['$availableStock', item.quantity] }],
+                        },
+                        reason: `SE POS Bill ${billNumber || orderId}`.trim(),
+                        performedBy: userId,
+                        referenceId: String(orderId || ''),
+                        createdAt: new Date(),
+                      },
+                    ],
+                  ],
+                },
+                -100,
+              ],
+            },
+          },
+        },
+      ],
+      { new: true }
+    );
+
+    if (!updated) {
+      throw new ApiError(
+        400,
+        `Insufficient soda tank stock for ${item.productName}. Please refill Soda Stock first.`
+      );
+    }
+
+    updatedList.push(updated);
+    emitInventoryUpdated(updated);
+  }
+
+  return updatedList;
 };

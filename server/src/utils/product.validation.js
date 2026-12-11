@@ -24,15 +24,24 @@ export const createProductSchema = z
       .min(2, 'Category must be at least 2 characters')
       .max(50, 'Category cannot exceed 50 characters')
       .optional()
-      .default('Fresh Beverages'),
+      .default('planet Sodas'),
+    parentCategory: z.string().trim().max(50).optional(),
+    pricingMode: z.enum(['dynamic_soda', 'fixed_pos']).optional(),
+    inventoryMode: z.enum(['soda_tank', 'retail_unit']).optional(),
     minPrice: priceNumber.optional().default(25),
     maxPrice: priceNumber.optional().default(35),
     currentPrice: priceNumber.optional(),
+    initialStock: z.coerce.number().min(0).optional(),
+    lowStockThreshold: z.coerce.number().min(0).optional(),
     sku: z.string().trim().max(80, 'SKU cannot exceed 80 characters').optional(),
     status: z.enum(['active', 'inactive']).optional().default('active'),
   })
   .superRefine((data, ctx) => {
-    if (data.maxPrice < data.minPrice) {
+    const isSoda = String(data.category || '').trim().toLowerCase() === 'planet sodas';
+    const effMin = isSoda ? data.minPrice : (data.currentPrice ?? data.minPrice);
+    const effMax = isSoda ? data.maxPrice : (data.currentPrice ?? data.maxPrice);
+
+    if (effMax < effMin) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['maxPrice'],
@@ -40,8 +49,8 @@ export const createProductSchema = z
       });
     }
 
-    const effectiveCurrent = data.currentPrice ?? data.minPrice;
-    if (effectiveCurrent < data.minPrice || effectiveCurrent > data.maxPrice) {
+    const effectiveCurrent = data.currentPrice ?? effMin;
+    if (effectiveCurrent < effMin || effectiveCurrent > effMax) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['currentPrice'],
@@ -71,6 +80,9 @@ export const updateProductSchema = z
       .min(2, 'Category must be at least 2 characters')
       .max(50, 'Category cannot exceed 50 characters')
       .optional(),
+    parentCategory: z.string().trim().max(50).optional(),
+    pricingMode: z.enum(['dynamic_soda', 'fixed_pos']).optional(),
+    inventoryMode: z.enum(['soda_tank', 'retail_unit']).optional(),
     minPrice: priceNumber.optional(),
     maxPrice: priceNumber.optional(),
     currentPrice: priceNumber.optional(),

@@ -2,6 +2,32 @@ import mongoose from 'mongoose';
 
 export const PRODUCT_STATUSES = ['active', 'inactive'];
 export const ZOHO_PRODUCT_SYNC_STATUSES = ['unmapped', 'synced', 'conflict', 'error'];
+export const PRODUCT_PRICING_MODES = ['dynamic_soda', 'fixed_pos'];
+export const PRODUCT_INVENTORY_MODES = ['soda_tank', 'retail_unit'];
+
+export const SE_POS_CATEGORIES = [
+  { name: 'planet Sodas', parentCategory: '', isSodaTank: true },
+  { name: 'Crunchies & Fries Corner', parentCategory: '', isSodaTank: false },
+  { name: 'Popcorn', parentCategory: '', isSodaTank: false },
+  { name: 'Pizza', parentCategory: '', isSodaTank: false },
+  { name: 'French Fries', parentCategory: '', isSodaTank: false },
+  { name: 'Gourmet & Bespoke Foods', parentCategory: '', isSodaTank: false },
+  { name: 'MRP Items', parentCategory: '', isSodaTank: false },
+  { name: 'Package items', parentCategory: 'MRP Items', isSodaTank: false },
+  { name: 'Cookies', parentCategory: 'MRP Items', isSodaTank: false },
+  { name: 'Mojitos', parentCategory: '', isSodaTank: false },
+];
+
+export const isPlanetSodaCategory = (category = '') => {
+  const norm = String(category || '').trim().toLowerCase();
+  return norm === 'planet sodas' || norm === 'planet soda';
+};
+
+export const resolveParentCategory = (category = '') => {
+  const norm = String(category || '').trim().toLowerCase();
+  const match = SE_POS_CATEGORIES.find((c) => c.name.toLowerCase() === norm);
+  return match?.parentCategory || '';
+};
 
 const optionalTrimmed = (v) => {
   if (v === null || v === undefined) return undefined;
@@ -78,7 +104,22 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Category is required'],
       trim: true,
-      default: 'Fresh Beverages',
+      default: 'planet Sodas',
+    },
+    parentCategory: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    pricingMode: {
+      type: String,
+      enum: PRODUCT_PRICING_MODES,
+      default: 'dynamic_soda',
+    },
+    inventoryMode: {
+      type: String,
+      enum: PRODUCT_INVENTORY_MODES,
+      default: 'soda_tank',
     },
     currentPrice: {
       type: Number,
