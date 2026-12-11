@@ -88,6 +88,18 @@ export const categorizeExistingProductsForSePos = async () => {
         product.inventoryMode = 'retail_unit';
         dirty = true;
       }
+      if (product.zohoPosSellingPrice !== null && product.zohoPosSellingPrice >= 1) {
+        if (
+          product.currentPrice !== product.zohoPosSellingPrice ||
+          product.minPrice !== product.zohoPosSellingPrice ||
+          product.maxPrice !== product.zohoPosSellingPrice
+        ) {
+          product.minPrice = product.zohoPosSellingPrice;
+          product.maxPrice = product.zohoPosSellingPrice;
+          product.currentPrice = product.zohoPosSellingPrice;
+          dirty = true;
+        }
+      }
     }
 
     if (dirty) {
