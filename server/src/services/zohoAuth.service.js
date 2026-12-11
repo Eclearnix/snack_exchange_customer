@@ -49,7 +49,11 @@ export const extractDataCenter = (accountsUrl) => {
 };
 
 export const parseScopes = (rawScopes) =>
-  String(rawScopes || env.zohoScopes || 'ZohoPOSAPI.FullAccess.all')
+  String(
+    rawScopes ||
+      env.zohoScopes ||
+      'ZohoPOSAPI.FullAccess.all,ZohoPOSAPI.organizations.READ,ZohoPOSAPI.settings.ALL,ZohoPOSAPI.items.ALL,ZohoPOSAPI.salesorders.ALL,ZohoPOSAPI.invoices.ALL,ZohoPOSAPI.contacts.ALL'
+  )
     .split(/[\s,]+/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -237,6 +241,25 @@ export const discoverZohoOrganizations = async ({
       errors.push(`${baseUrl} -> HTTP ${res.status} (${payload?.message || payload?.error || 'no organizations array'})`);
     } catch (err) {
       errors.push(`${baseUrl} -> ${err.message}`);
+    }
+  }
+
+  // Diagnostic fallback: check whether /items works even if /organizations lacked scope
+  for (const baseUrl of candidates.slice(0, 2)) {
+    try {
+      const itemsRes = await fetch(`${baseUrl}/items?per_page=1`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Zoho-oauthtoken ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      const itemsPayload = await parseZohoResponse(itemsRes);
+      errors.push(
+        `[probe ${baseUrl}/items -> HTTP ${itemsRes.status}: ${itemsPayload?.message || (Array.isArray(itemsPayload?.items) ? `${itemsPayload.items.length} item(s) accessible` : 'unknown')}]`
+      );
+    } catch {
+      // Ignore secondary probe error
     }
   }
 
