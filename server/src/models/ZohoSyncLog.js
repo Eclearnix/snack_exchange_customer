@@ -33,7 +33,6 @@ const zohoSyncLogSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: undefined,
-      sparse: true,
     },
     performedBy: {
       type: mongoose.Schema.Types.ObjectId,

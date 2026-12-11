@@ -73,8 +73,7 @@ export const env = {
     .replace(/\/+$/, ''),
   zohoApiBaseUrl: (process.env.ZOHO_API_BASE_URL || '').trim().replace(/\/+$/, ''),
   zohoScopes: (
-    process.env.ZOHO_SCOPES ||
-    'ZohoPOSAPI.FullAccess.all,ZohoPOSAPI.organizations.READ,ZohoPOSAPI.settings.ALL,ZohoPOSAPI.items.ALL,ZohoPOSAPI.salesorders.ALL,ZohoPOSAPI.invoices.ALL,ZohoPOSAPI.contacts.ALL'
+    process.env.ZOHO_SCOPES || 'ZohoPOSAPI.FullAccess.all,ZohoPOS.organizations.READ'
   ).trim(),
   zohoTokenEncryptionKey: (process.env.ZOHO_TOKEN_ENCRYPTION_KEY || '').trim(),
 };

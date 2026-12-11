@@ -50,9 +50,7 @@ export const extractDataCenter = (accountsUrl) => {
 
 export const parseScopes = (rawScopes) =>
   String(
-    rawScopes ||
-      env.zohoScopes ||
-      'ZohoPOSAPI.FullAccess.all,ZohoPOSAPI.organizations.READ,ZohoPOSAPI.settings.ALL,ZohoPOSAPI.items.ALL,ZohoPOSAPI.salesorders.ALL,ZohoPOSAPI.invoices.ALL,ZohoPOSAPI.contacts.ALL'
+    rawScopes || env.zohoScopes || 'ZohoPOSAPI.FullAccess.all,ZohoPOS.organizations.READ'
   )
     .split(/[\s,]+/)
     .map((s) => s.trim())
