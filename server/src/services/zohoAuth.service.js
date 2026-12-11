@@ -159,13 +159,15 @@ export const buildCandidateApiBases = ({ configuredApiBase = '', apiDomain = '',
   const dc = String(dataCenter || 'in').trim().toLowerCase();
 
   if (dc === 'in') {
-    push('https://api.zakya.in/v1');
     if (cleanDomain) {
       push(`${cleanDomain}/pos/v1`);
+    }
+    push('https://www.zohoapis.in/pos/v1');
+    push('https://api.zakya.in/v1');
+    if (cleanDomain) {
       push(`${cleanDomain}/v1`);
       push(`${cleanDomain}/inventory/v1`);
     }
-    push('https://www.zohoapis.in/pos/v1');
     push('https://www.zohoapis.in/inventory/v1');
   } else {
     if (cleanDomain) {
@@ -694,54 +696,145 @@ export const zohoApiRequest = async ({
 };
 
 /**
- * Verify live Zoho POS organizations using current/refreshed OAuth tokens.
+ * Probe POS /items endpoint when /organizations lacks scope (e.g. ZohoPOSAPI.FullAccess.all only).
+ */
+export const discoverWorkingPosApiBase = async ({
+  accessToken,
+  apiDomain = '',
+  dataCenter = 'in',
+  preferredApiBase = '',
+  organizationId = '',
+}) => {
+  const candidates = buildCandidateApiBases({
+    configuredApiBase: preferredApiBase,
+    apiDomain,
+    dataCenter,
+  });
+  const errors = [];
+
+  for (const baseUrl of candidates) {
+    try {
+      const url = new URL(`${baseUrl}/items`);
+      url.searchParams.set('per_page', '1');
+      if (organizationId) {
+        url.searchParams.set('organization_id', organizationId);
+      }
+
+      const res = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          Authorization: `Zoho-oauthtoken ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      const payload = await parseZohoResponse(res);
+      if (res.ok && (payload?.code === 0 || Array.isArray(payload?.items))) {
+        return { apiBaseUrl: baseUrl, payload };
+      }
+      errors.push(`${baseUrl}/items -> HTTP ${res.status} (${payload?.message || payload?.error || 'error'})`);
+    } catch (err) {
+      errors.push(`${baseUrl}/items -> ${err.message}`);
+    }
+  }
+
+  throw new ApiError(502, `Could not reach Zoho POS /items endpoint. Checked: ${errors.join(' | ')}`);
+};
+
+/**
+ * Verify live Zoho POS organizations (or /items API with stored/env organizationId) using current/refreshed OAuth tokens.
  */
 export const verifyZohoConnection = async (actingUser = null) => {
   const { accessToken, connection } = await getValidZohoAccessToken();
 
-  const discovered = await discoverZohoOrganizations({
-    accessToken,
-    apiDomain: connection.apiDomain,
-    dataCenter: connection.dataCenter,
-    preferredApiBase: connection.apiBaseUrl || env.zohoApiBaseUrl,
-  });
+  try {
+    const discovered = await discoverZohoOrganizations({
+      accessToken,
+      apiDomain: connection.apiDomain,
+      dataCenter: connection.dataCenter,
+      preferredApiBase: connection.apiBaseUrl || env.zohoApiBaseUrl,
+    });
 
-  connection.apiBaseUrl = discovered.apiBaseUrl;
-  connection.organizations = discovered.organizations;
-  connection.lastVerifiedAt = new Date();
-  connection.status = 'connected';
-  connection.lastError = '';
+    connection.apiBaseUrl = discovered.apiBaseUrl;
+    connection.organizations = discovered.organizations;
+    connection.lastVerifiedAt = new Date();
+    connection.status = 'connected';
+    connection.lastError = '';
 
-  const matchedOrg =
-    discovered.organizations.find((o) => o.organizationId === connection.organizationId) ||
-    discovered.organizations.find((o) => o.isDefaultOrg) ||
-    discovered.organizations[0];
+    const matchedOrg =
+      discovered.organizations.find((o) => o.organizationId === connection.organizationId) ||
+      discovered.organizations.find((o) => o.organizationId === env.zohoOrganizationId) ||
+      discovered.organizations.find((o) => o.isDefaultOrg) ||
+      discovered.organizations[0];
 
-  if (matchedOrg) {
-    connection.organizationId = matchedOrg.organizationId;
-    connection.organizationName = matchedOrg.name;
-    connection.currencyCode = matchedOrg.currencyCode;
-    connection.timeZone = matchedOrg.timeZone;
+    if (matchedOrg) {
+      connection.organizationId = matchedOrg.organizationId;
+      connection.organizationName = matchedOrg.name;
+      connection.currencyCode = matchedOrg.currencyCode;
+      connection.timeZone = matchedOrg.timeZone;
+    }
+
+    await connection.save();
+
+    await logZohoOAuth({
+      entityType: 'organization',
+      status: 'success',
+      message: `Verified Zoho POS connection (${connection.organizationName || connection.organizationId || 'no org'})`,
+      details: {
+        apiBaseUrl: connection.apiBaseUrl,
+        organizationCount: discovered.organizations.length,
+      },
+      performedBy: actingUser?._id || null,
+    });
+
+    return connection.toJSON();
+  } catch (orgErr) {
+    // Fallback: ZohoPOSAPI.FullAccess.all already grants /items /salesorders /invoices on zohoapis.in/pos/v1
+    const targetOrgId = connection.organizationId || env.zohoOrganizationId || '';
+    const probe = await discoverWorkingPosApiBase({
+      accessToken,
+      apiDomain: connection.apiDomain,
+      dataCenter: connection.dataCenter,
+      preferredApiBase: connection.apiBaseUrl || env.zohoApiBaseUrl,
+      organizationId: targetOrgId,
+    }).catch(() => null);
+
+    if (!probe) {
+      connection.status = 'error';
+      connection.lastError = orgErr.message;
+      await connection.save();
+      throw orgErr;
+    }
+
+    connection.apiBaseUrl = probe.apiBaseUrl;
+    if (targetOrgId) {
+      connection.organizationId = targetOrgId;
+      connection.organizationName = connection.organizationName || `Org ${targetOrgId}`;
+      connection.status = 'connected';
+      connection.lastVerifiedAt = new Date();
+      connection.lastError = '';
+      await connection.save();
+
+      await logZohoOAuth({
+        entityType: 'organization',
+        status: 'success',
+        message: `Verified Zoho POS API (${probe.apiBaseUrl}) for Organization ${targetOrgId}`,
+        details: { apiBaseUrl: probe.apiBaseUrl, organizationId: targetOrgId },
+        performedBy: actingUser?._id || null,
+      });
+
+      return connection.toJSON();
+    }
+
+    const msg = `Zoho POS API verified at ${probe.apiBaseUrl}, but Organization ID is not set yet. Enter your Zoho Organization ID below (found in Zoho POS Settings / URL) or Reconnect later with ZohoPOS.organizations.READ.`;
+    connection.status = 'error';
+    connection.lastError = msg;
+    await connection.save();
+    throw new ApiError(400, msg);
   }
-
-  await connection.save();
-
-  await logZohoOAuth({
-    entityType: 'organization',
-    status: 'success',
-    message: `Verified Zoho POS connection (${connection.organizationName || connection.organizationId || 'no org'})`,
-    details: {
-      apiBaseUrl: connection.apiBaseUrl,
-      organizationCount: discovered.organizations.length,
-    },
-    performedBy: actingUser?._id || null,
-  });
-
-  return connection.toJSON();
 };
 
 /**
- * Switch the active Zoho POS organization ID on an existing connection.
+ * Switch or verify a manual Zoho POS organization ID on an existing connection.
  */
 export const selectZohoOrganization = async (organizationId, actingUser = null) => {
   const cleanOrgId = String(organizationId || '').trim();
@@ -749,27 +842,55 @@ export const selectZohoOrganization = async (organizationId, actingUser = null) 
     throw new ApiError(400, 'Organization ID is required.');
   }
 
-  const doc = await ZohoConnection.findOne({ key: 'global' });
-  if (!doc || doc.status === 'disconnected') {
-    throw new ApiError(400, 'Connect Zoho POS before selecting an organization.');
-  }
+  const { accessToken, connection: doc } = await getValidZohoAccessToken();
 
   const matched = (doc.organizations || []).find((o) => o.organizationId === cleanOrgId);
-  if (!matched) {
-    throw new ApiError(404, 'Selected Zoho organization was not found. Click Verify Connection first.');
+  if (matched) {
+    doc.organizationId = matched.organizationId;
+    doc.organizationName = matched.name;
+    doc.currencyCode = matched.currencyCode;
+    doc.timeZone = matched.timeZone;
+    doc.status = 'connected';
+    doc.lastVerifiedAt = new Date();
+    doc.lastError = '';
+    await doc.save();
+
+    await logZohoOAuth({
+      entityType: 'organization',
+      status: 'success',
+      message: `Selected Zoho organization: ${matched.name} (${matched.organizationId})`,
+      performedBy: actingUser?._id || null,
+    });
+
+    return doc.toJSON();
   }
 
-  doc.organizationId = matched.organizationId;
-  doc.organizationName = matched.name;
-  doc.currencyCode = matched.currencyCode;
-  doc.timeZone = matched.timeZone;
+  // Verify the manually entered Organization ID live against Zoho POS /items
+  const verified = await discoverWorkingPosApiBase({
+    accessToken,
+    apiDomain: doc.apiDomain,
+    dataCenter: doc.dataCenter,
+    preferredApiBase: doc.apiBaseUrl || env.zohoApiBaseUrl,
+    organizationId: cleanOrgId,
+  });
+
+  const previousOrgId = doc.organizationId;
+  doc.apiBaseUrl = verified.apiBaseUrl;
+  doc.organizationId = cleanOrgId;
+  doc.organizationName =
+    doc.organizationName && previousOrgId === cleanOrgId
+      ? doc.organizationName
+      : `Zoho POS Shop (${cleanOrgId})`;
+  doc.status = 'connected';
   doc.lastVerifiedAt = new Date();
+  doc.lastError = '';
   await doc.save();
 
   await logZohoOAuth({
     entityType: 'organization',
     status: 'success',
-    message: `Selected Zoho organization: ${matched.name} (${matched.organizationId})`,
+    message: `Verified Zoho POS Organization ID ${cleanOrgId} via ${verified.apiBaseUrl}`,
+    details: { apiBaseUrl: verified.apiBaseUrl, organizationId: cleanOrgId },
     performedBy: actingUser?._id || null,
   });
 

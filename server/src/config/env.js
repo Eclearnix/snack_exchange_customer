@@ -72,6 +72,7 @@ export const env = {
     .trim()
     .replace(/\/+$/, ''),
   zohoApiBaseUrl: (process.env.ZOHO_API_BASE_URL || '').trim().replace(/\/+$/, ''),
+  zohoOrganizationId: (process.env.ZOHO_ORGANIZATION_ID || '').trim(),
   zohoScopes: (
     process.env.ZOHO_SCOPES || 'ZohoPOSAPI.FullAccess.all,ZohoPOS.organizations.READ'
   ).trim(),
