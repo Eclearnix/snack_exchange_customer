@@ -52,17 +52,16 @@ const generatePosCollectionCode = () => crypto.randomBytes(3).toString('hex').to
  */
 export const removeLegacySeededSodas = async () => {
   const candidates = await Product.find({
-    $or: [{ zohoItemId: { $exists: false } }, { zohoItemId: null }, { zohoItemId: '' }],
+    name: { $in: [/^mango$/i, /^orange$/i, /^grapes$/i, /^pineapple$/i] },
   });
 
   const toDeleteIds = [];
   for (const p of candidates) {
     const cleanName = String(p.name || '').trim().toLowerCase();
     const cleanCat = String(p.category || '').trim().toLowerCase();
-    if (
-      LEGACY_SEEDED_SODA_NAMES.includes(cleanName) &&
-      (!cleanCat || LEGACY_SODA_CATEGORIES.has(cleanCat) || isPlanetSodaCategory(cleanCat))
-    ) {
+    const isUnmappedLegacy = !p.zohoItemId;
+    const isLegacyCategory = LEGACY_SODA_CATEGORIES.has(cleanCat);
+    if (LEGACY_SEEDED_SODA_NAMES.includes(cleanName) && (isUnmappedLegacy || isLegacyCategory)) {
       toDeleteIds.push(p._id);
     }
   }
