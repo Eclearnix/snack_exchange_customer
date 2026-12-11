@@ -65,4 +65,13 @@ export const env = {
     .trim(),
   smtpHost: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
   smtpPort: parsePositiveInt(process.env.SMTP_PORT, 465),
+  zohoClientId: (process.env.ZOHO_CLIENT_ID || '').trim(),
+  zohoClientSecret: (process.env.ZOHO_CLIENT_SECRET || '').trim(),
+  zohoRedirectUri: (process.env.ZOHO_REDIRECT_URI || '').trim(),
+  zohoAccountsUrl: (process.env.ZOHO_ACCOUNTS_URL || 'https://accounts.zoho.in')
+    .trim()
+    .replace(/\/+$/, ''),
+  zohoApiBaseUrl: (process.env.ZOHO_API_BASE_URL || '').trim().replace(/\/+$/, ''),
+  zohoScopes: (process.env.ZOHO_SCOPES || 'ZohoPOSAPI.FullAccess.all').trim(),
+  zohoTokenEncryptionKey: (process.env.ZOHO_TOKEN_ENCRYPTION_KEY || '').trim(),
 };
