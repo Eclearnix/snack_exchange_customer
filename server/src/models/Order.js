@@ -121,6 +121,25 @@ const orderSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    localIngredientsDeducted: {
+      type: Boolean,
+      default: false,
+    },
+    localIngredientDeductions: {
+      type: [
+        {
+          ingredientId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Ingredient',
+            required: true,
+          },
+          ingredientName: { type: String, trim: true, default: '' },
+          quantityDeducted: { type: Number, required: true, min: 0 },
+          unit: { type: String, trim: true, default: 'g' },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

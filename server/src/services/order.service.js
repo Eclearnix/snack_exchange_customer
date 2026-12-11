@@ -10,6 +10,10 @@ import {
   reserveStockForItems,
 } from './inventory.service.js';
 import { evaluateAndAdjustPrice } from './pricing.service.js';
+import {
+  deductLocalIngredientsForOrder,
+  restoreLocalIngredientsForOrder,
+} from './localInventory.service.js';
 import { emitNewOrder, emitOrderStatusUpdated } from '../sockets/socket.js';
 
 const ensureValidObjectId = (id, label = 'Order ID') => {
@@ -170,6 +174,15 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
       orderId: orderId.toString(),
     });
 
+    await deductLocalIngredientsForOrder(snapshotItems, {
+      orderId: order._id,
+      billNumber,
+      userId: customerId,
+      source: 'snack_exchange_order',
+    }).catch((deductErr) => {
+      console.warn('[LOCAL INVENTORY DEDUCT]', deductErr.message);
+    });
+
     await triggerOrderDemandEvaluation(snapshotItems, customerId);
 
     const populatedOrder = await Order.findById(order._id).populate(
@@ -250,6 +263,13 @@ export const cancelCustomerOrder = async (customerId, orderId, { reason = '' } =
   order.cancelReason = finalReason;
   order.cancelledAt = new Date();
   await order.save();
+
+  await restoreLocalIngredientsForOrder(order._id, {
+    userId: customerId,
+    reason: finalReason,
+  }).catch((restoreErr) => {
+    console.warn('[LOCAL INVENTORY RESTORE]', restoreErr.message);
+  });
 
   await Transaction.findOneAndUpdate(
     { orderId: order._id },
@@ -342,6 +362,13 @@ export const updateOwnerOrderStatus = async (
     order.cancelReason = finalReason;
     order.cancelledAt = new Date();
     await order.save();
+
+    await restoreLocalIngredientsForOrder(order._id, {
+      userId: ownerId,
+      reason: finalReason,
+    }).catch((restoreErr) => {
+      console.warn('[LOCAL INVENTORY RESTORE]', restoreErr.message);
+    });
 
     await Transaction.findOneAndUpdate(
       { orderId: order._id },

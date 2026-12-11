@@ -219,3 +219,19 @@ export const emitShopDataReset = (payload = {}) => {
       resetAt: new Date().toISOString(),
     });
 };
+
+export const emitLocalInventoryUpdated = (payload = {}) => {
+  if (!ioInstance) return;
+  ioInstance.to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN]).emit('localInventoryUpdated', {
+    ...payload,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+export const emitLocalInventoryAlert = (payload = {}) => {
+  if (!ioInstance) return;
+  ioInstance.to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN]).emit('localInventoryAlert', {
+    ...payload,
+    alertedAt: new Date().toISOString(),
+  });
+};
