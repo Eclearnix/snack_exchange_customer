@@ -113,6 +113,10 @@ const zohoConnectionSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    lastInventorySyncAt: {
+      type: Date,
+      default: null,
+    },
     autoSyncEnabled: {
       type: Boolean,
       default: false,

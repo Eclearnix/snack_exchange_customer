@@ -17,6 +17,11 @@ import {
   syncZohoProducts,
 } from '../controllers/zohoProduct.controller.js';
 import {
+  getZohoInventory,
+  syncZohoInventory,
+  updateUnitMode,
+} from '../controllers/zohoInventory.controller.js';
+import {
   authenticate,
   authorizeRoles,
   requirePrimaryOwner,
@@ -40,6 +45,16 @@ const syncProductsSchema = z.object({
 const mapProductSchema = z.object({
   zohoItemId: z.string().trim().max(80).optional().default(''),
   sku: z.string().trim().max(80).optional(),
+});
+
+const syncInventorySchema = z.object({
+  productId: z.string().trim().optional(),
+  productIds: z.array(z.string().trim()).optional(),
+  expandCapacityIfExceeded: z.boolean().optional().default(false),
+});
+
+const unitModeSchema = z.object({
+  unitMode: z.enum(['auto', 'servings', 'litres', 'ml']),
 });
 
 // Public browser OAuth redirect from Zoho Accounts server (validated by one-time DB state)
@@ -70,6 +85,16 @@ router.patch(
   requirePrimaryOwner,
   validateBody(mapProductSchema),
   mapProductToZoho
+);
+
+// Phase 4: Zoho POS Inventory synchronization
+router.get('/inventory', getZohoInventory);
+router.post('/inventory/sync', requirePrimaryOwner, validateBody(syncInventorySchema), syncZohoInventory);
+router.patch(
+  '/inventory/:productId/unit-mode',
+  requirePrimaryOwner,
+  validateBody(unitModeSchema),
+  updateUnitMode
 );
 
 export default router;

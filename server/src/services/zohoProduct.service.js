@@ -8,24 +8,37 @@ import { zohoApiRequest } from './zohoAuth.service.js';
 
 const MAX_ITEM_PAGES = 10;
 
+const parseOptionalNumber = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
 const normalizeZohoItem = (raw = {}) => {
   const zohoItemId = raw.item_id ? String(raw.item_id).trim() : '';
   const name = String(raw.name || '').trim();
   const sku = raw.sku ? String(raw.sku).trim().toUpperCase() : '';
-  const rateNum = Number(raw.rate);
-  const stockNum = Number(raw.stock_on_hand);
+  const rateNum = parseOptionalNumber(raw.rate);
+  const stockOnHand = parseOptionalNumber(raw.stock_on_hand);
+  const availableStock =
+    parseOptionalNumber(raw.available_stock) ??
+    parseOptionalNumber(raw.actual_available_stock);
+  const committedStock = parseOptionalNumber(raw.committed_stock);
 
   return {
     zohoItemId,
     name,
     sku,
-    rate: Number.isFinite(rateNum) && rateNum >= 0 ? rateNum : null,
+    rate: rateNum !== null && rateNum >= 0 ? rateNum : null,
     unit: String(raw.unit || '').trim(),
     category: String(raw.category_name || 'Fresh Beverages').trim() || 'Fresh Beverages',
     description: String(raw.description || '').trim(),
     status: raw.status === 'inactive' ? 'inactive' : 'active',
-    stockOnHand:
-      raw.stock_on_hand !== undefined && Number.isFinite(stockNum) ? stockNum : null,
+    trackInventory:
+      typeof raw.track_inventory === 'boolean' ? raw.track_inventory : null,
+    stockOnHand,
+    availableStock,
+    committedStock,
   };
 };
 

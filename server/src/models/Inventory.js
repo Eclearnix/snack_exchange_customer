@@ -115,6 +115,46 @@ const inventorySchema = new mongoose.Schema(
       min: [0.25, 'Tank capacity must be at least 0.25 L'],
       default: 16,
     },
+    zohoTrackInventory: {
+      type: Boolean,
+      default: null,
+    },
+    zohoStockOnHand: {
+      type: Number,
+      default: null,
+    },
+    zohoAvailableStock: {
+      type: Number,
+      default: null,
+    },
+    zohoUnit: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    zohoUnitMode: {
+      type: String,
+      enum: ['auto', 'servings', 'litres', 'ml'],
+      default: 'auto',
+    },
+    zohoLastSyncedAvailable: {
+      type: Number,
+      default: null,
+    },
+    zohoLastInventorySyncedAt: {
+      type: Date,
+      default: null,
+    },
+    zohoInventorySyncStatus: {
+      type: String,
+      enum: ['unmapped', 'synced', 'untracked', 'skipped_capacity', 'error'],
+      default: 'unmapped',
+    },
+    zohoInventorySyncNote: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     history: {
       type: [inventoryHistorySchema],
       default: [],
