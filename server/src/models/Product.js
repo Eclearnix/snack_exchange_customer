@@ -1,6 +1,18 @@
 import mongoose from 'mongoose';
 
 export const PRODUCT_STATUSES = ['active', 'inactive'];
+export const ZOHO_PRODUCT_SYNC_STATUSES = ['unmapped', 'synced', 'conflict', 'error'];
+
+const optionalTrimmed = (v) => {
+  if (v === null || v === undefined) return undefined;
+  const clean = String(v).trim();
+  return clean || undefined;
+};
+
+const optionalUpperSku = (v) => {
+  const clean = optionalTrimmed(v);
+  return clean ? clean.toUpperCase() : undefined;
+};
 
 const productSchema = new mongoose.Schema(
   {
@@ -11,6 +23,44 @@ const productSchema = new mongoose.Schema(
       trim: true,
       minlength: [2, 'Product name must be at least 2 characters'],
       maxlength: [60, 'Product name cannot exceed 60 characters'],
+    },
+    sku: {
+      type: String,
+      trim: true,
+      maxlength: [80, 'SKU cannot exceed 80 characters'],
+      set: optionalUpperSku,
+      default: undefined,
+    },
+    zohoItemId: {
+      type: String,
+      trim: true,
+      set: optionalTrimmed,
+      default: undefined,
+    },
+    zohoItemName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    zohoPosSellingPrice: {
+      type: Number,
+      min: [0, 'Zoho POS selling price cannot be negative'],
+      default: null,
+    },
+    zohoUnit: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    zohoSyncStatus: {
+      type: String,
+      enum: ZOHO_PRODUCT_SYNC_STATUSES,
+      default: 'unmapped',
+      index: true,
+    },
+    zohoLastSyncedAt: {
+      type: Date,
+      default: null,
     },
     description: {
       type: String,
@@ -76,6 +126,8 @@ productSchema.pre('validate', function validatePriceBounds(next) {
 });
 
 productSchema.index({ status: 1, category: 1 });
+productSchema.index({ sku: 1 }, { unique: true, sparse: true });
+productSchema.index({ zohoItemId: 1 }, { unique: true, sparse: true });
 
 const Product = mongoose.model('Product', productSchema);
 

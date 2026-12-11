@@ -978,3 +978,22 @@ export const getZohoStatusOverview = async (req = null) => {
     logs,
   };
 };
+
+/**
+ * Clear historical Zoho auth/verification logs cleanly.
+ */
+export const clearZohoSyncLogs = async (actingUser = null) => {
+  const result = await ZohoSyncLog.deleteMany({});
+  const connectionDoc = await getOrCreateConnectionDoc();
+
+  if (connectionDoc.status === 'connected') {
+    await logZohoOAuth({
+      entityType: 'organization',
+      status: 'success',
+      message: `Logs cleared — Zoho POS active (${connectionDoc.organizationName || connectionDoc.organizationId})`,
+      performedBy: actingUser?._id || null,
+    });
+  }
+
+  return { deletedCount: result.deletedCount || 0 };
+};

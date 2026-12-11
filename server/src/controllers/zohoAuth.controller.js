@@ -132,3 +132,19 @@ export const disconnectZoho = async (req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * DELETE /api/zoho/logs
+ */
+export const clearLogs = async (req, res, next) => {
+  try {
+    const result = await zohoAuthService.clearZohoSyncLogs(req.user);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Zoho verification logs cleared',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

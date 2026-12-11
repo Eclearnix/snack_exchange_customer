@@ -70,7 +70,12 @@ export const listProducts = async ({
 
   if (search && search.trim()) {
     const pattern = new RegExp(escapeRegex(search.trim()), 'i');
-    filter.$or = [{ name: pattern }, { description: pattern }, { category: pattern }];
+    filter.$or = [
+      { name: pattern },
+      { sku: pattern },
+      { description: pattern },
+      { category: pattern },
+    ];
   }
 
   const products = await Product.find(filter).sort({ createdAt: 1 });
@@ -132,9 +137,18 @@ export const createProduct = async (payload) => {
   }
 
   const currentPrice = payload.currentPrice ?? payload.minPrice;
+  const normalizedSku = payload.sku?.trim() ? payload.sku.trim().toUpperCase() : undefined;
+
+  if (normalizedSku) {
+    const duplicateSku = await Product.findOne({ sku: normalizedSku });
+    if (duplicateSku) {
+      throw new ApiError(409, `SKU "${normalizedSku}" is already assigned to "${duplicateSku.name}".`);
+    }
+  }
 
   const product = await Product.create({
     ...payload,
+    sku: normalizedSku,
     currentPrice,
   });
 
@@ -180,7 +194,25 @@ export const updateProduct = async (productId, payload) => {
     );
   }
 
-  Object.assign(product, payload);
+  const updateData = { ...payload };
+  if (payload.sku !== undefined) {
+    const normalizedSku = payload.sku.trim() ? payload.sku.trim().toUpperCase() : undefined;
+    if (normalizedSku) {
+      const duplicateSku = await Product.findOne({
+        _id: { $ne: productId },
+        sku: normalizedSku,
+      });
+      if (duplicateSku) {
+        throw new ApiError(
+          409,
+          `SKU "${normalizedSku}" is already assigned to "${duplicateSku.name}".`
+        );
+      }
+    }
+    updateData.sku = normalizedSku;
+  }
+
+  Object.assign(product, updateData);
   await product.save();
 
   if (payload.minPrice !== undefined || payload.maxPrice !== undefined) {

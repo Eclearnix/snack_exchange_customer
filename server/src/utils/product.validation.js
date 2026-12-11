@@ -28,6 +28,7 @@ export const createProductSchema = z
     minPrice: priceNumber.optional().default(25),
     maxPrice: priceNumber.optional().default(35),
     currentPrice: priceNumber.optional(),
+    sku: z.string().trim().max(80, 'SKU cannot exceed 80 characters').optional(),
     status: z.enum(['active', 'inactive']).optional().default('active'),
   })
   .superRefine((data, ctx) => {
@@ -73,6 +74,7 @@ export const updateProductSchema = z
     minPrice: priceNumber.optional(),
     maxPrice: priceNumber.optional(),
     currentPrice: priceNumber.optional(),
+    sku: z.string().trim().max(80, 'SKU cannot exceed 80 characters').optional(),
     status: z.enum(['active', 'inactive']).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
