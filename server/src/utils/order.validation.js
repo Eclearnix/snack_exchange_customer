@@ -16,7 +16,11 @@ const orderItemInputSchema = z.object({
 export const createOrderSchema = z.object({
   items: z
     .array(orderItemInputSchema, { required_error: 'Cart items are required' })
-    .min(1, 'Your cart is empty. Add at least one beverage.'),
+    .min(1, 'Your cart is empty. Add at least one item.'),
+  paymentMethod: z.enum(['counter_cash', 'upi', 'card']).optional().default('counter_cash'),
+  fulfillmentMode: z.enum(['walk_in', 'online_delivery']).optional().default('walk_in'),
+  customerName: z.string().trim().max(100).optional().default(''),
+  customerPhone: z.string().trim().max(30).optional().default(''),
   notes: z.string().trim().max(200).optional().default(''),
 });
 

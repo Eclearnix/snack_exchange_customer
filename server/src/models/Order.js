@@ -107,6 +107,12 @@ const orderSchema = new mongoose.Schema(
       default: 'customer_app',
       index: true,
     },
+    fulfillmentMode: {
+      type: String,
+      enum: ['walk_in', 'online_delivery'],
+      default: 'walk_in',
+      index: true,
+    },
     paymentMethod: {
       type: String,
       enum: ['counter_cash', 'upi', 'card'],

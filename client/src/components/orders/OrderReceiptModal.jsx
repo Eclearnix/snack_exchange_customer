@@ -65,6 +65,31 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
                   {STATUS_LABEL[order.orderStatus] || order.orderStatus}
                 </p>
               </div>
+              <div>
+                <span className="text-[#6B7280]">MODE:</span>
+                <p className="text-[#1E1B4B] font-semibold">
+                  {order.fulfillmentMode === 'online_delivery' ? 'Online Delivery' : 'Walk-in Customer'}
+                </p>
+              </div>
+              <div className="text-right">
+                <span className="text-[#6B7280]">PAYMENT:</span>
+                <p className="text-[#1E1B4B] font-bold uppercase">
+                  {order.paymentMethod === 'upi'
+                    ? 'UPI'
+                    : order.paymentMethod === 'card'
+                      ? 'Card'
+                      : 'Cash'}
+                </p>
+              </div>
+              {order.customerName && (
+                <div className="col-span-2 pt-1">
+                  <span className="text-[#6B7280]">CUSTOMER: </span>
+                  <span className="text-[#1E1B4B] font-semibold">
+                    {order.customerName}
+                    {order.customerPhone ? ` (${order.customerPhone})` : ''}
+                  </span>
+                </div>
+              )}
               {counterUser && (
                 <div className="col-span-2 pt-1">
                   <span className="text-[#6B7280]">BILLED BY: </span>

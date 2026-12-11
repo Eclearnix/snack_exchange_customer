@@ -163,7 +163,7 @@ export const getSePosCatalog = async () => {
   const [products, localOverview, recentBills] = await Promise.all([
     Product.find({}).sort({ createdAt: 1 }).lean(),
     listLocalInventoryOverview(),
-    Order.find({ orderSource: 'se_pos' })
+    Order.find({ orderSource: { $in: ['se_pos', 'counter', 'customer_app'] } })
       .sort({ createdAt: -1 })
       .limit(30)
       .lean(),
@@ -253,6 +253,7 @@ export const createSePosBill = async (
   {
     items = [],
     paymentMethod = 'counter_cash',
+    fulfillmentMode = 'walk_in',
     customerName = 'Walk-in Customer',
     customerPhone = '',
     discountAmount = 0,
@@ -341,6 +342,7 @@ export const createSePosBill = async (
     customerName: String(customerName || 'Walk-in Customer').trim(),
     customerPhone: String(customerPhone || '').trim(),
     orderSource: 'se_pos',
+    fulfillmentMode,
     paymentMethod,
     discountAmount: cleanDiscount,
     items: snapshotItems,
@@ -398,7 +400,9 @@ export const createSePosBill = async (
  * List SE POS bills and daily summary.
  */
 export const getSePosBills = async ({ limit = 50 } = {}) => {
-  const bills = await Order.find({ orderSource: 'se_pos' })
+  const bills = await Order.find({
+    orderSource: { $in: ['se_pos', 'counter', 'customer_app'] },
+  })
     .sort({ createdAt: -1 })
     .limit(Math.min(100, Math.max(1, Number(limit || 50))))
     .lean();

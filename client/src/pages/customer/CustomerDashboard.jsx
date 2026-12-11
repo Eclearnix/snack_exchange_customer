@@ -1,6 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BellRing, Clock, QrCode, Receipt, RefreshCw, Search, Trash2, Tv, Zap } from 'lucide-react';
+import {
+  Banknote,
+  BellRing,
+  Clock,
+  CreditCard,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  Search,
+  Smartphone,
+  Store,
+  Trash2,
+  Truck,
+  Tv,
+  Zap,
+} from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
@@ -31,6 +46,10 @@ export default function CustomerDashboard() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [quantities, setQuantities] = useState({});
+  const [paymentMethod, setPaymentMethod] = useState('counter_cash');
+  const [fulfillmentMode, setFulfillmentMode] = useState('walk_in');
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -226,9 +245,19 @@ export default function CustomerDashboard() {
           quantity,
           expectedUnitPrice: product.currentPrice,
         })),
+        paymentMethod,
+        fulfillmentMode,
+        customerName:
+          customerName.trim() ||
+          (fulfillmentMode === 'online_delivery' ? 'Online Delivery' : 'Walk-in Customer'),
+        customerPhone: customerPhone.trim(),
       });
       setInstantOrder(response.data.order);
       setQuantities({});
+      setCustomerName('');
+      setCustomerPhone('');
+      setPaymentMethod('counter_cash');
+      setFulfillmentMode('walk_in');
       showSuccess(
         `Bill generated for ${totalBottles} bottle${totalBottles === 1 ? '' : 's'} (${formatINR(
           response.data.order.totalAmount
@@ -529,23 +558,96 @@ export default function CustomerDashboard() {
 
             {selectedItems.length === 0 ? (
               <p className="text-xs text-[#6B7280] mt-1">
-                Tap <strong>+</strong> on any beverage card above to set the customer&apos;s quantities, then click <strong>BUY NOW</strong> to generate a single combined bill.
+                Tap <strong>+</strong> on any product card above to set the customer&apos;s quantities, choose Walk-in or Online Delivery + Payment Method, then click <strong>BUY NOW</strong>.
               </p>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 mt-2">
-                {selectedItems.map(({ product, quantity, lineTotal }) => (
-                  <span
-                    key={product._id}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B]"
-                  >
-                    <span>
-                      {product.name} × <strong className="font-mono text-[#6D3FE0]">{quantity}</strong>
+              <div className="space-y-2.5 mt-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedItems.map(({ product, quantity, lineTotal }) => (
+                    <span
+                      key={product._id}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B]"
+                    >
+                      <span>
+                        {product.name} × <strong className="font-mono text-[#6D3FE0]">{quantity}</strong>
+                      </span>
+                      <span className="text-[11px] font-mono text-[#6B7280]">
+                        ({formatINR(lineTotal)})
+                      </span>
                     </span>
-                    <span className="text-[11px] font-mono text-[#6B7280]">
-                      ({formatINR(lineTotal)})
-                    </span>
-                  </span>
-                ))}
+                  ))}
+                </div>
+
+                {/* Counter POS Mode (Walk-in / Online Delivery), Payment Method & Customer */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <div className="inline-flex rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-0.5">
+                    {[
+                      { key: 'walk_in', label: 'Walk-in', icon: Store },
+                      { key: 'online_delivery', label: 'Online Delivery', icon: Truck },
+                    ].map((m) => {
+                      const Icon = m.icon;
+                      return (
+                        <button
+                          key={m.key}
+                          type="button"
+                          onClick={() => setFulfillmentMode(m.key)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                            fulfillmentMode === m.key
+                              ? 'bg-[#6D3FE0] text-white'
+                              : 'text-[#6B7280]'
+                          }`}
+                        >
+                          <Icon className="h-3 w-3" />
+                          <span>{m.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="inline-flex rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-0.5">
+                    {[
+                      { key: 'counter_cash', label: 'Cash', icon: Banknote },
+                      { key: 'upi', label: 'UPI', icon: Smartphone },
+                      { key: 'card', label: 'Card', icon: CreditCard },
+                    ].map((p) => {
+                      const Icon = p.icon;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setPaymentMethod(p.key)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                            paymentMethod === p.key
+                              ? 'bg-[#1E1B4B] text-white'
+                              : 'text-[#6B7280]'
+                          }`}
+                        >
+                          <Icon className="h-3 w-3" />
+                          <span>{p.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder={
+                      fulfillmentMode === 'online_delivery'
+                        ? 'Delivery customer name'
+                        : 'Customer name (optional)'
+                    }
+                    className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs text-[#1E1B4B] w-40"
+                  />
+                  <input
+                    type="text"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="Phone (optional)"
+                    className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs text-[#1E1B4B] w-32"
+                  />
+                </div>
               </div>
             )}
           </div>

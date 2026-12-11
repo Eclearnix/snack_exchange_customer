@@ -56,7 +56,17 @@ const triggerOrderDemandEvaluation = async (items, userId) => {
  * Place a customer order at live confirmed market prices and reserve stock atomically.
  * Generates a bill/receipt record for physical shop collection.
  */
-export const createCustomerOrder = async (customerId, { items, notes = '' }) => {
+export const createCustomerOrder = async (
+  customerId,
+  {
+    items,
+    notes = '',
+    paymentMethod = 'counter_cash',
+    fulfillmentMode = 'walk_in',
+    customerName = '',
+    customerPhone = '',
+  }
+) => {
   // Merge duplicate product lines if any
   const mergedMap = new Map();
   for (const item of items) {
@@ -149,6 +159,11 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
       billNumber,
       collectionCode,
       customerId,
+      customerName: customerName.trim() || 'Walk-in Customer',
+      customerPhone: customerPhone.trim(),
+      orderSource: 'counter',
+      fulfillmentMode,
+      paymentMethod,
       items: snapshotItems,
       totalQuantity,
       totalAmount,
@@ -164,7 +179,7 @@ export const createCustomerOrder = async (customerId, { items, notes = '' }) => 
       customerId,
       billNumber,
       amount: totalAmount,
-      paymentMethod: 'counter_cash',
+      paymentMethod,
       status: 'completed',
       collectedBy: customerId,
     });

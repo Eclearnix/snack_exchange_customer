@@ -27,6 +27,7 @@ const checkoutSchema = z.object({
     )
     .min(1),
   paymentMethod: z.enum(['counter_cash', 'upi', 'card']).optional().default('counter_cash'),
+  fulfillmentMode: z.enum(['walk_in', 'online_delivery']).optional().default('walk_in'),
   customerName: z.string().trim().max(100).optional().default('Walk-in Customer'),
   customerPhone: z.string().trim().max(30).optional().default(''),
   discountAmount: z.number().min(0).optional().default(0),
