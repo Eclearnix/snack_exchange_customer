@@ -728,7 +728,11 @@ export default function CounterStockPage() {
                           }
                           className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                         >
-                </>
+                          + Add Soda
+                        </button>
+                      </div>
+                    </div>
+                  </>
                 ) : (
                   <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -789,10 +793,6 @@ export default function CounterStockPage() {
                     </div>
                   </div>
                 )}
-                      + Add Soda
-                    </button>
-                  </div>
-                </div>
 
                 {/* Bottom Actions */}
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
