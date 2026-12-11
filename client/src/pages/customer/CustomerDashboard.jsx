@@ -290,8 +290,24 @@ export default function CustomerDashboard() {
     }
   };
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const p of products) {
+      if (p.category) {
+        counts.set(p.category, (counts.get(p.category) || 0) + 1);
+      }
+      if (p.parentCategory) {
+        counts.set(p.parentCategory, (counts.get(p.parentCategory) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [products]);
+
   const categories = useMemo(() => {
     const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    if (products.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') && !unique.some((c) => c.toLowerCase() === 'mrp items')) {
+      unique.push('MRP Items');
+    }
     const sorted = unique.sort((a, b) => {
       const aSoda = a.trim().toLowerCase() === 'planet sodas';
       const bSoda = b.trim().toLowerCase() === 'planet sodas';
@@ -321,8 +337,8 @@ export default function CustomerDashboard() {
 
   return (
     <DashboardShell
-      title="Counter Beverage Billing"
-      description="Increase drink quantities requested by the customer and click BUY NOW once to generate the bill."
+      title="Counter Billing"
+      description="Select a category, increase product quantities requested by the customer, and click BUY NOW once to generate the bill."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <form
@@ -425,8 +441,8 @@ export default function CustomerDashboard() {
       }
     >
       {/* Search & Category Filter */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
+      <div className="space-y-3 mb-6">
+        <div className="relative">
           <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -437,21 +453,25 @@ export default function CustomerDashboard() {
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setSelectedCategory(category)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
-                selectedCategory === category
-                  ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
-                  : 'bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#1E1B4B]'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((category) => {
+            const count =
+              category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                  selectedCategory === category
+                    ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
+                    : 'bg-white text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                }`}
+              >
+                {category} ({count})
+              </button>
+            );
+          })}
         </div>
       </div>
 

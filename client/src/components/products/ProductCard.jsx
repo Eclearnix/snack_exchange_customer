@@ -16,6 +16,9 @@ const DEMAND_BADGE = {
 };
 
 export default function ProductCard({ product, qty = 0, onChangeQty }) {
+  const isDynamicSoda =
+    product.pricingMode !== 'fixed_pos' &&
+    String(product.category || '').trim().toLowerCase() === 'planet sodas';
   const span = Math.max(product.maxPrice - product.minPrice, 1);
   const progress = Math.min(
     100,
@@ -89,59 +92,73 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
             <p className="text-[10px] text-[#6B7280] truncate shrink-0">{product.category}</p>
           </div>
 
-          {/* Mini Live Market Price Strip */}
+          {/* Live Price Strip (Dynamic for planet Sodas, Fixed POS for all others) */}
           <div className="mt-1.5 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 py-1.5">
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-extrabold font-mono text-[#1E1B4B]">
                   {formatINR(product.currentPrice)}
                 </span>
-                <span
-                  className={`text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none ${
-                    DEMAND_BADGE[demandState] || DEMAND_BADGE.NORMAL
-                  }`}
-                >
-                  {demandState}
-                </span>
+                {isDynamicSoda ? (
+                  <span
+                    className={`text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none ${
+                      DEMAND_BADGE[demandState] || DEMAND_BADGE.NORMAL
+                    }`}
+                  >
+                    {demandState}
+                  </span>
+                ) : (
+                  <span className="text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none bg-gray-100 text-[#6B7280] border-[#E5E7EB]">
+                    FIXED POS
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5">
                 <span className="text-[9px] font-medium text-[#6B7280]">
                   {piecesSold} sold
                 </span>
-                {direction === 'up' ? (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-emerald-600">
-                    <TrendingUp className="h-2.5 w-2.5" />+{formatINR(delta)}
-                  </span>
-                ) : direction === 'down' ? (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-market-red">
-                    <TrendingDown className="h-2.5 w-2.5" />{formatINR(delta)}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#6B7280]">
-                    ₹0
-                  </span>
+                {isDynamicSoda && (
+                  direction === 'up' ? (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-emerald-600">
+                      <TrendingUp className="h-2.5 w-2.5" />+{formatINR(delta)}
+                    </span>
+                  ) : direction === 'down' ? (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-market-red">
+                      <TrendingDown className="h-2.5 w-2.5" />{formatINR(delta)}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[#6B7280]">
+                      ₹0
+                    </span>
+                  )
                 )}
               </div>
             </div>
 
-            {/* Thin Price Band Bar */}
-            <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-mono text-[#6B7280]">
-              <span className="shrink-0">{formatINR(product.minPrice)}</span>
-              <div className="h-1 flex-1 rounded-full bg-gray-200 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${
-                    direction === 'up'
-                      ? 'bg-market-green'
-                      : direction === 'down'
-                        ? 'bg-market-red'
-                        : 'bg-[#6D3FE0]'
-                  }`}
-                  style={{ width: `${progress}%` }}
-                />
+            {isDynamicSoda ? (
+              <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-mono text-[#6B7280]">
+                <span className="shrink-0">{formatINR(product.minPrice)}</span>
+                <div className="h-1 flex-1 rounded-full bg-gray-200 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      direction === 'up'
+                        ? 'bg-market-green'
+                        : direction === 'down'
+                          ? 'bg-market-red'
+                          : 'bg-[#6D3FE0]'
+                    }`}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <span className="shrink-0">{formatINR(product.maxPrice)}</span>
               </div>
-              <span className="shrink-0">{formatINR(product.maxPrice)}</span>
-            </div>
+            ) : (
+              <div className="mt-1 flex items-center justify-between text-[9px] font-mono text-[#6B7280]">
+                <span>Stock Left: {availableStock} pcs</span>
+                <span>Fixed Price</span>
+              </div>
+            )}
           </div>
         </div>
 
