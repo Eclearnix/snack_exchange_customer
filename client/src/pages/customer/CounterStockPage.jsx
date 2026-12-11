@@ -280,9 +280,17 @@ export default function CounterStockPage() {
   };
 
   const handleOpenAction = (inv, mode) => {
+    const isSodaTank = isSodaTankProduct(inv.productId);
     const servingMl = getInvServingMl(inv);
     const tankLitres = getInvTankLitres(inv);
-    setActionModal({ inv, mode });
+    setActionModal({ inv, mode, isSodaTank });
+    if (!isSodaTank) {
+      if (mode === 'adjust') setModalLitres(String(inv.availableStock || 0));
+      else if (mode === 'threshold') setModalLitres(String(inv.lowStockThreshold ?? 5));
+      else setModalLitres('1');
+      setModalReason('');
+      return;
+    }
     if (mode === 'adjust') {
       setModalLitres(String(Number(((inv.availableStock * servingMl) / 1000).toFixed(2))));
     } else if (mode === 'threshold') {
@@ -299,26 +307,28 @@ export default function CounterStockPage() {
     e.preventDefault();
     if (!actionModal) return;
 
-    const { inv, mode } = actionModal;
+    const { inv, mode, isSodaTank = true } = actionModal;
     const servingMl = getInvServingMl(inv);
     const tankLitres = getInvTankLitres(inv);
     const fullServings = getFullTankServings(tankLitres, servingMl);
-    const qtyServings = litresToServings(modalLitres, servingMl);
+    const qty = isSodaTank ? litresToServings(modalLitres, servingMl) : Math.round(Number(modalLitres));
     const pid = inv.productId._id;
 
     if (
-      !Number.isInteger(qtyServings) ||
-      ((mode === 'damaged' || mode === 'expired' || mode === 'capacity') && qtyServings < 1) ||
-      qtyServings < 0
+      !Number.isInteger(qty) ||
+      ((mode === 'damaged' || mode === 'expired' || mode === 'capacity') && qty < 1) ||
+      qty < 0
     ) {
       showError(
-        `Please enter Litres in ${servingMl / 1000} L (${servingMl} ml) steps.`,
-        'Invalid Volume'
+        isSodaTank
+          ? `Please enter Litres in ${servingMl / 1000} L (${servingMl} ml) steps.`
+          : 'Please enter a valid whole unit count.',
+        'Invalid Quantity'
       );
       return;
     }
 
-    if (mode === 'adjust' && qtyServings > fullServings) {
+    if (isSodaTank && mode === 'adjust' && qty > fullServings) {
       showError(
         `Cannot set tank above ${tankLitres} L limit. Increase Tank Size first.`,
         'Tank Limit Exceeded'
@@ -326,7 +336,7 @@ export default function CounterStockPage() {
       return;
     }
 
-    if (mode === 'capacity' && qtyServings < (inv.availableStock || 0)) {
+    if (isSodaTank && mode === 'capacity' && qty < (inv.availableStock || 0)) {
       showError(
         `Tank size cannot be less than soda currently in tank (${formatVolume(inv.availableStock, servingMl)}).`,
         'Invalid Tank Size'
@@ -339,12 +349,12 @@ export default function CounterStockPage() {
       action: mode,
       reason: modalReason.trim() || copy.defaultReason,
       ...(mode === 'adjust'
-        ? { availableStock: qtyServings }
+        ? { availableStock: qty }
         : mode === 'threshold'
-          ? { lowStockThreshold: qtyServings }
+          ? { lowStockThreshold: qty }
           : mode === 'capacity'
             ? { tankCapacityLitres: Number(modalLitres), servingSizeMl: servingMl }
-            : { quantity: qtyServings }),
+            : { quantity: qty }),
     };
 
     setSubmitting(true);
@@ -522,13 +532,14 @@ export default function CounterStockPage() {
                       <div className="flex items-center gap-2">
                         <h3 className="text-base font-extrabold text-[#1E1B4B]">{product.name}</h3>
                         <span className="text-xs font-mono font-bold text-[#6D3FE0]">
-                          {formatINR(product.currentPrice)} / {servingMl} ml
+                          {formatINR(product.currentPrice)}
+                          {isSodaTank ? ` / ${servingMl} ml` : ''}
                         </span>
                       </div>
                       <p className="text-xs text-[#6B7280]">
                         {product.category} • Low Warning:{' '}
                         <strong className="font-mono text-[#1E1B4B]">
-                          {formatVolume(threshold, servingMl)}
+                          {isSodaTank ? formatVolume(threshold, servingMl) : `${threshold} pcs`}
                         </strong>
                       </p>
                     </div>
@@ -545,11 +556,17 @@ export default function CounterStockPage() {
                   >
                     {isLow && <AlertTriangle className="h-3 w-3" />}
                     <span>
-                      {isOut
-                        ? 'Tank Empty!'
-                        : isLow
-                          ? `Running Low (${formatVolume(available, servingMl)})`
-                          : `${formatVolume(available, servingMl)} Left`}
+                      {isSodaTank
+                        ? isOut
+                          ? 'Tank Empty!'
+                          : isLow
+                            ? `Running Low (${formatVolume(available, servingMl)})`
+                            : `${formatVolume(available, servingMl)} Left`
+                        : isOut
+                          ? 'Out of Stock!'
+                          : isLow
+                            ? `Low Stock (${available} pcs)`
+                            : `${available} pcs Left`}
                     </span>
                   </span>
                 </div>
@@ -558,18 +575,18 @@ export default function CounterStockPage() {
                 <div className="relative z-10 grid grid-cols-5 gap-2 text-center rounded-xl bg-white/90 border border-[#E5E7EB] p-3">
                   <div>
                     <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      In Tank
+                      {isSodaTank ? 'In Tank' : 'In Stock'}
                     </span>
                     <span className="text-sm font-extrabold font-mono text-[#1E1B4B]">
-                      {formatVolume(available, servingMl)}
+                      {isSodaTank ? formatVolume(available, servingMl) : `${available} pcs`}
                     </span>
                   </div>
                   <div>
                     <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      Served
+                      {isSodaTank ? 'Served' : 'Sold'}
                     </span>
                     <span className="text-sm font-extrabold font-mono text-[#22C55E]">
-                      {formatVolume(inv.soldStock, servingMl)}
+                      {isSodaTank ? formatVolume(inv.soldStock, servingMl) : `${inv.soldStock} pcs`}
                     </span>
                   </div>
                   <div>
@@ -577,23 +594,29 @@ export default function CounterStockPage() {
                       Held
                     </span>
                     <span className="text-sm font-extrabold font-mono text-amber-600">
-                      {formatVolume(inv.reservedStock, servingMl)}
+                      {isSodaTank
+                        ? formatVolume(inv.reservedStock, servingMl)
+                        : `${inv.reservedStock} pcs`}
                     </span>
                   </div>
                   <div>
                     <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      Wasted
+                      {isSodaTank ? 'Wasted' : 'Damaged'}
                     </span>
                     <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {formatVolume(inv.damagedStock, servingMl)}
+                      {isSodaTank
+                        ? formatVolume(inv.damagedStock, servingMl)
+                        : `${inv.damagedStock} pcs`}
                     </span>
                   </div>
                   <div>
                     <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      Spoiled
+                      {isSodaTank ? 'Spoiled' : 'Expired'}
                     </span>
                     <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {formatVolume(inv.expiredStock, servingMl)}
+                      {isSodaTank
+                        ? formatVolume(inv.expiredStock, servingMl)
+                        : `${inv.expiredStock} pcs`}
                     </span>
                   </div>
                 </div>
@@ -803,7 +826,7 @@ export default function CounterStockPage() {
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-[#EF4444] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>Wasted</span>
+                      <span>{isSodaTank ? 'Wasted' : 'Damaged'}</span>
                     </button>
                     <button
                       type="button"
@@ -811,7 +834,7 @@ export default function CounterStockPage() {
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-[#EF4444] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>Spoiled</span>
+                      <span>{isSodaTank ? 'Spoiled' : 'Expired'}</span>
                     </button>
                     <button
                       type="button"
@@ -819,7 +842,7 @@ export default function CounterStockPage() {
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-semibold text-[#6D3FE0] hover:text-white cursor-pointer"
                     >
                       <Sliders className="h-3.5 w-3.5" />
-                      <span>Fix Amount</span>
+                      <span>{isSodaTank ? 'Fix Amount' : 'Fix Stock'}</span>
                     </button>
                     <button
                       type="button"
@@ -827,16 +850,20 @@ export default function CounterStockPage() {
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
                     >
                       <Sliders className="h-3.5 w-3.5" />
-                      <span>Low Alert ({formatVolume(threshold, servingMl)})</span>
+                      <span>
+                        Low Alert ({isSodaTank ? formatVolume(threshold, servingMl) : `${threshold} pcs`})
+                      </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAction(inv, 'capacity')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                    >
-                      <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                      <span>Tank Size ({tankLitres} L)</span>
-                    </button>
+                    {isSodaTank && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenAction(inv, 'capacity')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                      >
+                        <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                        <span>Tank Size ({tankLitres} L)</span>
+                      </button>
+                    )}
                   </div>
 
                   <button
@@ -845,7 +872,7 @@ export default function CounterStockPage() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-bold text-[#6D3FE0] hover:text-white cursor-pointer"
                   >
                     <History className="h-3.5 w-3.5" />
-                    <span>Soda History</span>
+                    <span>{isSodaTank ? 'Soda History' : 'Stock History'}</span>
                   </button>
                 </div>
               </div>
@@ -877,34 +904,46 @@ export default function CounterStockPage() {
             <form onSubmit={handleSubmitAction} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#1E1B4B] mb-1">
-                  {ACTION_COPY[actionModal.mode].label}
+                  {actionModal.isSodaTank
+                    ? ACTION_COPY[actionModal.mode].label
+                    : actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                      ? 'Units to Remove (pcs)'
+                      : actionModal.mode === 'adjust'
+                        ? 'Exact Units in Stock (pcs)'
+                        : 'Low Stock Alert Threshold (pcs)'}
                 </label>
                 <input
                   type="number"
                   min={
-                    actionModal.mode === 'capacity'
-                      ? Math.max(
-                          getInvServingMl(actionModal.inv) / 1000,
-                          Number(
-                            (
-                              ((actionModal.inv.availableStock || 0) *
-                                getInvServingMl(actionModal.inv)) /
-                              1000
-                            ).toFixed(2)
+                    !actionModal.isSodaTank
+                      ? actionModal.mode === 'damaged' || actionModal.mode === 'expired'
+                        ? 1
+                        : 0
+                      : actionModal.mode === 'capacity'
+                        ? Math.max(
+                            getInvServingMl(actionModal.inv) / 1000,
+                            Number(
+                              (
+                                ((actionModal.inv.availableStock || 0) *
+                                  getInvServingMl(actionModal.inv)) /
+                                1000
+                              ).toFixed(2)
+                            )
                           )
-                        )
-                      : 0
+                        : 0
                   }
                   max={
-                    actionModal.mode === 'adjust'
-                      ? getInvTankLitres(actionModal.inv)
-                      : undefined
+                    !actionModal.isSodaTank
+                      ? undefined
+                      : actionModal.mode === 'adjust'
+                        ? getInvTankLitres(actionModal.inv)
+                        : undefined
                   }
-                  step={getInvServingMl(actionModal.inv) / 1000}
+                  step={actionModal.isSodaTank ? getInvServingMl(actionModal.inv) / 1000 : 1}
                   required
                   value={modalLitres}
                   onChange={(e) => setModalLitres(e.target.value)}
-                  placeholder={ACTION_COPY[actionModal.mode].placeholder}
+                  placeholder={actionModal.isSodaTank ? ACTION_COPY[actionModal.mode].placeholder : 'e.g. 10'}
                   className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono focus:outline-none focus:border-[#6D3FE0]"
                 />
               </div>
