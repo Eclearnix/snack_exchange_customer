@@ -7,15 +7,17 @@ export const PRODUCT_INVENTORY_MODES = ['soda_tank', 'retail_unit'];
 
 export const SE_POS_CATEGORIES = [
   { name: 'planet Sodas', parentCategory: '', isSodaTank: true },
-  { name: 'Crunchies & Fries Corner', parentCategory: '', isSodaTank: false },
+  { name: 'Mojitos', parentCategory: '', isSodaTank: false },
   { name: 'Popcorn', parentCategory: '', isSodaTank: false },
+  { name: 'Burgers', parentCategory: '', isSodaTank: false },
   { name: 'Pizza', parentCategory: '', isSodaTank: false },
+  { name: 'Campa Bottles', parentCategory: '', isSodaTank: false },
   { name: 'French Fries', parentCategory: '', isSodaTank: false },
+  { name: 'Crunchies & Fries Corner', parentCategory: '', isSodaTank: false },
   { name: 'Gourmet & Bespoke Foods', parentCategory: '', isSodaTank: false },
   { name: 'MRP Items', parentCategory: '', isSodaTank: false },
   { name: 'Package items', parentCategory: 'MRP Items', isSodaTank: false },
   { name: 'Cookies', parentCategory: 'MRP Items', isSodaTank: false },
-  { name: 'Mojitos', parentCategory: '', isSodaTank: false },
 ];
 
 export const isPlanetSodaCategory = (category = '') => {

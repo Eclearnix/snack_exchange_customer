@@ -21,8 +21,16 @@ import {
 } from './localInventory.service.js';
 import { evaluateAndAdjustPrice } from './pricing.service.js';
 
-const LEGACY_SODA_CATEGORIES = new Set(['fresh beverages', 'fresh drinks', 'beverages', 'fresh sodas']);
-const DEFAULT_SODA_NAMES = ['mango', 'orange', 'grapes', 'pineapple'];
+const LEGACY_SEEDED_SODA_NAMES = ['mango', 'orange', 'grapes', 'pineapple'];
+const LEGACY_SODA_CATEGORIES = new Set([
+  'fresh beverages',
+  'fresh drinks',
+  'beverages',
+  'fresh sodas',
+  'tropical juices',
+  'citrus juices',
+  'orchard juices',
+]);
 
 const roundCurrency = (value) => Math.round(Number(value || 0) * 100) / 100;
 
@@ -38,25 +46,56 @@ const generatePosBillNumber = () => {
 const generatePosCollectionCode = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 
 /**
- * Migrate existing initial soda drinks (Mango, Orange, Grapes, Pineapple) into "planet Sodas"
- * and align non-soda products to `fixed_pos` + `retail_unit`.
+ * Remove unmapped legacy seeded sodas (Mango, Orange, Grapes, Pineapple without a Zoho item ID)
+ * and keep only new "planet Sodas" on dynamic ₹25–₹35 + 16 L tank mode while locking all other
+ * categories to fixed_pos + retail_unit.
  */
+export const removeLegacySeededSodas = async () => {
+  const candidates = await Product.find({
+    $or: [{ zohoItemId: { $exists: false } }, { zohoItemId: null }, { zohoItemId: '' }],
+  });
+
+  const toDeleteIds = [];
+  for (const p of candidates) {
+    const cleanName = String(p.name || '').trim().toLowerCase();
+    const cleanCat = String(p.category || '').trim().toLowerCase();
+    if (
+      LEGACY_SEEDED_SODA_NAMES.includes(cleanName) &&
+      (!cleanCat || LEGACY_SODA_CATEGORIES.has(cleanCat) || isPlanetSodaCategory(cleanCat))
+    ) {
+      toDeleteIds.push(p._id);
+    }
+  }
+
+  if (toDeleteIds.length === 0) {
+    return { removedCount: 0 };
+  }
+
+  const Inventory = (await import('../models/Inventory.js')).default;
+  const PriceConfig = (await import('../models/PriceConfig.js')).default;
+  const PriceHistory = (await import('../models/PriceHistory.js')).default;
+
+  await Promise.all([
+    Inventory.deleteMany({ productId: { $in: toDeleteIds } }),
+    PriceConfig.deleteMany({ productId: { $in: toDeleteIds } }),
+    PriceHistory.deleteMany({ productId: { $in: toDeleteIds } }),
+    Product.deleteMany({ _id: { $in: toDeleteIds } }),
+  ]);
+
+  return { removedCount: toDeleteIds.length };
+};
+
 export const categorizeExistingProductsForSePos = async () => {
+  const { removedCount } = await removeLegacySeededSodas();
   const products = await Product.find({});
   let migratedSodas = 0;
   let updatedModes = 0;
 
   for (const product of products) {
-    const cleanName = String(product.name || '').trim().toLowerCase();
-    const cleanCat = String(product.category || '').trim().toLowerCase();
-    const looksLikeDefaultSoda =
-      isPlanetSodaCategory(product.category) ||
-      (DEFAULT_SODA_NAMES.includes(cleanName) &&
-        (!cleanCat || LEGACY_SODA_CATEGORIES.has(cleanCat)));
-
+    const isSoda = isPlanetSodaCategory(product.category);
     let dirty = false;
 
-    if (looksLikeDefaultSoda) {
+    if (isSoda) {
       if (product.category !== 'planet Sodas') {
         product.category = 'planet Sodas';
         migratedSodas += 1;
@@ -108,7 +147,7 @@ export const categorizeExistingProductsForSePos = async () => {
     }
   }
 
-  return { migratedSodas, updatedModes };
+  return { removedCount, migratedSodas, updatedModes };
 };
 
 /**

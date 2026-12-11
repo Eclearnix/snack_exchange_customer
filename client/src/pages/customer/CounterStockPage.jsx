@@ -28,6 +28,10 @@ import { formatINR } from '../../utils/currency';
 const SERVING_ML = 250;
 const TANK_LITRES = 16;
 
+const isSodaTankProduct = (product) =>
+  product?.inventoryMode === 'soda_tank' ||
+  String(product?.category || '').trim().toLowerCase() === 'planet sodas';
+
 const getInvServingMl = (inv) =>
   Math.max(50, Math.round(Number(inv?.servingSizeMl || SERVING_ML)));
 
@@ -99,6 +103,7 @@ export default function CounterStockPage() {
   const { showError, showSuccess } = useToast();
 
   const [items, setItems] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -192,29 +197,60 @@ export default function CounterStockPage() {
     };
   }, [items]);
 
-  const submitRefill = async (productId, productName, qtyServings, typeOverride) => {
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(items.map((inv) => inv.productId?.category).filter(Boolean))
+    );
+    const sorted = unique.sort((a, b) => {
+      const aSoda = a.trim().toLowerCase() === 'planet sodas';
+      const bSoda = b.trim().toLowerCase() === 'planet sodas';
+      if (aSoda && !bSoda) return -1;
+      if (!aSoda && bSoda) return 1;
+      return a.localeCompare(b);
+    });
+    return ['All', ...sorted];
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    if (selectedCategory === 'All') return items;
+    return items.filter(
+      (inv) =>
+        String(inv.productId?.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
+        (selectedCategory.toLowerCase() === 'mrp items' &&
+          String(inv.productId?.parentCategory || '').toLowerCase() === 'mrp items')
+    );
+  }, [items, selectedCategory]);
+
+  const submitRefill = async (productId, productName, qtyAmount, typeOverride) => {
     const invItem = items.find((i) => i.productId?._id === productId);
-    const servingMl = getInvServingMl(invItem);
-    const tankLitres = getInvTankLitres(invItem);
-    const fullServings = getFullTankServings(tankLitres, servingMl);
-    const currentAvailable = invItem?.availableStock || 0;
-    const remainingServings = Math.max(0, fullServings - currentAvailable);
+    const isSodaTank = isSodaTankProduct(invItem?.productId);
 
-    if (!Number.isInteger(qtyServings) || qtyServings < 1) {
-      showError(
-        `Please enter Litres in steps of ${servingMl / 1000} L (${servingMl} ml).`,
-        'Invalid Volume'
-      );
-      return;
-    }
+    if (isSodaTank) {
+      const servingMl = getInvServingMl(invItem);
+      const tankLitres = getInvTankLitres(invItem);
+      const fullServings = getFullTankServings(tankLitres, servingMl);
+      const currentAvailable = invItem?.availableStock || 0;
+      const remainingServings = Math.max(0, fullServings - currentAvailable);
 
-    if (invItem && qtyServings > remainingServings) {
-      showError(
-        remainingServings === 0
-          ? `${productName} tank is already full (${tankLitres} L limit). Increase Tank Size first to add more soda.`
-          : `Cannot add ${formatVolume(qtyServings, servingMl)}. Tank limit is ${tankLitres} L (only ${formatVolume(remainingServings, servingMl)} space left). Increase Tank Size first to exceed ${tankLitres} L.`,
-        'Tank Limit Reached'
-      );
+      if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
+        showError(
+          `Please enter Litres in steps of ${servingMl / 1000} L (${servingMl} ml).`,
+          'Invalid Volume'
+        );
+        return;
+      }
+
+      if (invItem && qtyAmount > remainingServings) {
+        showError(
+          remainingServings === 0
+            ? `${productName} tank is already full (${tankLitres} L limit). Increase Tank Size first to add more soda.`
+            : `Cannot add ${formatVolume(qtyAmount, servingMl)}. Tank limit is ${tankLitres} L (only ${formatVolume(remainingServings, servingMl)} space left). Increase Tank Size first to exceed ${tankLitres} L.`,
+          'Tank Limit Reached'
+        );
+        return;
+      }
+    } else if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
+      showError('Please enter a whole positive unit count (e.g. 10).', 'Invalid Quantity');
       return;
     }
 
@@ -222,11 +258,17 @@ export default function CounterStockPage() {
     try {
       await stockInCounterProduct({
         productId,
-        quantity: qtyServings,
+        quantity: qtyAmount,
         type: typeOverride || stockInType[productId] || 'STOCK_IN',
-        reason: stockInReason[productId]?.trim() || 'Counter soda tank refill',
+        reason:
+          stockInReason[productId]?.trim() ||
+          (isSodaTank ? 'Counter soda tank refill' : 'Counter unit stock refill'),
       });
-      showSuccess(`Added ${formatVolume(qtyServings, servingMl)} to ${productName}.`);
+      showSuccess(
+        isSodaTank
+          ? `Added ${formatVolume(qtyAmount, getInvServingMl(invItem))} to ${productName}.`
+          : `Added ${qtyAmount} pcs to ${productName}.`
+      );
       setRefillLitres((prev) => ({ ...prev, [productId]: '' }));
       setStockInReason((prev) => ({ ...prev, [productId]: '' }));
       await loadInventory({ silent: true });
@@ -419,6 +461,26 @@ export default function CounterStockPage() {
         </div>
       </div>
 
+      {/* Category Filter Tabs */}
+      {categories.length > 1 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                selectedCategory === cat
+                  ? 'bg-[#6D3FE0] text-white border-[#6D3FE0]'
+                  : 'bg-white text-[#1E1B4B] border-[#E5E7EB]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {[1, 2].map((i) => (
@@ -427,9 +489,10 @@ export default function CounterStockPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          {items.map((inv) => {
+          {filteredItems.map((inv) => {
             const product = inv.productId;
             const pid = product._id;
+            const isSodaTank = isSodaTankProduct(product);
             const servingMl = getInvServingMl(inv);
             const tankLitres = getInvTankLitres(inv);
             const fullTankServings = getFullTankServings(tankLitres, servingMl);
@@ -535,134 +598,197 @@ export default function CounterStockPage() {
                   </div>
                 </div>
 
-                {/* Tank Level */}
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-[#6B7280] flex items-center gap-1">
-                      <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                      <span>Tank Level</span>
-                    </span>
-                    <span className="font-mono font-bold text-[#1E1B4B]">
-                      {formatVolume(available, servingMl)} / {tankLitres} L ({available} × {servingMl} ml left)
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#6D3FE0]'
-                      }`}
-                      style={{ width: `${fillRatio}%` }}
-                    />
-                  </div>
-                </div>
+                {/* Tank Level (planet Sodas only) vs Standard Unit Stock */}
+                {isSodaTank ? (
+                  <>
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-semibold text-[#6B7280] flex items-center gap-1">
+                          <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                          <span>Tank Level</span>
+                        </span>
+                        <span className="font-mono font-bold text-[#1E1B4B]">
+                          {formatVolume(available, servingMl)} / {tankLitres} L ({available} × {servingMl} ml left)
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#6D3FE0]'
+                          }`}
+                          style={{ width: `${fillRatio}%` }}
+                        />
+                      </div>
+                    </div>
 
-                {/* Refill Soda (Litres) */}
-                <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
-                      <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                      <span>Refill Soda (Litres)</span>
-                    </span>
+                    {/* Refill Soda (Litres) */}
+                    <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
+                          <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                          <span>Refill Soda (Litres)</span>
+                        </span>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {Number.isInteger(oneLitreServings) && oneLitreServings > 0 && (
-                        <button
-                          type="button"
-                          disabled={submitting || oneLitreServings > topUpServings}
-                          title={
-                            oneLitreServings > topUpServings
-                              ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
-                              : 'Add 1 L'
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {Number.isInteger(oneLitreServings) && oneLitreServings > 0 && (
+                            <button
+                              type="button"
+                              disabled={submitting || oneLitreServings > topUpServings}
+                              title={
+                                oneLitreServings > topUpServings
+                                  ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
+                                  : 'Add 1 L'
+                              }
+                              onClick={() => submitRefill(pid, product.name, oneLitreServings)}
+                              className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                            >
+                              +1 L
+                            </button>
+                          )}
+                          {Number.isInteger(fourLitreServings) && fourLitreServings > 0 && (
+                            <button
+                              type="button"
+                              disabled={submitting || fourLitreServings > topUpServings}
+                              title={
+                                fourLitreServings > topUpServings
+                                  ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
+                                  : 'Add 4 L'
+                              }
+                              onClick={() => submitRefill(pid, product.name, fourLitreServings)}
+                              className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                            >
+                              +4 L
+                            </button>
+                          )}
+                          {topUpServings > 0 ? (
+                            <button
+                              type="button"
+                              disabled={submitting}
+                              onClick={() =>
+                                submitRefill(pid, product.name, topUpServings, 'STOCK_IN')
+                              }
+                              className="px-2 py-0.5 rounded-md bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] hover:text-white cursor-pointer disabled:opacity-50"
+                            >
+                              Fill to {tankLitres} L (+{formatVolume(topUpServings, servingMl)})
+                            </button>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
+                              Full ({tankLitres} L limit)
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={submitting || available === 0}
+                            onClick={() => handleResetZero(inv)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 border border-red-200 hover:bg-red-100 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            <span>Reset 0 L</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="number"
+                          min={servingMl / 1000}
+                          max={topUpServings > 0 ? Number(((topUpServings * servingMl) / 1000).toFixed(2)) : undefined}
+                          step={servingMl / 1000}
+                          value={refillLitres[pid] ?? ''}
+                          onChange={(e) =>
+                            setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
-                          onClick={() => submitRefill(pid, product.name, oneLitreServings)}
-                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                        >
-                          +1 L
-                        </button>
-                      )}
-                      {Number.isInteger(fourLitreServings) && fourLitreServings > 0 && (
-                        <button
-                          type="button"
-                          disabled={submitting || fourLitreServings > topUpServings}
-                          title={
-                            fourLitreServings > topUpServings
-                              ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
-                              : 'Add 4 L'
+                          placeholder="Litres (e.g. 1)"
+                          className="w-full sm:w-28 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
+                        />
+                        <select
+                          value={stockInType[pid] || 'STOCK_IN'}
+                          onChange={(e) =>
+                            setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
-                          onClick={() => submitRefill(pid, product.name, fourLitreServings)}
-                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                          className="h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
                         >
-                          +4 L
-                        </button>
-                      )}
-                      {topUpServings > 0 ? (
+                          <option value="STOCK_IN">Refill Soda</option>
+                          <option value="INITIAL_STOCK">New Tank</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={stockInReason[pid] ?? ''}
+                          onChange={(e) =>
+                            setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
+                          }
+                          placeholder="Short note (optional)..."
+                          className="flex-1 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs focus:outline-none focus:border-[#6D3FE0]"
+                        />
                         <button
                           type="button"
                           disabled={submitting}
                           onClick={() =>
-                            submitRefill(pid, product.name, topUpServings, 'STOCK_IN')
+                            submitRefill(pid, product.name, litresToServings(refillLitres[pid], servingMl))
                           }
-                          className="px-2 py-0.5 rounded-md bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] hover:text-white cursor-pointer disabled:opacity-50"
+                          className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                         >
-                          Fill to {tankLitres} L (+{formatVolume(topUpServings, servingMl)})
+                </>
+                ) : (
+                  <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
+                        <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                        <span>Add Unit Stock ({available} pcs available)</span>
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => submitRefill(pid, product.name, 5, 'STOCK_IN')}
+                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                        >
+                          +5 pcs
                         </button>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
-                          Full ({tankLitres} L limit)
-                        </span>
-                      )}
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => submitRefill(pid, product.name, 10, 'STOCK_IN')}
+                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                        >
+                          +10 pcs
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={refillLitres[pid] ?? ''}
+                        onChange={(e) =>
+                          setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
+                        }
+                        placeholder="Units (e.g. 20)"
+                        className="w-full sm:w-28 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
+                      />
+                      <input
+                        type="text"
+                        value={stockInReason[pid] ?? ''}
+                        onChange={(e) =>
+                          setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
+                        }
+                        placeholder="Short note (optional)..."
+                        className="flex-1 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs focus:outline-none focus:border-[#6D3FE0]"
+                      />
                       <button
                         type="button"
-                        disabled={submitting || available === 0}
-                        onClick={() => handleResetZero(inv)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 border border-red-200 hover:bg-red-100 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
+                        disabled={submitting}
+                        onClick={() =>
+                          submitRefill(pid, product.name, Math.round(Number(refillLitres[pid] || 0)), 'STOCK_IN')
+                        }
+                        className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
-                        <RotateCcw className="h-3 w-3" />
-                        <span>Reset 0 L</span>
+                        Add Units
                       </button>
                     </div>
                   </div>
-
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="number"
-                      min={servingMl / 1000}
-                      max={topUpServings > 0 ? Number(((topUpServings * servingMl) / 1000).toFixed(2)) : undefined}
-                      step={servingMl / 1000}
-                      value={refillLitres[pid] ?? ''}
-                      onChange={(e) =>
-                        setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      placeholder="Litres (e.g. 1)"
-                      className="w-full sm:w-28 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
-                    />
-                    <select
-                      value={stockInType[pid] || 'STOCK_IN'}
-                      onChange={(e) =>
-                        setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      className="h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                    >
-                      <option value="STOCK_IN">Refill Soda</option>
-                      <option value="INITIAL_STOCK">New Tank</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={stockInReason[pid] ?? ''}
-                      onChange={(e) =>
-                        setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      placeholder="Short note (optional)..."
-                      className="flex-1 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs focus:outline-none focus:border-[#6D3FE0]"
-                    />
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={() =>
-                        submitRefill(pid, product.name, litresToServings(refillLitres[pid], servingMl))
-                      }
-                      className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                    >
+                )}
                       + Add Soda
                     </button>
                   </div>

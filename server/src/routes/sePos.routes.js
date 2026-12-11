@@ -5,6 +5,7 @@ import {
   getCatalog,
   listBills,
   migrateExistingSodas,
+  removeLegacySodas,
   voidBill,
 } from '../controllers/sePos.controller.js';
 import {
@@ -43,5 +44,6 @@ router.get('/bills', listBills);
 router.post('/checkout', requirePrimaryOwner, validateBody(checkoutSchema), checkout);
 router.post('/bills/:orderId/void', requirePrimaryOwner, validateBody(voidSchema), voidBill);
 router.post('/categorize-existing-sodas', requirePrimaryOwner, migrateExistingSodas);
+router.post('/remove-legacy-sodas', requirePrimaryOwner, removeLegacySodas);
 
 export default router;

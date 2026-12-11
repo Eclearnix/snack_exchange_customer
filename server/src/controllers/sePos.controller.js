@@ -63,7 +63,23 @@ export const migrateExistingSodas = async (_req, res, next) => {
     const catalog = await sePosService.getSePosCatalog();
     return sendSuccess(res, {
       statusCode: 200,
-      message: `Categorized existing sodas under "planet Sodas" (${summary.migratedSodas} moved, ${summary.updatedModes} updated)`,
+      message: `Cleaned ${summary.removedCount} legacy soda(s) and aligned ${summary.updatedModes} product(s)`,
+      data: { ...summary, ...catalog },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const removeLegacySodas = async (_req, res, next) => {
+  try {
+    const summary = await sePosService.removeLegacySeededSodas();
+    const catalog = await sePosService.getSePosCatalog();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: summary.removedCount
+        ? `Removed ${summary.removedCount} old seeded soda(s). Keeping new planet Sodas.`
+        : 'No old seeded sodas found — catalog already clean.',
       data: { ...summary, ...catalog },
     });
   } catch (error) {

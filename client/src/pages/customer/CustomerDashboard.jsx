@@ -291,19 +291,30 @@ export default function CustomerDashboard() {
   };
 
   const categories = useMemo(() => {
-    const unique = new Set(products.map((p) => p.category).filter(Boolean));
-    return ['All', ...Array.from(unique)];
+    const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    const sorted = unique.sort((a, b) => {
+      const aSoda = a.trim().toLowerCase() === 'planet sodas';
+      const bSoda = b.trim().toLowerCase() === 'planet sodas';
+      if (aSoda && !bSoda) return -1;
+      if (!aSoda && bSoda) return 1;
+      return a.localeCompare(b);
+    });
+    return ['All', ...sorted];
   }, [products]);
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
     return products.filter((product) => {
       const matchesCategory =
-        selectedCategory === 'All' || product.category === selectedCategory;
+        selectedCategory === 'All' ||
+        String(product.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
+        (selectedCategory.toLowerCase() === 'mrp items' &&
+          String(product.parentCategory || '').toLowerCase() === 'mrp items');
       const matchesSearch =
         !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.description.toLowerCase().includes(query);
+        `${product.name || ''} ${product.description || ''} ${product.sku || ''} ${product.category || ''}`
+          .toLowerCase()
+          .includes(query);
       return matchesCategory && matchesSearch;
     });
   }, [products, search, selectedCategory]);
@@ -421,7 +432,7 @@ export default function CustomerDashboard() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search beverages (Mango, Orange, Grapes, Pineapple)..."
+            placeholder="Search products, SKU, or category..."
             className="w-full rounded-xl bg-white border border-[#E5E7EB] focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#1E1B4B] placeholder:text-gray-400 shadow-sm"
           />
         </div>
