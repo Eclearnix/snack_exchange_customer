@@ -25,6 +25,7 @@ export default function ManageProductsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [busyId, setBusyId] = useState('');
@@ -54,17 +55,51 @@ export default function ManageProductsPage() {
     loadProducts();
   }, [loadProducts]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const p of products) {
+      if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1);
+      if (p.parentCategory) counts.set(p.parentCategory, (counts.get(p.parentCategory) || 0) + 1);
+    }
+    return counts;
+  }, [products]);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    if (
+      products.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') &&
+      !unique.some((c) => c.toLowerCase() === 'mrp items')
+    ) {
+      unique.push('MRP Items');
+    }
+    const sorted = unique.sort((a, b) => {
+      const aSoda = a.trim().toLowerCase() === 'planet sodas';
+      const bSoda = b.trim().toLowerCase() === 'planet sodas';
+      if (aSoda && !bSoda) return -1;
+      if (!aSoda && bSoda) return 1;
+      return a.localeCompare(b);
+    });
+    return ['All', ...sorted];
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (selectedCategory !== 'All') {
+        const direct = String(p.category || '').toLowerCase() === selectedCategory.toLowerCase();
+        const parent =
+          selectedCategory.toLowerCase() === 'mrp items' &&
+          String(p.parentCategory || '').toLowerCase() === 'mrp items';
+        if (!direct && !parent) return false;
+      }
       if (q) {
-        const hay = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+        const hay = `${p.name} ${p.description} ${p.category} ${p.sku || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [products, search, statusFilter]);
+  }, [products, search, statusFilter, selectedCategory]);
 
   const handleSaveModal = async (payload) => {
     const { initialStock, lowStockThreshold, ...productPayload } = payload;
@@ -187,7 +222,7 @@ export default function ManageProductsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search drink name or group..."
+            placeholder="Search product name, SKU, or category..."
             className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
           />
         </div>
@@ -214,6 +249,29 @@ export default function ManageProductsPage() {
         </div>
       </div>
 
+      {/* Category Tabs */}
+      {categories.length > 1 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {categories.map((cat) => {
+            const count = cat === 'All' ? products.length : (categoryCounts.get(cat) ?? 0);
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                  selectedCategory === cat
+                    ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
+                    : 'bg-white text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                }`}
+              >
+                {cat} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {[1, 2, 3].map((i) => (
@@ -235,6 +293,9 @@ export default function ManageProductsPage() {
           {filteredProducts.map((product) => {
             const isActive = product.status === 'active';
             const availableCups = product.stock?.availableStock ?? 0;
+            const isPlanetSoda =
+              product.inventoryMode === 'soda_tank' ||
+              String(product.category || '').trim().toLowerCase() === 'planet sodas';
 
             return (
               <div
@@ -278,13 +339,15 @@ export default function ManageProductsPage() {
                         {formatINR(product.currentPrice)}
                       </span>
                       <span className="block text-[10px] text-[#6B7280]">
-                        Range ₹25 – ₹35
+                        {isPlanetSoda ? 'Range ₹25 – ₹35' : 'Fixed POS Price'}
                       </span>
                     </div>
                     <div className="text-right">
                       <span className="text-[#6B7280]">Stock Left</span>
                       <span className="block font-mono font-bold text-[#1E1B4B]">
-                        {availableCups} servings ({((availableCups * 250) / 1000).toFixed(2)} L)
+                        {isPlanetSoda
+                          ? `${availableCups} servings (${((availableCups * 250) / 1000).toFixed(2)} L)`
+                          : `${availableCups} pcs`}
                       </span>
                     </div>
                   </div>
