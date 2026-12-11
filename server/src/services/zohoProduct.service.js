@@ -34,7 +34,7 @@ const normalizeZohoItem = (raw = {}) => {
     sku,
     rate: rateNum !== null && rateNum >= 0 ? rateNum : null,
     unit: String(raw.unit || '').trim(),
-    category: String(raw.category_name || 'Fresh Beverages').trim() || 'Fresh Beverages',
+    category: String(raw.category_name || 'Gourmet & Bespoke Foods').trim() || 'Gourmet & Bespoke Foods',
     description: String(raw.description || '').trim(),
     status: raw.status === 'inactive' ? 'inactive' : 'active',
     trackInventory:

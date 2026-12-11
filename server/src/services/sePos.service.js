@@ -113,6 +113,10 @@ export const categorizeExistingProductsForSePos = async () => {
         dirty = true;
       }
     } else {
+      if (LEGACY_SODA_CATEGORIES.has(String(product.category || '').trim().toLowerCase())) {
+        product.category = 'Gourmet & Bespoke Foods';
+        dirty = true;
+      }
       const targetParent = resolveParentCategory(product.category);
       if (product.parentCategory !== targetParent) {
         product.parentCategory = targetParent;

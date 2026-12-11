@@ -191,7 +191,20 @@ export default function MarketTvPage() {
     isFetchingRef.current = true;
     try {
       const response = await getMarketOverview(40);
-      const data = response.data;
+      const rawData = response.data;
+      const sodaProducts = (rawData?.products || []).filter(
+        (p) =>
+          p?.pricingMode !== 'fixed_pos' &&
+          String(p?.category || '').trim().toLowerCase() === 'planet sodas'
+      );
+      const sodaIdSet = new Set(sodaProducts.map((p) => String(p._id)));
+      const data = {
+        ...rawData,
+        products: sodaProducts,
+        recentMovements: (rawData?.recentMovements || []).filter((m) =>
+          sodaIdSet.has(String(m.productId))
+        ),
+      };
       hasLoadedOverviewRef.current = true;
       consecutiveErrorsRef.current = 0;
       const nextSyncSec = Number(data?.syncIntervalSec);

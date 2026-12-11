@@ -440,8 +440,8 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {/* Search & Category Filter */}
-      <div className="space-y-3 mb-6">
+      {/* Sticky Fixed Search & Category Filter */}
+      <div className="sticky top-0 z-20 bg-[#F8F7FC]/95 backdrop-blur-sm py-3 -mx-1 px-1 border-b border-[#E5E7EB]/60 space-y-3 mb-5">
         <div className="relative">
           <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
