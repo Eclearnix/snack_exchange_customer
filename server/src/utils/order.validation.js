@@ -21,6 +21,7 @@ export const createOrderSchema = z.object({
   fulfillmentMode: z.enum(['walk_in', 'online_delivery']).optional().default('walk_in'),
   customerName: z.string().trim().max(100).optional().default(''),
   customerPhone: z.string().trim().max(30).optional().default(''),
+  discountAmount: z.coerce.number().min(0).optional().default(0),
   notes: z.string().trim().max(200).optional().default(''),
 });
 

@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
-import Product from '../models/Product.js';
+import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import Transaction from '../models/Transaction.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
+  deductWholeStockForPosSale,
   fulfillReservedStockForItems,
   releaseReservedStockForItems,
   reserveStockForItems,
@@ -65,6 +66,7 @@ export const createCustomerOrder = async (
     fulfillmentMode = 'walk_in',
     customerName = '',
     customerPhone = '',
+    discountAmount = 0,
   }
 ) => {
   // Merge duplicate product lines if any
@@ -93,6 +95,7 @@ export const createCustomerOrder = async (
 
   const priceChanges = [];
   const snapshotItems = [];
+  const stockSaleItems = [];
 
   for (const input of normalizedInputs) {
     const product = productMap.get(input.productId);
@@ -113,6 +116,8 @@ export const createCustomerOrder = async (
     }
 
     const lineTotal = roundCurrency(product.currentPrice * input.quantity);
+    const isSodaTank =
+      product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
     snapshotItems.push({
       productId: product._id,
       productName: product.name,
@@ -120,6 +125,12 @@ export const createCustomerOrder = async (
       quantity: input.quantity,
       unitPrice: product.currentPrice,
       lineTotal,
+    });
+    stockSaleItems.push({
+      productId: product._id,
+      productName: product.name,
+      quantity: input.quantity,
+      isSodaTank,
     });
   }
 
@@ -135,24 +146,25 @@ export const createCustomerOrder = async (
   }
 
   const orderId = new mongoose.Types.ObjectId();
+  const billNumber = generateBillNumber();
+  const collectionCode = generateCollectionCode();
 
-  // Atomically reserve stock (throws 400 and rolls back if any item lacks stock)
-  // Skip pre-order price sync here because triggerOrderDemandEvaluation runs right after Order.create
-  await reserveStockForItems(snapshotItems, {
+  await deductWholeStockForPosSale(stockSaleItems, {
     userId: customerId,
     orderId: orderId.toString(),
-    skipPriceSync: true,
+    billNumber,
   });
 
   try {
     const now = new Date();
     const totalQuantity = snapshotItems.reduce((sum, item) => sum + item.quantity, 0);
-    const totalAmount = roundCurrency(
+    const subtotal = roundCurrency(
       snapshotItems.reduce((sum, item) => sum + item.lineTotal, 0)
     );
-
-    const billNumber = generateBillNumber();
-    const collectionCode = generateCollectionCode();
+    const cleanDiscount = roundCurrency(
+      Math.min(subtotal, Math.max(0, Number(discountAmount || 0)))
+    );
+    const totalAmount = Math.max(1, roundCurrency(subtotal - cleanDiscount));
 
     const order = await Order.create({
       _id: orderId,
@@ -164,6 +176,7 @@ export const createCustomerOrder = async (
       orderSource: 'counter',
       fulfillmentMode,
       paymentMethod,
+      discountAmount: cleanDiscount,
       items: snapshotItems,
       totalQuantity,
       totalAmount,
@@ -182,11 +195,6 @@ export const createCustomerOrder = async (
       paymentMethod,
       status: 'completed',
       collectedBy: customerId,
-    });
-
-    await fulfillReservedStockForItems(snapshotItems, {
-      userId: customerId,
-      orderId: orderId.toString(),
     });
 
     await deductLocalIngredientsForOrder(snapshotItems, {

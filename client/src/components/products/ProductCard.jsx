@@ -1,119 +1,84 @@
-import { Minus, Plus } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { formatINR } from '../../utils/currency';
 
 export default function ProductCard({ product, qty = 0, onChangeQty }) {
+  const pid = product._id || product.id;
+  const availableStock = Math.max(0, Number(product.availableStock || 0));
   const isPlanetSoda =
     product.inventoryMode === 'soda_tank' ||
     String(product.category || '').trim().toLowerCase() === 'planet sodas';
-  const availableStock = product.stock?.availableStock ?? 0;
-  const isOutOfStock = availableStock === 0;
-  const isLowStock = Boolean(product.stock?.isLowStock);
-  const isSelected = qty > 0 && !isOutOfStock;
-
-  const setSafeQty = (nextQty) => {
-    if (isOutOfStock) return;
-    const clamped = Math.max(0, Math.min(availableStock, nextQty));
-    onChangeQty?.(product._id, clamped);
-  };
+  const isOutOfStock = isPlanetSoda && availableStock <= 0;
+  const maxAllowed = isPlanetSoda ? availableStock : 9999;
 
   return (
     <div
-      className={`group overflow-hidden bg-white rounded-2xl transition-all flex flex-col justify-between ${
-        isSelected
-          ? 'border-2 border-[#6D3FE0] ring-2 ring-[#6D3FE0]/15 shadow-md'
-          : 'border border-[#E5E7EB] hover:border-[#6D3FE0]/50 shadow-sm'
+      className={`rounded-2xl border p-3 transition-all flex items-center gap-3 ${
+        qty > 0
+          ? 'border-[#6D3FE0] bg-[#FBF9FF] shadow-sm'
+          : isOutOfStock
+          ? 'border-[#E5E7EB] bg-[#F9FAFB] opacity-70'
+          : 'border-[#E5E7EB] bg-white hover:border-[#C4B5FD] hover:shadow-sm'
       }`}
     >
-      {/* 1:1 Square Product Image (matches square product images with full display) */}
-      <div className="relative w-full aspect-square overflow-hidden bg-[#FAFAFC] border-b border-[#E5E7EB]">
+      {/* Left: Square Product Image */}
+      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E5E7EB] shrink-0">
         <ProductImage
           src={product.image}
           alt={product.name}
-          variant="banner"
-          className="w-full h-full transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover"
         />
-
-        {isSelected && (
-          <span className="absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#6D3FE0] text-white shadow-sm">
-            {qty} Selected
-          </span>
-        )}
-
-        <span
-          className={`absolute top-2 right-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border shadow-sm backdrop-blur-sm ${
-            isOutOfStock
-              ? 'bg-red-50/95 text-red-700 border-red-200'
-              : isLowStock
-                ? 'bg-amber-50/95 text-amber-700 border-amber-200'
-                : 'bg-emerald-50/95 text-emerald-700 border-emerald-200'
-          }`}
-        >
-          {isOutOfStock ? 'Out of Stock' : isLowStock ? 'Low Stock' : 'In Stock'}
-        </span>
       </div>
 
-      {/* Essential Counter Details Only: Name, Cost, Availability/Stock, Billing Stepper */}
-      <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
-        <div className="space-y-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-xs font-extrabold text-[#1E1B4B] leading-snug line-clamp-2">
-              {product.name}
-            </h3>
-            <span className="text-sm font-extrabold font-mono text-[#6D3FE0] shrink-0">
+      {/* Right: Product Name, Cost, Availability & +/- Stepper */}
+      <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+        <div>
+          <h3 className="text-xs font-bold text-[#1E1E2F] leading-snug line-clamp-2">
+            {product.name}
+          </h3>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-[#6D3FE0] font-mono tabular-nums">
               {formatINR(product.currentPrice)}
             </span>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
-            <span className="truncate">{product.category}</span>
-            <span className="font-mono font-bold text-[#1E1B4B] shrink-0">
-              {isPlanetSoda
-                ? `Availability: ${availableStock}`
-                : `Stock: ${availableStock} pcs`}
+            <span
+              className={`text-[10px] font-semibold font-mono ${
+                isOutOfStock ? 'text-[#EF4444]' : 'text-[#6B7280]'
+              }`}
+            >
+              {isPlanetSoda ? `Avail: ${availableStock}` : `${availableStock} pcs`}
             </span>
           </div>
         </div>
 
-        {/* Billing Stepper */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]/70">
-          <div
-            className={`inline-flex items-center rounded-lg border ${
-              isSelected
-                ? 'bg-[#F3EEFF] border-[#6D3FE0]/40'
-                : 'bg-[#FAFAFC] border-[#E5E7EB]'
-            }`}
-          >
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white">
             <button
               type="button"
-              disabled={isOutOfStock || qty <= 0}
-              onClick={() => setSafeQty(qty - 1)}
-              aria-label={`Decrease ${product.name} count`}
-              className="p-1.5 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
+              disabled={qty <= 0}
+              onClick={() => onChangeQty?.(pid, Math.max(0, qty - 1))}
+              className="h-7 w-7 flex items-center justify-center text-sm font-bold text-[#1E1E2F] hover:bg-[#F3F4F6] rounded-l-lg disabled:opacity-40 cursor-pointer"
+              aria-label={`Decrease ${product.name}`}
             >
-              <Minus className="h-3.5 w-3.5" />
+              -
             </button>
-            <span className="px-2.5 text-xs font-mono font-extrabold text-[#1E1B4B] min-w-[1.75rem] text-center">
+            <span className="w-7 text-center text-xs font-bold font-mono tabular-nums text-[#1E1E2F]">
               {qty}
             </span>
             <button
               type="button"
-              disabled={isOutOfStock || qty >= availableStock}
-              onClick={() => setSafeQty(qty + 1)}
-              aria-label={`Increase ${product.name} count`}
-              className="p-1.5 text-[#6D3FE0] hover:text-[#5B2BD6] disabled:opacity-40 cursor-pointer"
+              disabled={isOutOfStock || qty >= maxAllowed}
+              onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
+              className="h-7 w-7 flex items-center justify-center text-sm font-bold text-[#6D3FE0] hover:bg-[#F5F3FF] rounded-r-lg disabled:opacity-40 cursor-pointer"
+              aria-label={`Increase ${product.name}`}
             >
-              <Plus className="h-3.5 w-3.5" />
+              +
             </button>
           </div>
 
-          <span
-            className={`text-xs font-mono font-extrabold ${
-              isSelected ? 'text-[#6D3FE0]' : 'text-[#1E1B4B]'
-            }`}
-          >
-            {formatINR(product.currentPrice * qty)}
-          </span>
+          {qty > 0 && (
+            <span className="text-[11px] font-bold text-[#1E1E2F] font-mono tabular-nums">
+              {formatINR(qty * Number(product.currentPrice || 0))}
+            </span>
+          )}
         </div>
       </div>
     </div>

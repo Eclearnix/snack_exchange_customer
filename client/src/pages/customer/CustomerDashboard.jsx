@@ -50,6 +50,7 @@ export default function CustomerDashboard() {
   const [fulfillmentMode, setFulfillmentMode] = useState('walk_in');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [discountAmount, setDiscountAmount] = useState('0');
   const [submittingBill, setSubmittingBill] = useState(false);
   const [instantOrder, setInstantOrder] = useState(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -212,9 +213,12 @@ export default function CustomerDashboard() {
   const selectedItems = useMemo(() => {
     return products
       .map((product) => {
-        const available = product.stock?.availableStock ?? 0;
+        const available = product.stock?.availableStock ?? product.availableStock ?? 0;
+        const isPlanetSoda =
+          product.inventoryMode === 'soda_tank' ||
+          String(product.category || '').trim().toLowerCase() === 'planet sodas';
         const rawQty = quantities[product._id] || 0;
-        const quantity = Math.min(rawQty, available);
+        const quantity = isPlanetSoda ? Math.min(rawQty, available) : rawQty;
         if (quantity <= 0) return null;
         return {
           product,
@@ -235,6 +239,9 @@ export default function CustomerDashboard() {
     [selectedItems]
   );
 
+  const numericDiscount = Math.min(totalBillAmount, Math.max(0, Number(discountAmount || 0)));
+  const grandTotal = Math.max(0, Math.round((totalBillAmount - numericDiscount) * 100) / 100);
+
   const handleBuyNow = async () => {
     if (selectedItems.length === 0 || submittingBill) return;
     setSubmittingBill(true);
@@ -247,6 +254,7 @@ export default function CustomerDashboard() {
         })),
         paymentMethod,
         fulfillmentMode,
+        discountAmount: numericDiscount,
         customerName:
           customerName.trim() ||
           (fulfillmentMode === 'online_delivery' ? 'Online Delivery' : 'Walk-in Customer'),
@@ -256,10 +264,11 @@ export default function CustomerDashboard() {
       setQuantities({});
       setCustomerName('');
       setCustomerPhone('');
+      setDiscountAmount('0');
       setPaymentMethod('counter_cash');
       setFulfillmentMode('walk_in');
       showSuccess(
-        `Bill generated for ${totalBottles} bottle${totalBottles === 1 ? '' : 's'} (${formatINR(
+        `Bill generated for ${totalBottles} item${totalBottles === 1 ? '' : 's'} (${formatINR(
           response.data.order.totalAmount
         )})!`,
         'Counter Bill Generated'
@@ -469,219 +478,262 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {/* Sticky Fixed Search & Category Filter */}
-      <div className="sticky top-0 z-20 bg-[#F8F7FC]/95 backdrop-blur-sm py-3 -mx-1 px-1 border-b border-[#E5E7EB]/60 space-y-3 mb-5">
-        <div className="relative">
-          <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products, SKU, or category..."
-            className="w-full rounded-xl bg-white border border-[#E5E7EB] focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#1E1B4B] placeholder:text-gray-400 shadow-sm"
-          />
+      {/* SE POS 2-Column Layout: Catalog Left (2 cols) + Current Bill Right (1 col) */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        {/* Left: Search, Categories & Compact Split Product Cards */}
+        <div className="xl:col-span-2 space-y-4">
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3 shadow-sm">
+            <div className="relative">
+              <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search item name, SKU, or category..."
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#1E1B4B] placeholder:text-gray-400"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((category) => {
+                const count =
+                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                      selectedCategory === category
+                        ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                    }`}
+                  >
+                    {category} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[1, 2, 3, 4, 5, 6].map((skeleton) => (
+                <div
+                  key={skeleton}
+                  className="h-28 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
+              <p className="text-base font-bold text-[#1E1B4B]">No products found</p>
+              <p className="text-sm text-[#6B7280] mt-1">
+                Try clearing your search filter or check back once stock is active.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  qty={quantities[product._id] || 0}
+                  onChangeQty={handleQtyChange}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {categories.map((category) => {
-            const count =
-              category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
-                  selectedCategory === category
-                    ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
-                    : 'bg-white text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
-                }`}
-              >
-                {category} ({count})
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Content States */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[1, 2, 3, 4].map((skeleton) => (
-            <div
-              key={skeleton}
-              className="h-72 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
-            />
-          ))}
-        </div>
-      ) : filteredProducts.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
-          <p className="text-base font-bold text-[#1E1B4B]">No beverages found</p>
-          <p className="text-sm text-[#6B7280] mt-1">
-            Try clearing your search filter or check back once stock is active.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product._id}
-              product={product}
-              qty={quantities[product._id] || 0}
-              onChangeQty={handleQtyChange}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Sticky Counter BUY NOW Bar */}
-      <div className="sticky bottom-3 z-30 mt-4">
-        <div
-          className={`rounded-2xl border-2 px-4 sm:px-6 py-4 shadow-xl backdrop-blur-md transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${
-            selectedItems.length > 0
-              ? 'bg-white/95 border-[#6D3FE0]/45'
-              : 'bg-white/90 border-[#E5E7EB]'
-          }`}
-        >
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <Receipt className="h-4 w-4 text-[#6D3FE0] shrink-0" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B4B]">
-                Counter Order Summary
-              </span>
-              {totalBottles > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#F3EEFF] text-[#6D3FE0] text-[11px] font-mono font-bold">
-                  {totalBottles} {totalBottles === 1 ? 'Bottle' : 'Bottles'}
-                </span>
+        {/* Right: Current Counter POS Bill */}
+        <div className="space-y-6 xl:sticky xl:top-4">
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+              <div className="flex items-center gap-2">
+                <Receipt className="h-4 w-4 text-[#6D3FE0]" />
+                <h2 className="text-sm font-extrabold text-[#1E1B4B]">Current Counter POS Bill</h2>
+              </div>
+              {selectedItems.length > 0 && (
+                <button
+                  type="button"
+                  disabled={submittingBill}
+                  onClick={() => {
+                    setQuantities({});
+                    setDiscountAmount('0');
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-45"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Clear
+                </button>
               )}
             </div>
 
+            {/* Customer Info */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder={
+                  fulfillmentMode === 'online_delivery'
+                    ? 'Delivery Customer'
+                    : 'Walk-in Customer'
+                }
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+              />
+              <input
+                type="text"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="Phone (Optional)"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+              />
+            </div>
+
+            {/* Cart Items List */}
             {selectedItems.length === 0 ? (
-              <p className="text-xs text-[#6B7280] mt-1">
-                Tap <strong>+</strong> on any product card above to set the customer&apos;s quantities, choose Walk-in or Online Delivery + Payment Method, then click <strong>BUY NOW</strong>.
-              </p>
+              <div className="rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFC] px-4 py-6 text-center text-xs text-[#6B7280]">
+                Tap <strong>+</strong> on any item on the left to add it to this bill.
+              </div>
             ) : (
-              <div className="space-y-2.5 mt-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {selectedItems.map(({ product, quantity, lineTotal }) => (
-                    <span
+              <div className="max-h-64 overflow-y-auto divide-y divide-[#F3F4F6] pr-1">
+                {selectedItems.map(({ product, quantity, lineTotal }) => {
+                  const isPlanetSoda =
+                    product.inventoryMode === 'soda_tank' ||
+                    String(product.category || '').trim().toLowerCase() === 'planet sodas';
+                  const avail = Math.max(0, Number(product.availableStock || 0));
+                  return (
+                    <div
                       key={product._id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B]"
+                      className="py-2.5 flex items-center justify-between gap-2"
                     >
-                      <span>
-                        {product.name} × <strong className="font-mono text-[#6D3FE0]">{quantity}</strong>
-                      </span>
-                      <span className="text-[11px] font-mono text-[#6B7280]">
-                        ({formatINR(lineTotal)})
-                      </span>
-                    </span>
-                  ))}
-                </div>
-
-                {/* Counter POS Mode (Walk-in / Online Delivery), Payment Method & Customer */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <div className="inline-flex rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-0.5">
-                    {[
-                      { key: 'walk_in', label: 'Walk-in', icon: Store },
-                      { key: 'online_delivery', label: 'Online Delivery', icon: Truck },
-                    ].map((m) => {
-                      const Icon = m.icon;
-                      return (
-                        <button
-                          key={m.key}
-                          type="button"
-                          onClick={() => setFulfillmentMode(m.key)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                            fulfillmentMode === m.key
-                              ? 'bg-[#6D3FE0] text-white'
-                              : 'text-[#6B7280]'
-                          }`}
-                        >
-                          <Icon className="h-3 w-3" />
-                          <span>{m.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="inline-flex rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-0.5">
-                    {[
-                      { key: 'counter_cash', label: 'Cash', icon: Banknote },
-                      { key: 'upi', label: 'UPI', icon: Smartphone },
-                      { key: 'card', label: 'Card', icon: CreditCard },
-                    ].map((p) => {
-                      const Icon = p.icon;
-                      return (
-                        <button
-                          key={p.key}
-                          type="button"
-                          onClick={() => setPaymentMethod(p.key)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                            paymentMethod === p.key
-                              ? 'bg-[#1E1B4B] text-white'
-                              : 'text-[#6B7280]'
-                          }`}
-                        >
-                          <Icon className="h-3 w-3" />
-                          <span>{p.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <input
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder={
-                      fulfillmentMode === 'online_delivery'
-                        ? 'Delivery customer name'
-                        : 'Customer name (optional)'
-                    }
-                    className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs text-[#1E1B4B] w-40"
-                  />
-                  <input
-                    type="text"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="Phone (optional)"
-                    className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs text-[#1E1B4B] w-32"
-                  />
-                </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-[#1E1B4B] truncate">{product.name}</p>
+                        <p className="text-[11px] font-mono text-[#6B7280]">
+                          {formatINR(product.currentPrice)} × {quantity}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+                          <button
+                            type="button"
+                            onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#1E1B4B] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="w-6 text-center text-[11px] font-bold font-mono">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isPlanetSoda && quantity >= avail}
+                            onClick={() => handleQtyChange(product._id, quantity + 1)}
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#6D3FE0] hover:bg-[#F3EEFF] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <span className="w-14 text-right text-xs font-bold font-mono text-[#1E1B4B]">
+                          {formatINR(lineTotal)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
-          </div>
 
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0">
-            {selectedItems.length > 0 && (
-              <button
-                type="button"
-                disabled={submittingBill}
-                onClick={() => setQuantities({})}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs font-semibold text-[#6B7280] hover:text-red-600 cursor-pointer disabled:opacity-45"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Clear
-              </button>
-            )}
+            {/* Totals & Discount */}
+            <div className="pt-3 border-t border-[#E5E7EB] space-y-2 text-xs">
+              <div className="flex items-center justify-between text-[#6B7280]">
+                <span>Subtotal ({totalBottles} items)</span>
+                <span className="font-mono font-semibold text-[#1E1B4B]">
+                  {formatINR(totalBillAmount)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[#6B7280]">
+                <span>Discount (₹)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={discountAmount}
+                  onChange={(e) => setDiscountAmount(e.target.value)}
+                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
+                <span className="text-sm font-extrabold text-[#1E1B4B]">Total</span>
+                <span className="text-xl font-extrabold font-mono text-[#6D3FE0]">
+                  {formatINR(grandTotal)}
+                </span>
+              </div>
+            </div>
 
-            <div className="text-right">
-              <span className="block text-[10px] uppercase tracking-wider font-semibold text-[#6B7280]">
-                Total Bill
-              </span>
-              <span className="text-2xl font-extrabold font-mono text-[#1E1B4B]">
-                {formatINR(totalBillAmount)}
-              </span>
+            {/* Fulfillment Mode: Walk-in vs Online Delivery */}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: 'walk_in', label: 'Walk-in Customer', icon: Store },
+                { key: 'online_delivery', label: 'Online Delivery', icon: Truck },
+              ].map((m) => {
+                const Icon = m.icon;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => setFulfillmentMode(m.key)}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      fulfillmentMode === m.key
+                        ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Payment Method: Cash / UPI / Card */}
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { key: 'counter_cash', label: 'Cash', icon: Banknote },
+                { key: 'upi', label: 'UPI', icon: Smartphone },
+                { key: 'card', label: 'Card', icon: CreditCard },
+              ].map((p) => {
+                const Icon = p.icon;
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    onClick={() => setPaymentMethod(p.key)}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      paymentMethod === p.key
+                        ? 'bg-[#1E1B4B] text-white border-[#1E1B4B] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#1E1B4B]/30'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{p.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <button
               type="button"
               disabled={selectedItems.length === 0 || submittingBill}
               onClick={handleBuyNow}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-sm font-extrabold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-sm font-extrabold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Zap className="h-4 w-4" />
-              {submittingBill ? 'Generating Bill...' : 'BUY NOW — Generate Bill'}
+              {submittingBill
+                ? 'Generating Bill...'
+                : `Complete Bill & Print Receipt (${formatINR(grandTotal)})`}
             </button>
           </div>
         </div>
