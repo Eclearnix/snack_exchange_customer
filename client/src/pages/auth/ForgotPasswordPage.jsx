@@ -160,7 +160,7 @@ export default function ForgotPasswordPage() {
   };
 
   const inputClass =
-    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#BAF2C0] focus:ring-2 focus:ring-[#BAF2C0]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
+    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#7CE08A] focus:ring-2 focus:ring-[#7CE08A]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
 
   const currentStepIndex = STEPS.findIndex((item) => item.id === step);
 
@@ -181,7 +181,7 @@ export default function ForgotPasswordPage() {
             <div key={item.id} className="flex-1 flex flex-col items-center gap-1">
               <div
                 className={`h-1.5 w-full rounded-full transition-colors ${
-                  isCompleted || isCurrent ? 'bg-[#BAF2C0]' : 'bg-gray-200'
+                  isCompleted || isCurrent ? 'bg-[#7CE08A]' : 'bg-gray-200'
                 }`}
               />
               <span
@@ -225,7 +225,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#BAF2C0] text-white font-semibold text-sm shadow-lg shadow-[#BAF2C0]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#7CE08A] text-white font-semibold text-sm shadow-lg shadow-[#7CE08A]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -245,7 +245,7 @@ export default function ForgotPasswordPage() {
       {step === 'code' && (
         <form onSubmit={handleVerifyCode} className="space-y-4">
           {devCodeHint && (
-            <div className="rounded-xl bg-[#E8FBEC] border border-[#BAF2C0]/25 px-3.5 py-2.5 text-xs text-[#113819]">
+            <div className="rounded-xl bg-[#DCF9E2] border border-[#7CE08A]/25 px-3.5 py-2.5 text-xs text-[#113819]">
               Local SMTP is not configured. Use verification code:{' '}
               <span className="font-mono font-bold text-[#15803D] tracking-widest">
                 {devCodeHint}
@@ -278,7 +278,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#BAF2C0] text-white font-semibold text-sm shadow-lg shadow-[#BAF2C0]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#7CE08A] text-white font-semibold text-sm shadow-lg shadow-[#7CE08A]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -399,7 +399,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#BAF2C0] text-white font-semibold text-sm shadow-lg shadow-[#BAF2C0]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#15803D] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#7CE08A] text-white font-semibold text-sm shadow-lg shadow-[#7CE08A]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>

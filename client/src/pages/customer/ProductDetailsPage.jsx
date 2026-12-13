@@ -200,10 +200,10 @@ export default function ProductDetailsPage() {
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h2 className="text-2xl font-extrabold text-[#113819]">{product.name}</h2>
-                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#E8FBEC] text-[#15803D]">
+                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#DCF9E2] text-[#15803D]">
                       {product.name.slice(0, 4).toUpperCase()} / INR
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/25">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/25">
                       {product.pricing?.demandState || 'NORMAL'} DEMAND
                     </span>
                   </div>
@@ -307,7 +307,7 @@ export default function ProductDetailsPage() {
 
                   <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#BAF2C0]"
+                      className="h-full rounded-full bg-[#7CE08A]"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -357,7 +357,7 @@ export default function ProductDetailsPage() {
                   type="button"
                   disabled={isOutOfStock || buying}
                   onClick={handleBuyNow}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Zap className="h-4 w-4" />
                   {buying ? 'Generating Bill...' : isOutOfStock ? 'Unavailable' : 'BUY NOW — Generate Bill'}

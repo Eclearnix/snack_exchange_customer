@@ -150,7 +150,7 @@ export default function CartPage() {
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#BAF2C0]/20"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#7CE08A]/20"
           >
             Browse Beverages
             <ArrowRight className="h-4 w-4" />
@@ -261,14 +261,14 @@ export default function CartPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., Less ice / collect in 5 mins"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#BAF2C0] focus:ring-2 focus:ring-[#BAF2C0]/15 focus:outline-none px-3.5 py-2 text-xs text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#7CE08A] focus:ring-2 focus:ring-[#7CE08A]/15 focus:outline-none px-3.5 py-2 text-xs text-[#113819]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-[#113819] shadow-lg shadow-[#BAF2C0]/25 transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-[#113819] shadow-lg shadow-[#7CE08A]/25 transition-all cursor-pointer"
             >
               <Receipt className="h-4 w-4" />
               {submitting ? 'Generating Bill...' : 'Confirm Order & Generate Bill'}

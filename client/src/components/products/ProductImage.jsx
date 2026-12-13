@@ -22,8 +22,8 @@ export default function ProductImage({
       <div
         className={`${className} ${
           isBanner
-            ? 'rounded-none bg-gradient-to-br from-[#E8FBEC] via-[#FAFAFC] to-[#D3F7DA]'
-            : 'rounded-xl bg-[#E8FBEC] border border-[#BAF2C0]/20 shrink-0'
+            ? 'rounded-none bg-gradient-to-br from-[#DCF9E2] via-[#FAFAFC] to-[#B9F0C2]'
+            : 'rounded-xl bg-[#DCF9E2] border border-[#7CE08A]/20 shrink-0'
         } flex items-center justify-center`}
       >
         <CupSoda className={isBanner ? 'h-14 w-14 text-[#15803D]/70' : 'h-6 w-6 text-[#15803D]'} />

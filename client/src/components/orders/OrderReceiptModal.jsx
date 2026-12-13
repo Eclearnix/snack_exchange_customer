@@ -173,7 +173,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 text-xs font-bold text-[#113819] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 text-xs font-bold text-[#113819] cursor-pointer"
           >
             Done
           </button>

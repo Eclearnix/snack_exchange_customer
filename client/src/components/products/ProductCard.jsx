@@ -18,10 +18,10 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
     <div
       className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${
         qty > 0
-          ? 'border-[#BAF2C0] ring-1 ring-[#BAF2C0]/20'
+          ? 'border-[#7CE08A] ring-1 ring-[#7CE08A]/20'
           : isOutOfStock
           ? 'border-[#E5E7EB] opacity-75'
-          : 'border-[#E5E7EB] hover:border-[#BAF2C0]/50'
+          : 'border-[#E5E7EB] hover:border-[#7CE08A]/50'
       }`}
     >
       {/* Left: Square Product Image */}

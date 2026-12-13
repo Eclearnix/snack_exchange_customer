@@ -46,7 +46,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#E8FBEC] border border-gray-200 hover:border-[#BAF2C0]/30 shadow-sm text-xs font-semibold text-[#113819] hover:text-[#15803D] transition-colors cursor-pointer absolute top-5 left-6"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#DCF9E2] border border-gray-200 hover:border-[#7CE08A]/30 shadow-sm text-xs font-semibold text-[#113819] hover:text-[#15803D] transition-colors cursor-pointer absolute top-5 left-6"
         >
           <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />
           Back

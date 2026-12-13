@@ -79,8 +79,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                 items={navItems}
                 value={activeNavValue}
                 onChange={handleNavChange}
-                chipColor="#E8FBEC"
-                activeColor="#BAF2C0"
+                chipColor="#DCF9E2"
+                activeColor="#7CE08A"
                 textColor="#15803D"
                 activeTextColor="#FFFFFF"
                 size="md"
@@ -106,7 +106,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isConnected
-                  ? 'bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/25'
+                  ? 'bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/25'
                   : connectionStatus === 'offline'
                     ? 'bg-red-50 text-red-700 border-red-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -152,8 +152,8 @@ export default function DashboardShell({ title, description, actions = null, chi
             items={navItems}
             value={activeNavValue}
             onChange={handleNavChange}
-            chipColor="#E8FBEC"
-            activeColor="#BAF2C0"
+            chipColor="#DCF9E2"
+            activeColor="#7CE08A"
             textColor="#15803D"
             activeTextColor="#FFFFFF"
             size="sm"
@@ -177,7 +177,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#E8FBEC] border border-[#E5E7EB] hover:border-[#BAF2C0]/30 text-xs font-semibold text-[#113819] hover:text-[#15803D] shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#DCF9E2] border border-[#E5E7EB] hover:border-[#7CE08A]/30 text-xs font-semibold text-[#113819] hover:text-[#15803D] shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />

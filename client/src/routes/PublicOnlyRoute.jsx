@@ -8,7 +8,7 @@ export default function PublicOnlyRoute({ children }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F4FCF5] flex items-center justify-center">
-        <div className="h-8 w-8 rounded-full border-2 border-[#BAF2C0] border-t-transparent animate-spin" />
+        <div className="h-8 w-8 rounded-full border-2 border-[#7CE08A] border-t-transparent animate-spin" />
       </div>
     );
   }

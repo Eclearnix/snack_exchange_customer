@@ -159,7 +159,7 @@ export default function ManageProductsPage() {
         description="Shop Owner controls access to this module."
       >
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-[#E8FBEC] text-[#15803D] flex items-center justify-center mx-auto mb-3">
+          <div className="h-12 w-12 rounded-2xl bg-[#DCF9E2] text-[#15803D] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-extrabold text-[#113819]">
@@ -171,7 +171,7 @@ export default function ManageProductsPage() {
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#BAF2C0] hover:bg-[#98E6A0] text-[#113819] text-xs font-bold"
+            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#7CE08A] hover:bg-[#5CD16D] text-[#113819] text-xs font-bold"
           >
             Back to Counter Billing
           </Link>
@@ -188,7 +188,7 @@ export default function ManageProductsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/customer/manage-stock"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8FBEC] border border-[#BAF2C0]/25 hover:bg-[#BAF2C0] text-xs font-bold text-[#15803D] hover:text-[#113819] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#DCF9E2] border border-[#7CE08A]/25 hover:bg-[#7CE08A] text-xs font-bold text-[#15803D] hover:text-[#113819] transition-colors"
           >
             <Boxes className="h-3.5 w-3.5" />
             <span>Soda Stock &amp; Refill</span>
@@ -199,7 +199,7 @@ export default function ManageProductsPage() {
               setEditingProduct(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Drink</span>
@@ -207,7 +207,7 @@ export default function ManageProductsPage() {
           <button
             type="button"
             onClick={() => loadProducts({ silent: true })}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0] text-xs font-bold text-[#113819] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#7CE08A] text-xs font-bold text-[#113819] cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5 text-[#15803D]" />
             <span>Refresh</span>
@@ -223,7 +223,7 @@ export default function ManageProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search product name, SKU, or category..."
-            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#BAF2C0] focus:bg-white"
+            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
           />
         </div>
 
@@ -239,7 +239,7 @@ export default function ManageProductsPage() {
               onClick={() => setStatusFilter(st.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
                 statusFilter === st.key
-                  ? 'bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/30'
+                  ? 'bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/30'
                   : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#113819]'
               }`}
             >
@@ -261,8 +261,8 @@ export default function ManageProductsPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-[#BAF2C0] text-[#113819] border-[#BAF2C0] shadow-sm'
-                    : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#BAF2C0]/40'
+                    ? 'bg-[#7CE08A] text-[#113819] border-[#7CE08A] shadow-sm'
+                    : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#7CE08A]/40'
                 }`}
               >
                 {cat} ({count})
@@ -360,7 +360,7 @@ export default function ManageProductsPage() {
                       setEditingProduct(product);
                       setModalOpen(true);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8FBEC] hover:bg-[#BAF2C0] text-[#15803D] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#DCF9E2] hover:bg-[#7CE08A] text-[#15803D] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>Edit Drink</span>

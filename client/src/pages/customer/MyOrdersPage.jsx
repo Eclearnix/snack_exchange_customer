@@ -16,7 +16,7 @@ import { cancelMyOrder, getMyOrders } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 
 const ORDER_BADGE = {
-  confirmed: 'bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/25',
+  confirmed: 'bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/25',
   ready_for_collection: 'bg-amber-50 text-amber-700 border-amber-200',
   completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   cancelled: 'bg-red-50 text-red-700 border-red-200',
@@ -146,7 +146,7 @@ export default function MyOrdersPage() {
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#BAF2C0]/20"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#7CE08A]/20"
           >
             Open Counter Billing
           </Link>
@@ -184,7 +184,7 @@ export default function MyOrdersPage() {
                         {ORDER_TEXT[order.orderStatus] || order.orderStatus}
                       </span>
                       {order.orderStatus !== 'cancelled' && (
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#E8FBEC] border border-[#BAF2C0]/25 font-mono text-xs font-bold text-[#15803D]">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#DCF9E2] border border-[#7CE08A]/25 font-mono text-xs font-bold text-[#15803D]">
                           Token #{order.collectionCode}
                         </span>
                       )}
@@ -227,7 +227,7 @@ export default function MyOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedBill(order)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8FBEC] hover:bg-[#E9DFFE] border border-[#BAF2C0]/20 text-xs font-semibold text-[#15803D] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#DCF9E2] hover:bg-[#E9DFFE] border border-[#7CE08A]/20 text-xs font-semibold text-[#15803D] cursor-pointer"
                   >
                     <Receipt className="h-3.5 w-3.5" />
                     View Bill / Receipt

@@ -10,16 +10,16 @@ export default function SnackExchangeLogo({ showTagline = false }) {
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="36" height="36" rx="10" fill="#E8FBEC" />
+        <rect width="36" height="36" rx="10" fill="#DCF9E2" />
         <path
           d="M21 7.5L18.5 13"
-          stroke="#BAF2C0"
+          stroke="#7CE08A"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <path
           d="M11 13H25L23.2 27.5C23.08 28.35 22.35 29 21.5 29H14.5C13.65 29 12.92 28.35 12.8 27.5L11 13Z"
-          fill="#BAF2C0"
+          fill="#7CE08A"
         />
         <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#15803D" />
         <path

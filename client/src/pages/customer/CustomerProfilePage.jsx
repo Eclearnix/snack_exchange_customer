@@ -78,13 +78,13 @@ export default function CustomerProfilePage() {
         {/* Account Overview Banner */}
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#BAF2C0] to-[#98E6A0] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#7CE08A] to-[#5CD16D] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm">
               {(user?.name || 'C').slice(0, 1).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-extrabold text-[#113819]">{user?.name}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#E8FBEC] text-[#15803D] border border-[#BAF2C0]/25">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#DCF9E2] text-[#15803D] border border-[#7CE08A]/25">
                   Counter Staff
                 </span>
               </div>
@@ -124,7 +124,7 @@ export default function CustomerProfilePage() {
                   maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
                 />
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function CustomerProfilePage() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
                 />
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function CustomerProfilePage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-60"
             >
               {savingProfile ? 'Saving Changes...' : 'Save Profile'}
             </button>
@@ -185,7 +185,7 @@ export default function CustomerProfilePage() {
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
                 />
                 <button
                   type="button"
@@ -209,7 +209,7 @@ export default function CustomerProfilePage() {
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
                 />
                 <button
                   type="button"
@@ -231,14 +231,14 @@ export default function CustomerProfilePage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#113819]"
               />
             </div>
 
             <button
               type="submit"
               disabled={savingPassword}
-              className="w-full rounded-xl bg-[#113819] hover:bg-[#BAF2C0] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-[#113819] hover:bg-[#7CE08A] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               {savingPassword ? 'Updating Password...' : 'Update Password'}
             </button>

@@ -154,7 +154,7 @@ export default function CustomerAnalyticsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-br from-[#BAF2C0] to-[#98E6A0] text-[#113819] p-5 shadow-sm">
+            <div className="rounded-2xl bg-gradient-to-br from-[#7CE08A] to-[#5CD16D] text-[#113819] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-white/85">Open Counter Orders</span>
                 <Sparkles className="h-4 w-4 text-white" />
@@ -177,7 +177,7 @@ export default function CustomerAnalyticsPage() {
             {highlights.bestValueDrink && (
               <Link
                 to={`/customer/products/${highlights.bestValueDrink._id}`}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#7CE08A]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
               >
                 <div>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
@@ -197,7 +197,7 @@ export default function CustomerAnalyticsPage() {
             {highlights.hottestDrink && (
               <Link
                 to={`/customer/products/${highlights.hottestDrink._id}`}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#7CE08A]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
               >
                 <div>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
@@ -278,7 +278,7 @@ export default function CustomerAnalyticsPage() {
                       tickFormatter={(v) => `₹${v}`}
                     />
                     <Tooltip content={<SpendTooltip />} />
-                    <Bar dataKey="amount" fill="#BAF2C0" radius={[8, 8, 0, 0]} maxBarSize={44} />
+                    <Bar dataKey="amount" fill="#7CE08A" radius={[8, 8, 0, 0]} maxBarSize={44} />
                   </BarChart>
                 </ResponsiveContainer>
               )}

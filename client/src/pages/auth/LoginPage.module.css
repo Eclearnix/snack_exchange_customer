@@ -151,9 +151,9 @@
 }
 
 .backBtn:hover {
-  background-color: #E8FBEC;
+  background-color: #DCF9E2;
   border-color: rgba(109, 63, 224, 0.3);
-  color: #BAF2C0;
+  color: #7CE08A;
 }
 
 .liveBadge {
@@ -222,7 +222,7 @@
 .brandExchange {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #BAF2C0;
+  color: #7CE08A;
   letter-spacing: -0.02em;
 }
 
@@ -335,7 +335,7 @@
 .input:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #BAF2C0;
+  border-color: #7CE08A;
   box-shadow: 0 0 0 3px rgba(109, 63, 224, 0.14);
 }
 
@@ -359,7 +359,7 @@
 }
 
 .togglePasswordBtn:focus-visible {
-  outline: 2px solid #BAF2C0;
+  outline: 2px solid #7CE08A;
   outline-offset: 1px;
 }
 
@@ -384,7 +384,7 @@
 .checkbox {
   width: 15px;
   height: 15px;
-  accent-color: #BAF2C0;
+  accent-color: #7CE08A;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -395,7 +395,7 @@
   padding: 0;
   font-size: 12px;
   font-weight: 600;
-  color: #BAF2C0;
+  color: #7CE08A;
   text-decoration: none;
   cursor: pointer;
   transition: color 150ms ease;
@@ -412,7 +412,7 @@
   height: 42px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #BAF2C0 0%, #15803D 100%);
+  background: linear-gradient(90deg, #7CE08A 0%, #15803D 100%);
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -497,7 +497,7 @@
 .googleBtn:focus-visible,
 .submitBtn:focus-visible,
 .forgotBtn:focus-visible {
-  outline: 2px solid #BAF2C0;
+  outline: 2px solid #7CE08A;
   outline-offset: 2px;
 }
 
@@ -509,7 +509,7 @@
 }
 
 .registerLink {
-  color: #BAF2C0;
+  color: #7CE08A;
   font-weight: 700;
   text-decoration: none;
 }
