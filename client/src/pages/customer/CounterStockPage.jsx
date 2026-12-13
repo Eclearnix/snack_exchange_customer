@@ -279,6 +279,54 @@ export default function CounterStockPage() {
     }
   };
 
+  const handleRemoveStock = async (inv, isSodaTank) => {
+    const pid = inv.productId?._id;
+    const raw = String(refillLitres[pid] ?? '').trim();
+    if (!raw) {
+      handleOpenAction(inv, 'damaged');
+      return;
+    }
+    const servingMl = getInvServingMl(inv);
+    const qty = isSodaTank ? litresToServings(raw, servingMl) : Math.round(Number(raw));
+    if (!Number.isInteger(qty) || qty < 1) {
+      showError(
+        isSodaTank
+          ? `Please enter Litres in steps of ${servingMl / 1000} L (${servingMl} ml).`
+          : 'Please enter a whole positive unit count.',
+        'Invalid Quantity'
+      );
+      return;
+    }
+    if (qty > (inv.availableStock || 0)) {
+      showError(
+        isSodaTank
+          ? `Cannot remove ${formatVolume(qty, servingMl)}; only ${formatVolume(inv.availableStock || 0, servingMl)} left.`
+          : `Cannot remove ${qty} pcs; only ${inv.availableStock || 0} pcs left.`,
+        'Insufficient Stock'
+      );
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await updateCounterProductInventory(pid, {
+        action: 'damaged',
+        quantity: qty,
+        reason: isSodaTank ? 'Counter removed litres' : 'Counter removed stock',
+      });
+      setRefillLitres((prev) => ({ ...prev, [pid]: '' }));
+      showSuccess(
+        isSodaTank
+          ? `Removed ${formatVolume(qty, servingMl)} from ${inv.productId.name}.`
+          : `Removed ${qty} pcs from ${inv.productId.name}.`
+      );
+      await loadInventory({ silent: true });
+    } catch (err) {
+      showError(err.message, 'Remove Failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleOpenAction = (inv, mode) => {
     const isSodaTank = isSodaTankProduct(inv.productId);
     const servingMl = getInvServingMl(inv);
@@ -518,362 +566,176 @@ export default function CounterStockPage() {
             return (
               <div
                 key={inv._id || pid}
-                className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col gap-4 ${
+                className={`relative overflow-hidden rounded-2xl bg-white border p-4 shadow-sm flex flex-col gap-3 ${
                   isOut ? 'border-red-300' : isLow ? 'border-amber-300' : 'border-[#E5E7EB]'
                 }`}
               >
                 <ProductCardBackground src={product.image} alt={product.name} />
 
                 {/* Header */}
-                <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-base font-extrabold text-[#1E1B4B]">{product.name}</h3>
-                        <span className="text-xs font-mono font-bold text-[#6D3FE0]">
-                          {formatINR(product.currentPrice)}
-                          {isSodaTank ? ` / ${servingMl} ml` : ''}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#6B7280]">
-                        {product.category} • Low Warning:{' '}
-                        <strong className="font-mono text-[#1E1B4B]">
-                          {isSodaTank ? formatVolume(threshold, servingMl) : `${threshold} pcs`}
-                        </strong>
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ProductImage src={product.image} alt={product.name} className="h-10 w-10 rounded-xl shrink-0" />
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-extrabold text-[#1E1B4B] truncate">
+                        {product.name}
+                      </h3>
+                      <p className="text-xs font-mono font-bold text-[#6D3FE0]">
+                        {formatINR(product.currentPrice)}
+                        {isSodaTank ? ` / ${servingMl} ml` : ''}
                       </p>
                     </div>
                   </div>
 
-                  <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                      isOut
-                        ? 'bg-red-50 text-[#EF4444] border-red-200'
-                        : isLow
-                          ? 'bg-amber-50 text-amber-800 border-amber-200'
-                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    }`}
-                  >
-                    {isLow && <AlertTriangle className="h-3 w-3" />}
-                    <span>
-                      {isSodaTank
-                        ? isOut
-                          ? 'Tank Empty!'
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openHistory(inv)}
+                      title={isSodaTank ? 'Soda History' : 'Stock History'}
+                      className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#6D3FE0] text-[#6D3FE0] cursor-pointer"
+                    >
+                      <History className="h-3.5 w-3.5" />
+                    </button>
+                    <span
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${
+                        isOut
+                          ? 'bg-red-50 text-[#EF4444] border-red-200'
                           : isLow
-                            ? `Running Low (${formatVolume(available, servingMl)})`
-                            : `${formatVolume(available, servingMl)} Left`
-                        : isOut
-                          ? 'Out of Stock!'
-                          : isLow
-                            ? `Low Stock (${available} pcs)`
-                            : `${available} pcs Left`}
-                    </span>
-                  </span>
-                </div>
-
-                {/* 5-Column Stats */}
-                <div className="relative z-10 grid grid-cols-5 gap-2 text-center rounded-xl bg-white/90 border border-[#E5E7EB] p-3">
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      {isSodaTank ? 'In Tank' : 'In Stock'}
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#1E1B4B]">
-                      {isSodaTank ? formatVolume(available, servingMl) : `${available} pcs`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      {isSodaTank ? 'Served' : 'Sold'}
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#22C55E]">
-                      {isSodaTank ? formatVolume(inv.soldStock, servingMl) : `${inv.soldStock} pcs`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      Held
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-amber-600">
-                      {isSodaTank
-                        ? formatVolume(inv.reservedStock, servingMl)
-                        : `${inv.reservedStock} pcs`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      {isSodaTank ? 'Wasted' : 'Damaged'}
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {isSodaTank
-                        ? formatVolume(inv.damagedStock, servingMl)
-                        : `${inv.damagedStock} pcs`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-[#6B7280]">
-                      {isSodaTank ? 'Spoiled' : 'Expired'}
-                    </span>
-                    <span className="text-sm font-extrabold font-mono text-[#EF4444]">
-                      {isSodaTank
-                        ? formatVolume(inv.expiredStock, servingMl)
-                        : `${inv.expiredStock} pcs`}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Tank Level (planet Sodas only) vs Standard Unit Stock */}
-                {isSodaTank ? (
-                  <>
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="font-semibold text-[#6B7280] flex items-center gap-1">
-                          <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                          <span>Tank Level</span>
-                        </span>
-                        <span className="font-mono font-bold text-[#1E1B4B]">
-                          {formatVolume(available, servingMl)} / {tankLitres} L ({available} × {servingMl} ml left)
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#6D3FE0]'
-                          }`}
-                          style={{ width: `${fillRatio}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Refill Soda (Litres) */}
-                    <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
-                          <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                          <span>Refill Soda (Litres)</span>
-                        </span>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {Number.isInteger(oneLitreServings) && oneLitreServings > 0 && (
-                            <button
-                              type="button"
-                              disabled={submitting || oneLitreServings > topUpServings}
-                              title={
-                                oneLitreServings > topUpServings
-                                  ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
-                                  : 'Add 1 L'
-                              }
-                              onClick={() => submitRefill(pid, product.name, oneLitreServings)}
-                              className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                            >
-                              +1 L
-                            </button>
-                          )}
-                          {Number.isInteger(fourLitreServings) && fourLitreServings > 0 && (
-                            <button
-                              type="button"
-                              disabled={submitting || fourLitreServings > topUpServings}
-                              title={
-                                fourLitreServings > topUpServings
-                                  ? `Exceeds ${tankLitres} L tank limit — increase Tank Size first`
-                                  : 'Add 4 L'
-                              }
-                              onClick={() => submitRefill(pid, product.name, fourLitreServings)}
-                              className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                            >
-                              +4 L
-                            </button>
-                          )}
-                          {topUpServings > 0 ? (
-                            <button
-                              type="button"
-                              disabled={submitting}
-                              onClick={() =>
-                                submitRefill(pid, product.name, topUpServings, 'STOCK_IN')
-                              }
-                              className="px-2 py-0.5 rounded-md bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-[11px] font-bold text-[#6D3FE0] hover:text-white cursor-pointer disabled:opacity-50"
-                            >
-                              Fill to {tankLitres} L (+{formatVolume(topUpServings, servingMl)})
-                            </button>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
-                              Full ({tankLitres} L limit)
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            disabled={submitting || available === 0}
-                            onClick={() => handleResetZero(inv)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 border border-red-200 hover:bg-red-100 text-[11px] font-bold text-[#EF4444] cursor-pointer disabled:opacity-50"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                            <span>Reset 0 L</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="number"
-                          min={servingMl / 1000}
-                          max={topUpServings > 0 ? Number(((topUpServings * servingMl) / 1000).toFixed(2)) : undefined}
-                          step={servingMl / 1000}
-                          value={refillLitres[pid] ?? ''}
-                          onChange={(e) =>
-                            setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
-                          }
-                          placeholder="Litres (e.g. 1)"
-                          className="w-full sm:w-28 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
-                        />
-                        <select
-                          value={stockInType[pid] || 'STOCK_IN'}
-                          onChange={(e) =>
-                            setStockInType((prev) => ({ ...prev, [pid]: e.target.value }))
-                          }
-                          className="h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-semibold text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
-                        >
-                          <option value="STOCK_IN">Refill Soda</option>
-                          <option value="INITIAL_STOCK">New Tank</option>
-                        </select>
-                        <input
-                          type="text"
-                          value={stockInReason[pid] ?? ''}
-                          onChange={(e) =>
-                            setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
-                          }
-                          placeholder="Short note (optional)..."
-                          className="flex-1 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs focus:outline-none focus:border-[#6D3FE0]"
-                        />
-                        <button
-                          type="button"
-                          disabled={submitting}
-                          onClick={() =>
-                            submitRefill(pid, product.name, litresToServings(refillLitres[pid], servingMl))
-                          }
-                          className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                        >
-                          + Add Soda
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="relative z-10 rounded-xl bg-white/95 border border-[#E5E7EB] p-3 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#1E1B4B] flex items-center gap-1.5">
-                        <PackagePlus className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                        <span>Add Unit Stock ({available} pcs available)</span>
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      }`}
+                    >
+                      {isLow && <AlertTriangle className="h-3 w-3" />}
+                      <span>
+                        {isSodaTank
+                          ? isOut
+                            ? 'Tank Empty'
+                            : isLow
+                              ? `Low (${formatVolume(available, servingMl)})`
+                              : `${formatVolume(available, servingMl)} Left`
+                          : isOut
+                            ? 'Out of Stock'
+                            : isLow
+                              ? `Low (${available} pcs)`
+                              : `${available} pcs Left`}
                       </span>
-                      <div className="flex items-center gap-1.5">
+                    </span>
+                  </div>
+                </div>
+
+                {/* Limit / Alert Pills + Progress Bar */}
+                {isSodaTank ? (
+                  <div className="relative z-10 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          disabled={submitting}
-                          onClick={() => submitRefill(pid, product.name, 5, 'STOCK_IN')}
-                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                          onClick={() => handleOpenAction(inv, 'capacity')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3EEFF]/80 border border-[#6D3FE0]/20 hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
                         >
-                          +5 pcs
+                          <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
+                          <span>Limit: {tankLitres} L</span>
                         </button>
                         <button
                           type="button"
-                          disabled={submitting}
-                          onClick={() => submitRefill(pid, product.name, 10, 'STOCK_IN')}
-                          className="px-2 py-0.5 rounded-md bg-[#FAFAFC] border border-[#E5E7EB] hover:border-[#6D3FE0] text-[11px] font-mono font-bold text-[#1E1B4B] cursor-pointer"
+                          onClick={() => handleOpenAction(inv, 'threshold')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
                         >
-                          +10 pcs
+                          <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                          <span>Alert: {formatVolume(threshold, servingMl)}</span>
                         </button>
                       </div>
+                      <span className="text-xs font-mono font-bold text-[#1E1B4B]">
+                        {formatVolume(available, servingMl)} / {tankLitres} L
+                      </span>
                     </div>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        step={1}
-                        value={refillLitres[pid] ?? ''}
-                        onChange={(e) =>
-                          setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
-                        }
-                        placeholder="Units (e.g. 20)"
-                        className="w-full sm:w-28 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono focus:outline-none focus:border-[#6D3FE0]"
+                    <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#6D3FE0]'
+                        }`}
+                        style={{ width: `${fillRatio}%` }}
                       />
-                      <input
-                        type="text"
-                        value={stockInReason[pid] ?? ''}
-                        onChange={(e) =>
-                          setStockInReason((prev) => ({ ...prev, [pid]: e.target.value }))
-                        }
-                        placeholder="Short note (optional)..."
-                        className="flex-1 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs focus:outline-none focus:border-[#6D3FE0]"
-                      />
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() =>
-                          submitRefill(pid, product.name, Math.round(Number(refillLitres[pid] || 0)), 'STOCK_IN')
-                        }
-                        className="h-9 px-4 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                      >
-                        Add Units
-                      </button>
                     </div>
                   </div>
-                )}
-
-                {/* Bottom Actions */}
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAction(inv, 'damaged')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>{isSodaTank ? 'Wasted' : 'Damaged'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAction(inv, 'expired')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-[#EF4444] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>{isSodaTank ? 'Spoiled' : 'Expired'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenAction(inv, 'adjust')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-semibold text-[#6D3FE0] hover:text-white cursor-pointer"
-                    >
-                      <Sliders className="h-3.5 w-3.5" />
-                      <span>{isSodaTank ? 'Fix Amount' : 'Fix Stock'}</span>
-                    </button>
+                ) : (
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleOpenAction(inv, 'threshold')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#1E1B4B] cursor-pointer"
                     >
-                      <Sliders className="h-3.5 w-3.5" />
-                      <span>
-                        Low Alert ({isSodaTank ? formatVolume(threshold, servingMl) : `${threshold} pcs`})
-                      </span>
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                      <span>Alert: {threshold} pcs</span>
                     </button>
-                    {isSodaTank && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenAction(inv, 'capacity')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
-                      >
-                        <Boxes className="h-3.5 w-3.5 text-[#6D3FE0]" />
-                        <span>Tank Size ({tankLitres} L)</span>
-                      </button>
-                    )}
+                    <span className="text-xs font-mono font-bold text-[#1E1B4B]">
+                      In Stock: {available} pcs • Sold: {inv.soldStock || 0} pcs
+                    </span>
+                  </div>
+                )}
+
+                {/* Compact Bottom Action Row */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="number"
+                      min={isSodaTank ? servingMl / 1000 : 1}
+                      step={isSodaTank ? servingMl / 1000 : 1}
+                      value={refillLitres[pid] ?? ''}
+                      onChange={(e) =>
+                        setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
+                      }
+                      placeholder={isSodaTank ? 'Litres' : 'Qty (pcs)'}
+                      className="w-24 h-9 rounded-xl bg-white/95 border border-[#E5E7EB] px-3 text-xs font-mono text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0]"
+                    />
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() =>
+                        submitRefill(
+                          pid,
+                          product.name,
+                          isSodaTank
+                            ? litresToServings(refillLitres[pid], servingMl)
+                            : Math.round(Number(refillLitres[pid] || 0)),
+                          'STOCK_IN'
+                        )
+                      }
+                      className="h-9 px-3 rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/20 hover:bg-[#6D3FE0] text-xs font-bold text-[#6D3FE0] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
+                    >
+                      + Fill
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitting || available === 0}
+                      onClick={() => handleRemoveStock(inv, isSodaTank)}
+                      className="h-9 px-3 rounded-xl bg-red-50/80 border border-red-200 hover:bg-red-100 text-xs font-bold text-[#EF4444] transition-colors cursor-pointer disabled:opacity-45"
+                    >
+                      {isSodaTank ? '— Remove Litres' : '— Remove'}
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openHistory(inv)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-bold text-[#6D3FE0] hover:text-white cursor-pointer"
-                  >
-                    <History className="h-3.5 w-3.5" />
-                    <span>{isSodaTank ? 'Soda History' : 'Stock History'}</span>
-                  </button>
+                  {isSodaTank ? (
+                    <button
+                      type="button"
+                      disabled={submitting || topUpServings === 0}
+                      onClick={() => submitRefill(pid, product.name, topUpServings, 'STOCK_IN')}
+                      className="ml-auto h-9 px-4 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      <PackagePlus className="h-3.5 w-3.5" />
+                      <span>Fill Tank</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => submitRefill(pid, product.name, 10, 'STOCK_IN')}
+                      className="ml-auto h-9 px-4 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45"
+                    >
+                      <PackagePlus className="h-3.5 w-3.5" />
+                      <span>+10 pcs</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );
