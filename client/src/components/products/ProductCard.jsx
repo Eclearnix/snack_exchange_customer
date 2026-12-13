@@ -3,7 +3,10 @@ import { formatINR } from '../../utils/currency';
 
 export default function ProductCard({ product, qty = 0, onChangeQty }) {
   const pid = product._id || product.id;
-  const availableStock = Math.max(0, Number(product.availableStock || 0));
+  const availableStock = Math.max(
+    0,
+    Number(product.stock?.availableStock ?? product.availableStock ?? 0)
+  );
   const isPlanetSoda =
     product.inventoryMode === 'soda_tank' ||
     String(product.category || '').trim().toLowerCase() === 'planet sodas';

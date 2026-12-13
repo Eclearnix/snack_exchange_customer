@@ -603,7 +603,10 @@ export default function CustomerDashboard() {
                   const isPlanetSoda =
                     product.inventoryMode === 'soda_tank' ||
                     String(product.category || '').trim().toLowerCase() === 'planet sodas';
-                  const avail = Math.max(0, Number(product.availableStock || 0));
+                  const avail = Math.max(
+                    0,
+                    Number(product.stock?.availableStock ?? product.availableStock ?? 0)
+                  );
                   return (
                     <div
                       key={product._id}
