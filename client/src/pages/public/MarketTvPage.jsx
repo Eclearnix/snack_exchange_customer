@@ -493,7 +493,7 @@ export default function MarketTvPage() {
         m.productName === focusedProduct.name
     );
 
-    if (focusedMovements.length > 0) {
+    if (isPlanetSodaProduct(focusedProduct) && focusedMovements.length > 0) {
       return focusedMovements.slice(0, 4).map((m) => {
         const movedUp = m.delta >= 0;
         return {
@@ -514,15 +514,9 @@ export default function MarketTvPage() {
         id: focusedProduct._id,
         headline: `${focusedProduct.name} — Price Now: ${formatINR(focusedProduct.currentPrice)}`,
         subtext: `${focusedProduct.piecesSold ?? 0} sold • ${
-          focusedProduct.availableStock === 0
-            ? 'Out of Stock'
-            : focusedProduct.isLowStock || focusedProduct.demandState === 'HIGH'
-              ? 'Selling Fast'
-              : focusedProduct.demandState === 'LOW'
-                ? 'Plenty Available'
-                : 'Normal Buying'
+          isProductInStock(focusedProduct) ? 'In Stock' : 'Out of Stock'
         }`,
-        positive: focusedProduct.direction !== 'down',
+        positive: isProductInStock(focusedProduct),
       },
     ];
   }, [recentMovements, focusedProduct]);
@@ -982,23 +976,6 @@ export default function MarketTvPage() {
                 {autoRotate ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                 {autoRotate ? `Auto ${spotlightSec}s` : 'Paused'}
               </button>
-
-              {products.map((p) => (
-                <button
-                  key={p._id}
-                  type="button"
-                  onClick={() => handleManualSelect(p._id)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
-                    focusedProduct?._id === p._id
-                      ? 'bg-[#7CE08A] text-[#113819]'
-                      : isDay
-                        ? 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  {p.name}
-                </button>
-              ))}
             </div>
           </div>
 
@@ -1025,20 +1002,26 @@ export default function MarketTvPage() {
                       </span>
                       <span
                         className={`block text-xs font-bold mt-0.5 ${
-                          Number(focusedProduct.delta || 0) > 0
-                            ? 'text-[#EF4444]'
-                            : Number(focusedProduct.delta || 0) < 0
-                              ? 'text-[#22C55E]'
-                              : isDay
-                                ? 'text-slate-600'
-                                : 'text-slate-300'
+                          !isPlanetSodaProduct(focusedProduct)
+                            ? isDay
+                              ? 'text-slate-600'
+                              : 'text-slate-300'
+                            : Number(focusedProduct.delta || 0) > 0
+                              ? 'text-[#EF4444]'
+                              : Number(focusedProduct.delta || 0) < 0
+                                ? 'text-[#22C55E]'
+                                : isDay
+                                  ? 'text-slate-600'
+                                  : 'text-slate-300'
                         }`}
                       >
-                        {Number(focusedProduct.delta || 0) > 0
-                          ? `▲ Up ₹${focusedProduct.delta}`
-                          : Number(focusedProduct.delta || 0) < 0
-                            ? `▼ Save ₹${Math.abs(focusedProduct.delta)}`
-                            : 'Normal Price'}
+                        {!isPlanetSodaProduct(focusedProduct)
+                          ? 'Fixed Price'
+                          : Number(focusedProduct.delta || 0) > 0
+                            ? `▲ Up ₹${focusedProduct.delta}`
+                            : Number(focusedProduct.delta || 0) < 0
+                              ? `▼ Save ₹${Math.abs(focusedProduct.delta)}`
+                              : 'Normal Price'}
                       </span>
                     </div>
 
@@ -1090,7 +1073,13 @@ export default function MarketTvPage() {
                 )}
 
                 <div className="flex-1 min-h-[260px] lg:min-h-0">
-                  {viewMode === 'simple' ? (
+                  {!focusedProduct || !isPlanetSodaProduct(focusedProduct) ? (
+                    <SimpleBottlesSoldChart
+                      products={products}
+                      selectedId={focusedProduct?._id || ''}
+                      isDay={isDay}
+                    />
+                  ) : viewMode === 'simple' ? (
                     <SimpleAllDrinksPriceChart
                       products={displayedProducts}
                       combinedSeries={combinedSeries}
@@ -1206,6 +1195,19 @@ export default function MarketTvPage() {
                             {formatINR(focusedProduct.currentPrice)}
                           </span>
                           {(() => {
+                            if (!isPlanetSodaProduct(focusedProduct)) {
+                              return (
+                                <span
+                                  className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                                    isDay
+                                      ? 'bg-slate-100 text-slate-600'
+                                      : 'bg-slate-800 text-slate-300'
+                                  }`}
+                                >
+                                  Fixed Price
+                                </span>
+                              );
+                            }
                             const delta = Number(focusedProduct.delta || 0);
                             return (
                               <span
