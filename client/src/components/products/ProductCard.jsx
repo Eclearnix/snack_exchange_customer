@@ -1,3 +1,4 @@
+import { Minus, Plus } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { formatINR } from '../../utils/currency';
 
@@ -15,12 +16,12 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
 
   return (
     <div
-      className={`rounded-2xl border p-3 transition-all flex items-center gap-3 ${
+      className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${
         qty > 0
-          ? 'border-[#6D3FE0] bg-[#FBF9FF] shadow-sm'
+          ? 'border-[#6D3FE0] ring-1 ring-[#6D3FE0]/20'
           : isOutOfStock
-          ? 'border-[#E5E7EB] bg-[#F9FAFB] opacity-70'
-          : 'border-[#E5E7EB] bg-white hover:border-[#C4B5FD] hover:shadow-sm'
+          ? 'border-[#E5E7EB] opacity-75'
+          : 'border-[#E5E7EB] hover:border-[#6D3FE0]/50'
       }`}
     >
       {/* Left: Square Product Image */}
@@ -28,22 +29,22 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
         <ProductImage
           src={product.image}
           alt={product.name}
-          className="h-full w-full object-cover"
+          className="h-full w-full"
         />
       </div>
 
-      {/* Right: Product Name, Cost, Availability & +/- Stepper */}
-      <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+      {/* Right: Name, Cost & Stock, + / - Stepper */}
+      <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
         <div>
-          <h3 className="text-xs font-bold text-[#1E1E2F] leading-snug line-clamp-2">
+          <h3 className="text-xs font-extrabold text-[#1E1B4B] leading-snug line-clamp-2">
             {product.name}
           </h3>
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <span className="text-sm font-extrabold text-[#6D3FE0] font-mono tabular-nums">
+          <div className="flex items-center justify-between gap-1.5 mt-0.5">
+            <span className="text-sm font-mono font-extrabold text-[#6D3FE0]">
               {formatINR(product.currentPrice)}
             </span>
             <span
-              className={`text-[10px] font-semibold font-mono ${
+              className={`text-[10px] font-mono truncate ${
                 isOutOfStock ? 'text-[#EF4444]' : 'text-[#6B7280]'
               }`}
             >
@@ -52,33 +53,33 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
             <button
               type="button"
               disabled={qty <= 0}
               onClick={() => onChangeQty?.(pid, Math.max(0, qty - 1))}
-              className="h-7 w-7 flex items-center justify-center text-sm font-bold text-[#1E1E2F] hover:bg-[#F3F4F6] rounded-l-lg disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
               aria-label={`Decrease ${product.name}`}
             >
-              -
+              <Minus className="h-3 w-3" />
             </button>
-            <span className="w-7 text-center text-xs font-bold font-mono tabular-nums text-[#1E1E2F]">
+            <span className="px-2 text-xs font-mono font-extrabold text-[#1E1B4B] min-w-[1.4rem] text-center">
               {qty}
             </span>
             <button
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="h-7 w-7 flex items-center justify-center text-sm font-bold text-[#6D3FE0] hover:bg-[#F5F3FF] rounded-r-lg disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#6D3FE0] hover:text-[#5B2BD6] disabled:opacity-40 cursor-pointer"
               aria-label={`Increase ${product.name}`}
             >
-              +
+              <Plus className="h-3 w-3" />
             </button>
           </div>
 
           {qty > 0 && (
-            <span className="text-[11px] font-bold text-[#1E1E2F] font-mono tabular-nums">
+            <span className="text-[11px] font-bold text-[#1E1B4B] font-mono tabular-nums">
               {formatINR(qty * Number(product.currentPrice || 0))}
             </span>
           )}
