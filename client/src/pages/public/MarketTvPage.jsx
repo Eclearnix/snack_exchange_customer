@@ -1116,20 +1116,18 @@ export default function MarketTvPage() {
                         : 'bg-[#0B1320] border-slate-800/90'
                     }`}
                   >
-                    {/* Fixed-Size Original Product Image Frame (Same for all products) */}
+                    {/* Full-Panel Product Image (Same full size for all products) */}
                     <div
-                      className={`relative flex-1 min-h-0 overflow-hidden flex items-center justify-center p-4 ${
+                      className={`relative flex-1 min-h-0 overflow-hidden ${
                         isDay ? 'bg-slate-50' : 'bg-[#0F1928]'
                       }`}
                     >
-                      <div className="w-60 h-60 sm:w-72 sm:h-72 xl:w-80 xl:h-80 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
-                        <ProductImage
-                          src={focusedProduct.image}
-                          alt={focusedProduct.name}
-                          variant="banner"
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
+                      <ProductImage
+                        src={focusedProduct.image}
+                        alt={focusedProduct.name}
+                        variant="banner"
+                        className="w-full h-full object-cover object-center"
+                      />
 
                       <div className="absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold backdrop-blur-md shadow-sm bg-black/65 text-white border border-white/20">
                         <span
