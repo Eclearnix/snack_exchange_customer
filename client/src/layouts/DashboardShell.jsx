@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
   Boxes,
+  ChevronDown,
   ClipboardList,
   LogOut,
   Package,
@@ -23,6 +25,7 @@ const COUNTER_NAV_LINKS = [
 ];
 
 export default function DashboardShell({ title, description, actions = null, children }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { user, logout } = useAuth();
   const {
     connected: socketConnected,
@@ -87,7 +90,10 @@ export default function DashboardShell({ title, description, actions = null, chi
   return (
     <div className="min-h-screen bg-[#F4FCF5] text-[#113819] flex flex-col">
       {/* Desktop Hover-Expandable Side Panel (Nav + Settings/Actions) */}
-      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E5E7EB] shadow-sm hover:shadow-xl overflow-hidden print:hidden">
+      <aside
+        onMouseLeave={() => setSettingsOpen(false)}
+        className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E5E7EB] shadow-sm hover:shadow-xl overflow-hidden print:hidden"
+      >
         <div className="flex flex-col min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           {/* Brand */}
           <div className="h-16 px-3.5 flex items-center gap-3 border-b border-[#E5E7EB] shrink-0">
@@ -129,18 +135,36 @@ export default function DashboardShell({ title, description, actions = null, chi
             })}
           </nav>
 
-          {/* Settings & Page Controls (Revealed on Hover) */}
+          {/* Settings & Page Controls (Collapsed inside Settings button until clicked) */}
           {actions && (
             <div className="px-2.5 pt-2 pb-3 border-t border-[#E5E7EB]/80 mt-1">
-              <div className="flex items-center gap-3 px-2.5 py-2 text-xs font-bold text-[#15803D] whitespace-nowrap">
-                <SlidersHorizontal className="h-4 w-4 shrink-0" />
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 uppercase tracking-wider text-[10px] text-[#6B7280]">
-                  Settings &amp; Controls
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((prev) => !prev)}
+                title="Settings & Controls"
+                className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                  settingsOpen
+                    ? 'bg-[#DCF9E2] text-[#15803D]'
+                    : 'text-[#113819] hover:bg-[#DCF9E2] hover:text-[#15803D]'
+                }`}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0" />
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                    Settings &amp; Controls
+                  </span>
                 </span>
-              </div>
-              <div className="hidden group-hover:flex flex-col gap-2 px-1 pt-1 [&>*]:w-full [&_a]:w-full [&_button]:w-full [&>div]:flex-col [&>div]:items-stretch">
-                {actions}
-              </div>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 opacity-0 group-hover:opacity-100 transition-transform duration-150 ${
+                    settingsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {settingsOpen && (
+                <div className="hidden group-hover:flex flex-col gap-2 px-1 pt-2 [&>*]:w-full [&_a]:w-full [&_button]:w-full [&>div]:flex-col [&>div]:items-stretch">
+                  {actions}
+                </div>
+              )}
             </div>
           )}
         </div>
