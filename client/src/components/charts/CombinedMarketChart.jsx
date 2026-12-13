@@ -17,7 +17,7 @@ function CombinedTooltip({ active, payload }) {
   const fullTime = payload[0]?.payload?.fullTime;
 
   return (
-    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs min-w-[190px] text-[#1E1B4B]">
+    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs min-w-[190px] text-[#113819]">
       <p className="text-[11px] text-[#6B7280] mb-2">{fullTime}</p>
       <div className="space-y-1">
         {payload.map((entry) => (
@@ -86,7 +86,7 @@ export default function CombinedMarketChart({
             />
             <Tooltip
               content={<CombinedTooltip />}
-              cursor={{ stroke: '#6D3FE0', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#BAF2C0', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" />
             <ReferenceLine y={minVal} stroke="#CBD5E1" strokeDasharray="4 4" />

@@ -18,10 +18,10 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
     <div
       className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${
         qty > 0
-          ? 'border-[#6D3FE0] ring-1 ring-[#6D3FE0]/20'
+          ? 'border-[#BAF2C0] ring-1 ring-[#BAF2C0]/20'
           : isOutOfStock
           ? 'border-[#E5E7EB] opacity-75'
-          : 'border-[#E5E7EB] hover:border-[#6D3FE0]/50'
+          : 'border-[#E5E7EB] hover:border-[#BAF2C0]/50'
       }`}
     >
       {/* Left: Square Product Image */}
@@ -36,11 +36,11 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
       {/* Right: Name, Cost & Stock, + / - Stepper */}
       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
         <div>
-          <h3 className="text-xs font-extrabold text-[#1E1B4B] leading-snug line-clamp-2">
+          <h3 className="text-xs font-extrabold text-[#113819] leading-snug line-clamp-2">
             {product.name}
           </h3>
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-            <span className="text-sm font-mono font-extrabold text-[#6D3FE0]">
+            <span className="text-sm font-mono font-extrabold text-[#15803D]">
               {formatINR(product.currentPrice)}
             </span>
             <span
@@ -59,19 +59,19 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
               type="button"
               disabled={qty <= 0}
               onClick={() => onChangeQty?.(pid, Math.max(0, qty - 1))}
-              className="p-1 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
               aria-label={`Decrease ${product.name}`}
             >
               <Minus className="h-3 w-3" />
             </button>
-            <span className="px-2 text-xs font-mono font-extrabold text-[#1E1B4B] min-w-[1.4rem] text-center">
+            <span className="px-2 text-xs font-mono font-extrabold text-[#113819] min-w-[1.4rem] text-center">
               {qty}
             </span>
             <button
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="p-1 text-[#6D3FE0] hover:text-[#5B2BD6] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#15803D] hover:text-[#15803D] disabled:opacity-40 cursor-pointer"
               aria-label={`Increase ${product.name}`}
             >
               <Plus className="h-3 w-3" />
@@ -79,7 +79,7 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
           </div>
 
           {qty > 0 && (
-            <span className="text-[11px] font-bold text-[#1E1B4B] font-mono tabular-nums">
+            <span className="text-[11px] font-bold text-[#113819] font-mono tabular-nums">
               {formatINR(qty * Number(product.currentPrice || 0))}
             </span>
           )}

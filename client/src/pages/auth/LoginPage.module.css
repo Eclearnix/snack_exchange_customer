@@ -26,7 +26,7 @@
 /* Left Panel (Brand / Visual Side) */
 .promoPanel {
   position: relative;
-  background: linear-gradient(145deg, #5b2bd6 0%, #7c4dff 100%);
+  background: linear-gradient(145deg, #15803D 0%, #7c4dff 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -145,15 +145,15 @@
   box-shadow: 0 2px 8px rgba(30, 27, 75, 0.06);
   font-size: 12px;
   font-weight: 600;
-  color: #1e1b4b;
+  color: #113819;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .backBtn:hover {
-  background-color: #f3eeff;
+  background-color: #E8FBEC;
   border-color: rgba(109, 63, 224, 0.3);
-  color: #6d3fe0;
+  color: #BAF2C0;
 }
 
 .liveBadge {
@@ -171,7 +171,7 @@
   box-shadow: 0 2px 8px rgba(30, 27, 75, 0.06);
   font-size: 12px;
   font-weight: 600;
-  color: #1e1b4b;
+  color: #113819;
 }
 
 .liveDot {
@@ -215,14 +215,14 @@
 .brandSnack {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #1e1b4b;
+  color: #113819;
   letter-spacing: -0.02em;
 }
 
 .brandExchange {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #6d3fe0;
+  color: #BAF2C0;
   letter-spacing: -0.02em;
 }
 
@@ -230,7 +230,7 @@
   margin: 6px 0 0 0;
   font-size: 11px;
   font-weight: 700;
-  color: #1e1b4b;
+  color: #113819;
   letter-spacing: 0.01em;
 }
 
@@ -244,7 +244,7 @@
   margin: 0;
   font-size: 1.625rem;
   font-weight: 800;
-  color: #1e1b4b;
+  color: #113819;
   letter-spacing: -0.02em;
 }
 
@@ -289,7 +289,7 @@
   border: 1px solid rgba(109, 63, 224, 0.22);
   padding: 10px 12px;
   font-size: 12px;
-  color: #5b2bd6;
+  color: #15803D;
 }
 
 .form {
@@ -319,7 +319,7 @@
   border-radius: 10px;
   padding: 0 12px 0 38px;
   font-size: 13.5px;
-  color: #1e1b4b;
+  color: #113819;
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   box-sizing: border-box;
 }
@@ -335,7 +335,7 @@
 .input:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #6d3fe0;
+  border-color: #BAF2C0;
   box-shadow: 0 0 0 3px rgba(109, 63, 224, 0.14);
 }
 
@@ -355,11 +355,11 @@
 }
 
 .togglePasswordBtn:hover {
-  color: #1e1b4b;
+  color: #113819;
 }
 
 .togglePasswordBtn:focus-visible {
-  outline: 2px solid #6d3fe0;
+  outline: 2px solid #BAF2C0;
   outline-offset: 1px;
 }
 
@@ -384,7 +384,7 @@
 .checkbox {
   width: 15px;
   height: 15px;
-  accent-color: #6d3fe0;
+  accent-color: #BAF2C0;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -395,14 +395,14 @@
   padding: 0;
   font-size: 12px;
   font-weight: 600;
-  color: #6d3fe0;
+  color: #BAF2C0;
   text-decoration: none;
   cursor: pointer;
   transition: color 150ms ease;
 }
 
 .forgotBtn:hover {
-  color: #5b2bd6;
+  color: #15803D;
   text-decoration: underline;
 }
 
@@ -412,7 +412,7 @@
   height: 42px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #6d3fe0 0%, #5b2bd6 100%);
+  background: linear-gradient(90deg, #BAF2C0 0%, #15803D 100%);
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -478,7 +478,7 @@
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  color: #1e1b4b;
+  color: #113819;
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
@@ -497,7 +497,7 @@
 .googleBtn:focus-visible,
 .submitBtn:focus-visible,
 .forgotBtn:focus-visible {
-  outline: 2px solid #6d3fe0;
+  outline: 2px solid #BAF2C0;
   outline-offset: 2px;
 }
 
@@ -509,13 +509,13 @@
 }
 
 .registerLink {
-  color: #6d3fe0;
+  color: #BAF2C0;
   font-weight: 700;
   text-decoration: none;
 }
 
 .registerLink:hover {
-  color: #5b2bd6;
+  color: #15803D;
   text-decoration: underline;
 }
 

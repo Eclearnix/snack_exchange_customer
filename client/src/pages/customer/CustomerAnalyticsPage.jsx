@@ -33,8 +33,8 @@ function SpendTooltip({ active, payload, label }) {
   const item = payload[0].payload;
   return (
     <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-lg text-xs">
-      <p className="font-bold text-[#1E1B4B]">{label}</p>
-      <p className="text-[#6D3FE0] font-mono font-bold mt-0.5">
+      <p className="font-bold text-[#113819]">{label}</p>
+      <p className="text-[#15803D] font-mono font-bold mt-0.5">
         Spent: {formatINR(item.amount ?? item.spent ?? 0)}
       </p>
       <p className="text-[#6B7280] mt-0.5">
@@ -97,9 +97,9 @@ export default function CustomerAnalyticsPage() {
             type="button"
             onClick={loadAnalytics}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#6D3FE0] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#15803D] ${loading ? 'animate-spin' : ''}`} />
             Refresh Stats
           </button>
         </div>
@@ -118,9 +118,9 @@ export default function CustomerAnalyticsPage() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280]">Total Billed</span>
-                <Wallet className="h-4 w-4 text-[#6D3FE0]" />
+                <Wallet className="h-4 w-4 text-[#15803D]" />
               </div>
-              <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
+              <p className="text-2xl font-extrabold font-mono text-[#113819] mt-2">
                 {formatINR(summary.totalSpent || 0)}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
@@ -133,7 +133,7 @@ export default function CustomerAnalyticsPage() {
                 <span className="text-xs font-semibold text-[#6B7280]">Drinks Bought</span>
                 <CupSoda className="h-4 w-4 text-emerald-600" />
               </div>
-              <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
+              <p className="text-2xl font-extrabold font-mono text-[#113819] mt-2">
                 {summary.totalBottles || 0}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
@@ -144,9 +144,9 @@ export default function CustomerAnalyticsPage() {
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#6B7280]">Bills Issued</span>
-                <Receipt className="h-4 w-4 text-[#6D3FE0]" />
+                <Receipt className="h-4 w-4 text-[#15803D]" />
               </div>
-              <p className="text-2xl font-extrabold font-mono text-[#1E1B4B] mt-2">
+              <p className="text-2xl font-extrabold font-mono text-[#113819] mt-2">
                 {summary.totalOrders || 0}
               </p>
               <p className="text-[11px] text-[#6B7280] mt-1">
@@ -154,7 +154,7 @@ export default function CustomerAnalyticsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-br from-[#6D3FE0] to-[#5B2BD6] text-white p-5 shadow-sm">
+            <div className="rounded-2xl bg-gradient-to-br from-[#BAF2C0] to-[#98E6A0] text-[#113819] p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-white/85">Open Counter Orders</span>
                 <Sparkles className="h-4 w-4 text-white" />
@@ -177,34 +177,34 @@ export default function CustomerAnalyticsPage() {
             {highlights.bestValueDrink && (
               <Link
                 to={`/customer/products/${highlights.bestValueDrink._id}`}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
               >
                 <div>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                     Lowest Price Right Now
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#1E1B4B] mt-2">
+                  <h3 className="text-lg font-extrabold text-[#113819] mt-2">
                     {highlights.bestValueDrink.name} — {formatINR(highlights.bestValueDrink.currentPrice)}
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
                     In stock now • Good deal to buy
                   </p>
                 </div>
-                <ArrowRight className="h-5 w-5 text-[#6D3FE0] shrink-0" />
+                <ArrowRight className="h-5 w-5 text-[#15803D] shrink-0" />
               </Link>
             )}
 
             {highlights.hottestDrink && (
               <Link
                 to={`/customer/products/${highlights.hottestDrink._id}`}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0]/40 p-5 shadow-sm transition-all flex items-center justify-between gap-4"
               >
                 <div>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                     <Flame className="h-3 w-3" />
                     Most Popular Drink
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#1E1B4B] mt-2">
+                  <h3 className="text-lg font-extrabold text-[#113819] mt-2">
                     {highlights.hottestDrink.name} — {highlights.hottestDrink.piecesSold} sold
                   </h3>
                   <p className="text-xs text-[#6B7280] mt-0.5">
@@ -213,7 +213,7 @@ export default function CustomerAnalyticsPage() {
                       : `Live price ${formatINR(highlights.hottestDrink.currentPrice)}`}
                   </p>
                 </div>
-                <ArrowRight className="h-5 w-5 text-[#6D3FE0] shrink-0" />
+                <ArrowRight className="h-5 w-5 text-[#15803D] shrink-0" />
               </Link>
             )}
           </div>
@@ -222,7 +222,7 @@ export default function CustomerAnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Favorite Drinks Chart */}
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#1E1B4B]">Top Billed Beverages</h2>
+              <h2 className="text-base font-bold text-[#113819]">Top Billed Beverages</h2>
               <p className="text-xs text-[#6B7280] mb-4">
                 Number of bottles billed per flavor (in each drink&apos;s color)
               </p>
@@ -232,7 +232,7 @@ export default function CustomerAnalyticsPage() {
                   <p>No counter bills generated yet.</p>
                   <Link
                     to="/customer/dashboard"
-                    className="mt-2 font-semibold text-[#6D3FE0] hover:underline"
+                    className="mt-2 font-semibold text-[#15803D] hover:underline"
                   >
                     Open Counter Billing
                   </Link>
@@ -259,7 +259,7 @@ export default function CustomerAnalyticsPage() {
 
             {/* Daily Spending Chart */}
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#1E1B4B]">Counter Sales by Day</h2>
+              <h2 className="text-base font-bold text-[#113819]">Counter Sales by Day</h2>
               <p className="text-xs text-[#6B7280] mb-4">
                 Total rupee amount billed across recent counter sessions
               </p>
@@ -278,7 +278,7 @@ export default function CustomerAnalyticsPage() {
                       tickFormatter={(v) => `₹${v}`}
                     />
                     <Tooltip content={<SpendTooltip />} />
-                    <Bar dataKey="amount" fill="#6D3FE0" radius={[8, 8, 0, 0]} maxBarSize={44} />
+                    <Bar dataKey="amount" fill="#BAF2C0" radius={[8, 8, 0, 0]} maxBarSize={44} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -288,7 +288,7 @@ export default function CustomerAnalyticsPage() {
           {/* Drink Breakdown Table */}
           {favorites.length > 0 && (
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
-              <h2 className="text-base font-bold text-[#1E1B4B] mb-3">Your Beverage Breakdown</h2>
+              <h2 className="text-base font-bold text-[#113819] mb-3">Your Beverage Breakdown</h2>
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#E5E7EB] text-[#6B7280] uppercase">
@@ -300,7 +300,7 @@ export default function CustomerAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {favorites.map((item, idx) => (
-                    <tr key={item.productName} className="text-[#1E1B4B]">
+                    <tr key={item.productName} className="text-[#113819]">
                       <td className="py-3 pr-4 font-semibold flex items-center gap-2">
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
@@ -312,7 +312,7 @@ export default function CustomerAnalyticsPage() {
                       <td className="py-3 px-3 text-right font-mono">
                         {formatINR(item.avgUnitPrice)}
                       </td>
-                      <td className="py-3 pl-3 text-right font-mono font-bold text-[#6D3FE0]">
+                      <td className="py-3 pl-3 text-right font-mono font-bold text-[#15803D]">
                         {formatINR(item.spent)}
                       </td>
                     </tr>

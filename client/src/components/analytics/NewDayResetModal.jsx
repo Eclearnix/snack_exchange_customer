@@ -35,7 +35,7 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E1B4B]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
           <div className="flex items-center gap-2.5">
@@ -43,7 +43,7 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
               <RotateCcw className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#1E1B4B]">
+              <h3 className="text-sm font-extrabold text-[#113819]">
                 Start New Day (Clear All Data)
               </h3>
               <p className="text-[11px] text-[#6B7280]">
@@ -62,7 +62,7 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#1E1B4B] space-y-1.5">
+          <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#113819] space-y-1.5">
             <p className="font-bold text-market-red">This will permanently delete:</p>
             <ul className="list-disc pl-4 space-y-1 text-[#4B5563]">
               <li>All past bills, orders, and counter revenue totals</li>
@@ -75,7 +75,7 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
             </p>
           </div>
 
-          <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#1E1B4B] cursor-pointer">
+          <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#113819] cursor-pointer">
             <input
               type="checkbox"
               checked={resetTanksToZero}
@@ -90,7 +90,7 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
               type="button"
               disabled={resettingDay}
               onClick={handleClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#1E1B4B] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
             >
               Cancel
             </button>

@@ -199,11 +199,11 @@ export default function ProductDetailsPage() {
 
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-2xl font-extrabold text-[#1E1B4B]">{product.name}</h2>
-                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#F3EEFF] text-[#6D3FE0]">
+                    <h2 className="text-2xl font-extrabold text-[#113819]">{product.name}</h2>
+                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#E8FBEC] text-[#15803D]">
                       {product.name.slice(0, 4).toUpperCase()} / INR
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/25">
                       {product.pricing?.demandState || 'NORMAL'} DEMAND
                     </span>
                   </div>
@@ -215,17 +215,17 @@ export default function ProductDetailsPage() {
               </div>
 
               <div className="relative z-10 grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Tag className="h-4 w-4 text-[#6D3FE0]" />
+                    <Tag className="h-4 w-4 text-[#15803D]" />
                     Category
                   </div>
-                  <p className="text-sm font-bold text-[#1E1B4B] mt-1.5">{product.category}</p>
+                  <p className="text-sm font-bold text-[#113819] mt-1.5">{product.category}</p>
                 </div>
 
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Layers className="h-4 w-4 text-[#6D3FE0]" />
+                    <Layers className="h-4 w-4 text-[#15803D]" />
                     Availability
                   </div>
                   <p
@@ -245,20 +245,20 @@ export default function ProductDetailsPage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Layers className="h-4 w-4 text-[#6D3FE0]" />
+                    <Layers className="h-4 w-4 text-[#15803D]" />
                     Pricing Unit
                   </div>
-                  <p className="text-sm font-bold text-[#1E1B4B] mt-1.5">Per Bottle (INR)</p>
+                  <p className="text-sm font-bold text-[#113819] mt-1.5">Per Bottle (INR)</p>
                 </div>
 
-                <div className="rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Calendar className="h-4 w-4 text-[#6D3FE0]" />
+                    <Calendar className="h-4 w-4 text-[#15803D]" />
                     Last Updated
                   </div>
-                  <p className="text-sm font-mono font-semibold text-[#1E1B4B] mt-1.5">
+                  <p className="text-sm font-mono font-semibold text-[#113819] mt-1.5">
                     {new Date(product.updatedAt).toLocaleDateString('en-IN')}
                   </p>
                 </div>
@@ -269,7 +269,7 @@ export default function ProductDetailsPage() {
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between shadow-sm">
               <div>
                 <div className="flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-wider text-[#6D3FE0] font-bold">
+                  <p className="text-xs uppercase tracking-wider text-[#15803D] font-bold">
                     Current Market Price
                   </p>
                   {direction === 'up' ? (
@@ -290,24 +290,24 @@ export default function ProductDetailsPage() {
                   )}
                 </div>
 
-                <p className="text-4xl font-extrabold font-mono text-[#1E1B4B] mt-2">
+                <p className="text-4xl font-extrabold font-mono text-[#113819] mt-2">
                   {formatINR(product.currentPrice)}
                 </p>
                 <p className="text-xs text-[#6B7280] mt-1">
                   Live counter rate per bottle
                 </p>
 
-                <div className="mt-5 rounded-xl bg-[#F8F7FC] border border-[#E5E7EB] p-4">
+                <div className="mt-5 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex justify-between text-xs text-[#6B7280] mb-2">
                     <span>Configured Price Band</span>
-                    <span className="font-mono font-semibold text-[#1E1B4B]">
+                    <span className="font-mono font-semibold text-[#113819]">
                       {formatINR(product.minPrice)} – {formatINR(product.maxPrice)}
                     </span>
                   </div>
 
                   <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#6D3FE0]"
+                      className="h-full rounded-full bg-[#BAF2C0]"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -328,18 +328,18 @@ export default function ProductDetailsPage() {
                       type="button"
                       disabled={isOutOfStock || qty <= 1}
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="p-2 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
+                      className="p-2 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="px-3 text-sm font-mono font-bold text-[#1E1B4B]">
+                    <span className="px-3 text-sm font-mono font-bold text-[#113819]">
                       {qty}
                     </span>
                     <button
                       type="button"
                       disabled={isOutOfStock || qty >= availableStock}
                       onClick={() => setQty((q) => Math.min(availableStock, q + 1))}
-                      className="p-2 text-[#6B7280] hover:text-[#1E1B4B] disabled:opacity-40 cursor-pointer"
+                      className="p-2 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -348,7 +348,7 @@ export default function ProductDetailsPage() {
 
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#6B7280]">Bill Total</span>
-                  <span className="font-mono font-extrabold text-[#1E1B4B] text-sm">
+                  <span className="font-mono font-extrabold text-[#113819] text-sm">
                     {formatINR(product.currentPrice * qty)}
                   </span>
                 </div>
@@ -357,7 +357,7 @@ export default function ProductDetailsPage() {
                   type="button"
                   disabled={isOutOfStock || buying}
                   onClick={handleBuyNow}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-white shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Zap className="h-4 w-4" />
                   {buying ? 'Generating Bill...' : isOutOfStock ? 'Unavailable' : 'BUY NOW — Generate Bill'}
@@ -370,7 +370,7 @@ export default function ProductDetailsPage() {
           <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
-                <h3 className="text-base font-bold text-[#1E1B4B]">Live Price History Chart</h3>
+                <h3 className="text-base font-bold text-[#113819]">Live Price History Chart</h3>
                 <p className="text-xs text-[#6B7280]">
                   Real-time INR price fluctuations driven by demand, stock levels, and price breaks.
                 </p>
@@ -401,7 +401,7 @@ export default function ProductDetailsPage() {
               setInstantOrder(null);
               navigate('/customer/orders');
             }}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
           >
             View All Bills
           </button>

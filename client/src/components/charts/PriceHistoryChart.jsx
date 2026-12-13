@@ -19,7 +19,7 @@ function ChartTooltip({ active, payload }) {
   return (
     <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs">
       <div className="flex items-center justify-between gap-4">
-        <p className="font-mono font-extrabold text-[#1E1B4B] text-sm">
+        <p className="font-mono font-extrabold text-[#113819] text-sm">
           {formatINR(point.price)}
         </p>
         <span
@@ -49,7 +49,7 @@ function StockTickDot({ cx, cy, payload }) {
       ? '#16A34A'
       : payload.stepDir === 'down'
         ? '#EF4444'
-        : '#6D3FE0';
+        : '#BAF2C0';
   return <circle cx={cx} cy={cy} r={3.5} fill={fill} stroke="#FFFFFF" strokeWidth={1.5} />;
 }
 
@@ -87,7 +87,7 @@ export default function PriceHistoryChart({
   const isNetUp = last > first || (last === first && latestPoint.stepDir === 'up');
   const isNetDown = last < first || (last === first && latestPoint.stepDir === 'down');
 
-  const strokeColor = isNetUp ? '#16A34A' : isNetDown ? '#EF4444' : '#6D3FE0';
+  const strokeColor = isNetUp ? '#16A34A' : isNetDown ? '#EF4444' : '#BAF2C0';
   const gradientId = `priceGrad-${strokeColor.replace('#', '')}`;
 
   const prices = chartData.map((d) => d.price);
@@ -99,10 +99,10 @@ export default function PriceHistoryChart({
   return (
     <div className="space-y-3">
       {/* Simple Plain-Language Price Summary Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F8F7FC] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F4FCF5] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-[#6B7280]">
-            Started at <strong className="font-mono text-[#1E1B4B]">{formatINR(first)}</strong>
+            Started at <strong className="font-mono text-[#113819]">{formatINR(first)}</strong>
           </span>
           <span className="text-[#6B7280]">
             Lowest <strong className="font-mono text-emerald-600">{formatINR(low)}</strong>
@@ -111,7 +111,7 @@ export default function PriceHistoryChart({
             Highest <strong className="font-mono text-market-red">{formatINR(high)}</strong>
           </span>
           <span className="text-[#6B7280]">
-            Price Now <strong className="font-mono text-[#1E1B4B]">{formatINR(last)}</strong>
+            Price Now <strong className="font-mono text-[#113819]">{formatINR(last)}</strong>
           </span>
         </div>
 
@@ -121,7 +121,7 @@ export default function PriceHistoryChart({
               ? 'bg-emerald-50 text-emerald-700'
               : netDelta < 0
                 ? 'bg-red-50 text-red-700'
-                : 'bg-[#F3EEFF] text-[#6D3FE0]'
+                : 'bg-[#E8FBEC] text-[#15803D]'
           }`}
         >
           {netDelta > 0
@@ -157,7 +157,7 @@ export default function PriceHistoryChart({
             />
             <Tooltip
               content={<ChartTooltip />}
-              cursor={{ stroke: '#6D3FE0', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#BAF2C0', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <ReferenceLine y={first} stroke="#94A3B8" strokeDasharray="4 4" />
             <Area

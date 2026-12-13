@@ -66,7 +66,7 @@ export default function DashboardShell({ title, description, actions = null, chi
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] text-[#1E1B4B] flex flex-col">
+    <div className="min-h-screen bg-[#F4FCF5] text-[#113819] flex flex-col">
       <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 backdrop-blur print:hidden">
         <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
@@ -79,9 +79,9 @@ export default function DashboardShell({ title, description, actions = null, chi
                 items={navItems}
                 value={activeNavValue}
                 onChange={handleNavChange}
-                chipColor="#F3EEFF"
-                activeColor="#6D3FE0"
-                textColor="#5B2BD6"
+                chipColor="#E8FBEC"
+                activeColor="#BAF2C0"
+                textColor="#15803D"
                 activeTextColor="#FFFFFF"
                 size="md"
                 gap={8}
@@ -106,7 +106,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isConnected
-                  ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/25'
+                  ? 'bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/25'
                   : connectionStatus === 'offline'
                     ? 'bg-red-50 text-red-700 border-red-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -138,7 +138,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs sm:text-sm font-semibold text-[#1E1B4B] hover:text-red-600 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E5E7EB] hover:border-red-200 text-xs sm:text-sm font-semibold text-[#113819] hover:text-red-600 transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4 text-market-red" />
               <span className="hidden sm:inline">Logout</span>
@@ -152,9 +152,9 @@ export default function DashboardShell({ title, description, actions = null, chi
             items={navItems}
             value={activeNavValue}
             onChange={handleNavChange}
-            chipColor="#F3EEFF"
-            activeColor="#6D3FE0"
-            textColor="#5B2BD6"
+            chipColor="#E8FBEC"
+            activeColor="#BAF2C0"
+            textColor="#15803D"
             activeTextColor="#FFFFFF"
             size="sm"
             gap={6}
@@ -177,14 +177,14 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3EEFF] border border-[#E5E7EB] hover:border-[#6D3FE0]/30 text-xs font-semibold text-[#1E1B4B] hover:text-[#6D3FE0] shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#E8FBEC] border border-[#E5E7EB] hover:border-[#BAF2C0]/30 text-xs font-semibold text-[#113819] hover:text-[#15803D] shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#6D3FE0]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#1E1B4B]">{title}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#113819]">{title}</h1>
               {description && <p className="text-sm text-[#6B7280] mt-1">{description}</p>}
             </div>
           </div>

@@ -384,7 +384,7 @@ export default function CustomerDashboard() {
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
             title="Set how often the Public TV Display syncs (5–3600 seconds)"
           >
-            <Clock className="h-3.5 w-3.5 text-[#6D3FE0] shrink-0" />
+            <Clock className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
             <label
               htmlFor="counter-sync-seconds"
               className="text-xs font-semibold text-[#6B7280] whitespace-nowrap"
@@ -399,14 +399,14 @@ export default function CustomerDashboard() {
               step={1}
               value={syncSecondsInput}
               onChange={(e) => setSyncSecondsInput(e.target.value)}
-              className="w-16 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#1E1B4B] text-center"
+              className="w-16 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
               aria-label="Sync time in seconds"
             />
             <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
             <button
               type="submit"
               disabled={savingSync}
-              className="px-2.5 py-1 rounded-lg bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#BAF2C0] hover:bg-[#98E6A0] text-[#113819] text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
             >
               {savingSync ? '...' : 'Apply'}
             </button>
@@ -431,7 +431,7 @@ export default function CustomerDashboard() {
               step={1}
               value={sirenSecondsInput}
               onChange={(e) => setSirenSecondsInput(e.target.value)}
-              className="w-14 rounded-lg bg-[#F8F7FC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#1E1B4B] text-center"
+              className="w-14 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
               aria-label="Siren alert duration in seconds"
             />
             <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
@@ -453,26 +453,26 @@ export default function CustomerDashboard() {
           </button>
           <Link
             to="/tv"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm"
           >
-            <Tv className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <Tv className="h-3.5 w-3.5 text-[#15803D]" />
             Public TV Display
           </Link>
           <button
             type="button"
             onClick={() => setQrModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#E9DFFF] border border-[#6D3FE0]/25 text-xs font-bold text-[#5B2BD6] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#E8FBEC] hover:bg-[#D3F7DA] border border-[#BAF2C0]/25 text-xs font-bold text-[#15803D] shadow-sm cursor-pointer"
           >
-            <QrCode className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <QrCode className="h-3.5 w-3.5 text-[#15803D]" />
             Live TV QR
           </button>
           <button
             type="button"
             onClick={() => fetchCatalogue()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#6D3FE0] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#15803D] ${loading ? 'animate-spin' : ''}`} />
             Refresh Market
           </button>
         </div>
@@ -490,7 +490,7 @@ export default function CustomerDashboard() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search item name, SKU, or category..."
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#6D3FE0] focus:ring-2 focus:ring-[#6D3FE0]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#1E1B4B] placeholder:text-gray-400"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#BAF2C0] focus:ring-2 focus:ring-[#BAF2C0]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819] placeholder:text-gray-400"
               />
             </div>
 
@@ -505,8 +505,8 @@ export default function CustomerDashboard() {
                     onClick={() => setSelectedCategory(category)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                       selectedCategory === category
-                        ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                        ? 'bg-[#BAF2C0] text-[#113819] border-[#BAF2C0] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#BAF2C0]/40'
                     }`}
                   >
                     {category} ({count})
@@ -527,7 +527,7 @@ export default function CustomerDashboard() {
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
-              <p className="text-base font-bold text-[#1E1B4B]">No products found</p>
+              <p className="text-base font-bold text-[#113819]">No products found</p>
               <p className="text-sm text-[#6B7280] mt-1">
                 Try clearing your search filter or check back once stock is active.
               </p>
@@ -551,8 +551,8 @@ export default function CustomerDashboard() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[#6D3FE0]" />
-                <h2 className="text-sm font-extrabold text-[#1E1B4B]">Current Counter POS Bill</h2>
+                <Receipt className="h-4 w-4 text-[#15803D]" />
+                <h2 className="text-sm font-extrabold text-[#113819]">Current Counter POS Bill</h2>
               </div>
               {selectedItems.length > 0 && (
                 <button
@@ -581,14 +581,14 @@ export default function CustomerDashboard() {
                     ? 'Delivery Customer'
                     : 'Walk-in Customer'
                 }
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#BAF2C0] focus:outline-none"
               />
               <input
                 type="text"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Phone (Optional)"
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#BAF2C0] focus:outline-none"
               />
             </div>
 
@@ -613,7 +613,7 @@ export default function CustomerDashboard() {
                       className="py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-[#1E1B4B] truncate">{product.name}</p>
+                        <p className="text-xs font-bold text-[#113819] truncate">{product.name}</p>
                         <p className="text-[11px] font-mono text-[#6B7280]">
                           {formatINR(product.currentPrice)} × {quantity}
                         </p>
@@ -623,7 +623,7 @@ export default function CustomerDashboard() {
                           <button
                             type="button"
                             onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#1E1B4B] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
                           >
                             -
                           </button>
@@ -634,12 +634,12 @@ export default function CustomerDashboard() {
                             type="button"
                             disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#6D3FE0] hover:bg-[#F3EEFF] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#15803D] hover:bg-[#E8FBEC] rounded-r-lg disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
                         </div>
-                        <span className="w-14 text-right text-xs font-bold font-mono text-[#1E1B4B]">
+                        <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
                           {formatINR(lineTotal)}
                         </span>
                       </div>
@@ -653,7 +653,7 @@ export default function CustomerDashboard() {
             <div className="pt-3 border-t border-[#E5E7EB] space-y-2 text-xs">
               <div className="flex items-center justify-between text-[#6B7280]">
                 <span>Subtotal ({totalBottles} items)</span>
-                <span className="font-mono font-semibold text-[#1E1B4B]">
+                <span className="font-mono font-semibold text-[#113819]">
                   {formatINR(totalBillAmount)}
                 </span>
               </div>
@@ -665,12 +665,12 @@ export default function CustomerDashboard() {
                   step="1"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
-                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#1E1B4B] focus:border-[#6D3FE0] focus:outline-none"
+                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#113819] focus:border-[#BAF2C0] focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
-                <span className="text-sm font-extrabold text-[#1E1B4B]">Total</span>
-                <span className="text-xl font-extrabold font-mono text-[#6D3FE0]">
+                <span className="text-sm font-extrabold text-[#113819]">Total</span>
+                <span className="text-xl font-extrabold font-mono text-[#15803D]">
                   {formatINR(grandTotal)}
                 </span>
               </div>
@@ -690,8 +690,8 @@ export default function CustomerDashboard() {
                     onClick={() => setFulfillmentMode(m.key)}
                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       fulfillmentMode === m.key
-                        ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                        ? 'bg-[#BAF2C0] text-[#113819] border-[#BAF2C0] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#BAF2C0]/40'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -716,8 +716,8 @@ export default function CustomerDashboard() {
                     onClick={() => setPaymentMethod(p.key)}
                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       paymentMethod === p.key
-                        ? 'bg-[#1E1B4B] text-white border-[#1E1B4B] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#1E1B4B]/30'
+                        ? 'bg-[#113819] text-white border-[#113819] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#113819]/30'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -731,7 +731,7 @@ export default function CustomerDashboard() {
               type="button"
               disabled={selectedItems.length === 0 || submittingBill}
               onClick={handleBuyNow}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] hover:brightness-95 text-sm font-extrabold text-white shadow-lg shadow-[#5B2BD6]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#BAF2C0]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Zap className="h-4 w-4" />
               {submittingBill
@@ -754,7 +754,7 @@ export default function CustomerDashboard() {
               setInstantOrder(null);
               navigate('/customer/orders');
             }}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#1E1B4B] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
           >
             View All Bills
           </button>

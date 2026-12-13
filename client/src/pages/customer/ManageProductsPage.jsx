@@ -159,10 +159,10 @@ export default function ManageProductsPage() {
         description="Shop Owner controls access to this module."
       >
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-[#F3EEFF] text-[#6D3FE0] flex items-center justify-center mx-auto mb-3">
+          <div className="h-12 w-12 rounded-2xl bg-[#E8FBEC] text-[#15803D] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-extrabold text-[#1E1B4B]">
+          <h2 className="text-lg font-extrabold text-[#113819]">
             Drink Management Is Turned OFF
           </h2>
           <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
@@ -171,7 +171,7 @@ export default function ManageProductsPage() {
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#6D3FE0] hover:bg-[#5B2BD6] text-white text-xs font-bold"
+            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#BAF2C0] hover:bg-[#98E6A0] text-[#113819] text-xs font-bold"
           >
             Back to Counter Billing
           </Link>
@@ -188,7 +188,7 @@ export default function ManageProductsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/customer/manage-stock"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3EEFF] border border-[#6D3FE0]/25 hover:bg-[#6D3FE0] text-xs font-bold text-[#6D3FE0] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8FBEC] border border-[#BAF2C0]/25 hover:bg-[#BAF2C0] text-xs font-bold text-[#15803D] hover:text-[#113819] transition-colors"
           >
             <Boxes className="h-3.5 w-3.5" />
             <span>Soda Stock &amp; Refill</span>
@@ -199,7 +199,7 @@ export default function ManageProductsPage() {
               setEditingProduct(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6D3FE0] to-[#5B2BD6] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#BAF2C0] to-[#98E6A0] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Drink</span>
@@ -207,9 +207,9 @@ export default function ManageProductsPage() {
           <button
             type="button"
             onClick={() => loadProducts({ silent: true })}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#6D3FE0] text-xs font-bold text-[#1E1B4B] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#BAF2C0] text-xs font-bold text-[#113819] cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#6D3FE0]" />
+            <RefreshCw className="h-3.5 w-3.5 text-[#15803D]" />
             <span>Refresh</span>
           </button>
         </div>
@@ -223,7 +223,7 @@ export default function ManageProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search product name, SKU, or category..."
-            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#1E1B4B] focus:outline-none focus:border-[#6D3FE0] focus:bg-white"
+            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#BAF2C0] focus:bg-white"
           />
         </div>
 
@@ -239,8 +239,8 @@ export default function ManageProductsPage() {
               onClick={() => setStatusFilter(st.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
                 statusFilter === st.key
-                  ? 'bg-[#F3EEFF] text-[#6D3FE0] border-[#6D3FE0]/30'
-                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#1E1B4B]'
+                  ? 'bg-[#E8FBEC] text-[#15803D] border-[#BAF2C0]/30'
+                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#113819]'
               }`}
             >
               {st.label}
@@ -261,8 +261,8 @@ export default function ManageProductsPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-[#6D3FE0] text-white border-[#6D3FE0] shadow-sm'
-                    : 'bg-white text-[#1E1B4B] border-[#E5E7EB] hover:border-[#6D3FE0]/40'
+                    ? 'bg-[#BAF2C0] text-[#113819] border-[#BAF2C0] shadow-sm'
+                    : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#BAF2C0]/40'
                 }`}
               >
                 {cat} ({count})
@@ -283,7 +283,7 @@ export default function ManageProductsPage() {
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
-          <p className="text-sm font-bold text-[#1E1B4B]">No matching drinks</p>
+          <p className="text-sm font-bold text-[#113819]">No matching drinks</p>
           <p className="text-xs text-[#6B7280] mt-1">
             Adjust your filter or add a new drink.
           </p>
@@ -310,7 +310,7 @@ export default function ManageProductsPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
                       <div className="min-w-0">
-                        <h3 className="text-base font-bold text-[#1E1B4B] truncate">
+                        <h3 className="text-base font-bold text-[#113819] truncate">
                           {product.name}
                         </h3>
                         <p className="text-xs text-[#6B7280] truncate">{product.category}</p>
@@ -335,7 +335,7 @@ export default function ManageProductsPage() {
                   <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5 flex items-center justify-between text-xs">
                     <div>
                       <span className="text-[#6B7280] font-semibold">Price: </span>
-                      <span className="font-mono font-extrabold text-[#1E1B4B]">
+                      <span className="font-mono font-extrabold text-[#113819]">
                         {formatINR(product.currentPrice)}
                       </span>
                       <span className="block text-[10px] text-[#6B7280]">
@@ -344,7 +344,7 @@ export default function ManageProductsPage() {
                     </div>
                     <div className="text-right">
                       <span className="text-[#6B7280]">Stock Left</span>
-                      <span className="block font-mono font-bold text-[#1E1B4B]">
+                      <span className="block font-mono font-bold text-[#113819]">
                         {isPlanetSoda
                           ? `${availableCups} servings (${((availableCups * 250) / 1000).toFixed(2)} L)`
                           : `${availableCups} pcs`}
@@ -360,7 +360,7 @@ export default function ManageProductsPage() {
                       setEditingProduct(product);
                       setModalOpen(true);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#6D3FE0] text-[#6D3FE0] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8FBEC] hover:bg-[#BAF2C0] text-[#15803D] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>Edit Drink</span>

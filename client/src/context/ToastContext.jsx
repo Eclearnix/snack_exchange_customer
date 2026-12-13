@@ -39,10 +39,10 @@ const VARIANT_CONFIG = {
   },
   info: {
     defaultTitle: 'Notice',
-    border: 'border-[#6D3FE0]/25',
-    iconBg: 'bg-[#F3EEFF] text-[#6D3FE0]',
-    titleColor: 'text-[#1E1B4B]',
-    barColor: 'bg-[#6D3FE0]',
+    border: 'border-[#BAF2C0]/25',
+    iconBg: 'bg-[#E8FBEC] text-[#15803D]',
+    titleColor: 'text-[#113819]',
+    barColor: 'bg-[#BAF2C0]',
     Icon: Info,
   },
 };
@@ -195,7 +195,7 @@ export function ToastProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-gray-400 hover:text-[#1E1B4B] hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-gray-400 hover:text-[#113819] hover:bg-gray-100 transition-colors cursor-pointer"
                   aria-label="Close notification"
                 >
                   <X className="h-3.5 w-3.5" />
