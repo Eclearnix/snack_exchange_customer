@@ -1105,29 +1105,31 @@ export default function MarketTvPage() {
                 </div>
               </div>
 
-              {/* RIGHT PANEL (6 cols): Original Uncropped Product Image + In Stock / Out of Stock */}
-              <div className="lg:col-span-6 flex flex-col min-h-[320px] lg:min-h-0">
+              {/* RIGHT PANEL (6 cols): Uniform Fixed-Size Original Product Image Card + In Stock / Out of Stock */}
+              <div className="lg:col-span-6 flex flex-col h-[440px] sm:h-[480px] lg:h-full lg:min-h-0">
                 {focusedProduct && (
                   <div
                     key={focusedProduct._id}
-                    className={`flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border transition-all duration-300 ${
+                    className={`h-full flex flex-col overflow-hidden rounded-xl border transition-all duration-300 ${
                       isDay
                         ? 'bg-white border-slate-200 shadow-sm'
                         : 'bg-[#0B1320] border-slate-800/90'
                     }`}
                   >
-                    {/* Original Product Image (Uncropped) */}
+                    {/* Fixed-Size Original Product Image Frame (Same for all products) */}
                     <div
-                      className={`relative flex-1 min-h-[240px] lg:min-h-0 overflow-hidden flex items-center justify-center p-4 ${
+                      className={`relative flex-1 min-h-0 overflow-hidden flex items-center justify-center p-4 ${
                         isDay ? 'bg-slate-50' : 'bg-[#0F1928]'
                       }`}
                     >
-                      <ProductImage
-                        src={focusedProduct.image}
-                        alt={focusedProduct.name}
-                        variant="banner"
-                        className="w-full h-full object-contain"
-                      />
+                      <div className="w-60 h-60 sm:w-72 sm:h-72 xl:w-80 xl:h-80 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
+                        <ProductImage
+                          src={focusedProduct.image}
+                          alt={focusedProduct.name}
+                          variant="banner"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
 
                       <div className="absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold backdrop-blur-md shadow-sm bg-black/65 text-white border border-white/20">
                         <span
@@ -1174,17 +1176,17 @@ export default function MarketTvPage() {
                       )}
                     </div>
 
-                    {/* Clean Synced Product Info Footer */}
+                    {/* Fixed-Height Synced Product Info Footer */}
                     <div
-                      className={`shrink-0 px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3 ${
+                      className={`h-[88px] shrink-0 px-4 py-3 border-t flex items-center justify-between gap-3 ${
                         isDay ? 'bg-white border-slate-200' : 'bg-[#0B1320] border-slate-800'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <h3 className={`text-xl xl:text-2xl font-extrabold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
+                      <div className="min-w-0 flex-1">
+                        <h3 className={`text-lg xl:text-xl font-extrabold truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>
                           {focusedProduct.name}
                         </h3>
-                        <p className={`text-xs ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
+                        <p className={`text-xs truncate ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                           {focusedProduct.category} • {isProductInStock(focusedProduct) ? 'In Stock' : 'Out of Stock'}
                         </p>
                       </div>
