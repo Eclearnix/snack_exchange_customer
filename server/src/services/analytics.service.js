@@ -1,6 +1,6 @@
 import DemandEvent from '../models/DemandEvent.js';
 import Order from '../models/Order.js';
-import Product from '../models/Product.js';
+import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
@@ -299,78 +299,122 @@ export const resetNewDayAnalytics = async ({ resetTanksToZero = false } = {}) =>
   ]);
 
   const [products, configs, inventories] = await Promise.all([
-    Product.find({}).sort({ createdAt: 1 }),
-    PriceConfig.find({}),
-    Inventory.find({}).populate('productId', 'name category image currentPrice status'),
+    Product.find({}).sort({ createdAt: 1 }).lean(),
+    PriceConfig.find({}).lean(),
+    Inventory.find({}).select('-movementHistory').lean(),
   ]);
 
   const cfgByProduct = new Map(configs.map((c) => [String(c.productId), c]));
-  const invByProduct = new Map(
-    inventories
-      .filter((i) => i.productId)
-      .map((i) => [String(i.productId._id || i.productId), i])
-  );
+  const invByProduct = new Map(inventories.map((i) => [String(i.productId), i]));
 
-  await Promise.all(
-    products.map(async (product) => {
-      const pid = String(product._id);
-      const cfg = cfgByProduct.get(pid);
-      const inv = invByProduct.get(pid);
+  const now = new Date();
+  const productOps = [];
+  const configOps = [];
+  const inventoryOps = [];
+  const initialLogs = [];
+  const priceUpdates = [];
 
-      const minP = Math.max(1, Math.round(Number(cfg?.minPrice ?? product.minPrice ?? 25)));
-      const maxP = Math.max(minP, Math.round(Number(cfg?.maxPrice ?? product.maxPrice ?? 35)));
-      const rawStart = Math.round(Number(cfg?.initialPrice ?? minP));
-      const startPrice = Math.min(maxP, Math.max(minP, rawStart));
-      const previousPrice = product.currentPrice;
+  for (const product of products) {
+    const pid = String(product._id);
+    const cfg = cfgByProduct.get(pid);
+    const inv = invByProduct.get(pid);
+    const isSoda = product.pricingMode === 'dynamic_soda' || isPlanetSodaCategory(product.category);
 
-      product.currentPrice = startPrice;
-      await product.save();
+    const prodMin = Math.max(1, Math.round(Number(product.minPrice ?? (isSoda ? 25 : product.currentPrice ?? 1))));
+    const prodMax = Math.max(prodMin, Math.round(Number(product.maxPrice ?? (isSoda ? 35 : prodMin))));
+    const rawStart = isSoda
+      ? Math.round(Number(cfg?.initialPrice ?? prodMin))
+      : Math.round(Number(product.zohoPosSellingPrice ?? product.currentPrice ?? prodMin));
+    const startPrice = Math.min(prodMax, Math.max(prodMin, rawStart));
+    const previousPrice = product.currentPrice;
 
-      if (cfg) {
-        cfg.ordersSinceLastStep = 0;
-        cfg.currentDemandState = 'NORMAL';
-        cfg.lastPriceChangeAt = null;
-        cfg.lastAutoBreakAt = null;
-        cfg.lastEvaluatedAt = null;
-        await cfg.save();
-      }
-
-      const initialLog = await PriceHistory.create({
-        productId: product._id,
-        previousPrice: startPrice,
-        newPrice: startPrice,
-        reason: 'New day starting market price',
-        changeType: 'INITIAL',
-        demandState: 'NORMAL',
+    if (product.currentPrice !== startPrice) {
+      productOps.push({
+        updateOne: {
+          filter: { _id: product._id },
+          update: { $set: { currentPrice: startPrice } },
+        },
       });
+    }
 
-      if (inv) {
-        const nextAvailable = resetTanksToZero ? 0 : Math.max(0, Number(inv.availableStock) || 0);
-        inv.availableStock = nextAvailable;
-        inv.totalStock = nextAvailable;
-        inv.reservedStock = 0;
-        inv.soldStock = 0;
-        inv.damagedStock = 0;
-        inv.expiredStock = 0;
-        inv.history = [];
-        await inv.save();
-        emitInventoryUpdated(inv);
-      }
-
-      emitPriceUpdated({
-        productId: pid,
-        name: product.name,
-        previousPrice,
-        newPrice: startPrice,
-        delta: roundCurrency(startPrice - previousPrice),
-        direction: startPrice < previousPrice ? 'down' : startPrice > previousPrice ? 'up' : 'neutral',
-        changeType: 'INITIAL',
-        demandState: 'NORMAL',
-        reason: 'New day starting market price',
-        createdAt: initialLog.createdAt,
+    if (cfg) {
+      configOps.push({
+        updateOne: {
+          filter: { _id: cfg._id },
+          update: {
+            $set: {
+              minPrice: prodMin,
+              maxPrice: prodMax,
+              initialPrice: startPrice,
+              ordersSinceLastStep: 0,
+              currentDemandState: 'NORMAL',
+              lastPriceChangeAt: null,
+              lastAutoBreakAt: null,
+              lastEvaluatedAt: null,
+            },
+          },
+        },
       });
-    })
-  );
+    }
+
+    initialLogs.push({
+      productId: product._id,
+      previousPrice: startPrice,
+      newPrice: startPrice,
+      reason: 'New day starting market price',
+      changeType: 'INITIAL',
+      demandState: 'NORMAL',
+      createdAt: now,
+    });
+
+    if (inv) {
+      const nextAvailable = resetTanksToZero ? 0 : Math.max(0, Number(inv.availableStock) || 0);
+      inventoryOps.push({
+        updateOne: {
+          filter: { _id: inv._id },
+          update: {
+            $set: {
+              availableStock: nextAvailable,
+              totalStock: nextAvailable,
+              reservedStock: 0,
+              soldStock: 0,
+              damagedStock: 0,
+              expiredStock: 0,
+              movementHistory: [],
+            },
+          },
+        },
+      });
+    }
+
+    priceUpdates.push({
+      productId: pid,
+      name: product.name,
+      previousPrice,
+      newPrice: startPrice,
+      delta: roundCurrency(startPrice - previousPrice),
+      direction: startPrice < previousPrice ? 'down' : startPrice > previousPrice ? 'up' : 'neutral',
+      changeType: 'INITIAL',
+      demandState: 'NORMAL',
+      reason: 'New day starting market price',
+      createdAt: now,
+    });
+  }
+
+  await Promise.all([
+    productOps.length > 0 ? Product.bulkWrite(productOps, { ordered: false }) : null,
+    configOps.length > 0 ? PriceConfig.bulkWrite(configOps, { ordered: false }) : null,
+    inventoryOps.length > 0 ? Inventory.bulkWrite(inventoryOps, { ordered: false }) : null,
+    initialLogs.length > 0 ? PriceHistory.insertMany(initialLogs, { ordered: false }) : null,
+  ]);
+
+  for (const inv of inventories) {
+    const nextAvailable = resetTanksToZero ? 0 : Math.max(0, Number(inv.availableStock) || 0);
+    emitInventoryUpdated({ ...inv, availableStock: nextAvailable, totalStock: nextAvailable });
+  }
+  for (const update of priceUpdates) {
+    emitPriceUpdated(update);
+  }
 
   emitShopDataReset({
     resetTanksToZero: Boolean(resetTanksToZero),
