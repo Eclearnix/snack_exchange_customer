@@ -40,13 +40,13 @@ export default function DashboardShell({ title, description, actions = null, chi
     ? [
         ...COUNTER_NAV_LINKS.slice(0, 2),
         {
-          label: 'Manage Drinks',
+          label: 'Manage Products',
           to: '/customer/manage-products',
           icon: Package,
           isProductManager: true,
         },
         {
-          label: 'Soda Stock',
+          label: 'Product Stock',
           to: '/customer/manage-stock',
           icon: Boxes,
           isStockManager: true,

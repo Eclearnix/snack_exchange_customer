@@ -168,7 +168,7 @@ export default function ManageProductsPage() {
   if (!allowCounterProductManipulation) {
     return (
       <DashboardShell
-        title="Manage Drinks"
+        title="Manage Products"
         description="Shop Owner controls access to this module."
       >
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
@@ -195,7 +195,7 @@ export default function ManageProductsPage() {
 
   return (
     <DashboardShell
-      title="Manage Drinks"
+      title="Manage Products"
       description="Add new drinks, update photos and prices, or show/hide drinks at the counter."
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ export default function ManageProductsPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-[#113819] transition-colors"
           >
             <Boxes className="h-3.5 w-3.5" />
-            <span>Soda Stock &amp; Refill</span>
+            <span>Product Stock &amp; Refill</span>
           </Link>
           <button
             type="button"

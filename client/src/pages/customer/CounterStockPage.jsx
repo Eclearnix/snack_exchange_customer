@@ -131,7 +131,7 @@ export default function CounterStockPage() {
         setItems((res.data?.items || []).filter((inv) => inv.productId));
       } catch (err) {
         if (!silent) {
-          showError(err.message, 'Failed to Load Soda Stock');
+          showError(err.message, 'Failed to Load Product Stock');
         }
       } finally {
         setLoading(false);
@@ -453,17 +453,17 @@ export default function CounterStockPage() {
   if (!allowCounterProductManipulation) {
     return (
       <DashboardShell
-        title="Soda Stock"
+        title="Product Stock"
         description="Shop Owner controls access to refill soda tanks."
       >
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
           <div className="h-12 w-12 rounded-2xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-extrabold text-[#113819]">Soda Stock Access Is OFF</h2>
+          <h2 className="text-lg font-extrabold text-[#113819]">Product Stock Access Is OFF</h2>
           <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
             Ask the Main Shop Owner to enable <strong>Counter Drinks: ON</strong> so you can
-            refill soda tanks and manage drinks here.
+            refill tanks and manage products here.
           </p>
           <Link
             to="/customer/dashboard"
@@ -478,7 +478,7 @@ export default function CounterStockPage() {
 
   return (
     <DashboardShell
-      title="Soda Stock & Refill"
+      title="Product Stock & Refill"
       description="Refill soda tanks (Litres), record wasted/spoiled amounts, or adjust tank readings."
       actions={
         <button
