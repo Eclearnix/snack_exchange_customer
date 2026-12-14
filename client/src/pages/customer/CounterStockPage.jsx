@@ -742,11 +742,22 @@ export default function CounterStockPage() {
                         <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                         <span>Alert: {threshold} pcs</span>
                       </button>
-                      <span className="text-xs font-mono font-bold text-[#113819]">
-                        {hasRecipe
-                          ? `Available (From Ingredients): ${available} pcs • Sold: ${inv.soldStock || 0} pcs`
-                          : `Sold: ${inv.soldStock || 0} pcs`}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {hasRecipe && (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${
+                              available < 5
+                                ? 'bg-red-50 text-[#EF4444] border-red-200'
+                                : 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/35'
+                            }`}
+                          >
+                            Available: {available} pcs
+                          </span>
+                        )}
+                        <span className="text-xs font-mono font-bold text-[#113819]">
+                          Sold: {inv.soldStock || 0} pcs
+                        </span>
+                      </div>
                     </div>
 
                     {hasRecipe ? (
