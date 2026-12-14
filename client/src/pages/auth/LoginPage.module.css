@@ -38,7 +38,7 @@
 /* Left Panel (Brand / Visual Side) */
 .promoPanel {
   position: relative;
-  background: #000000;
+  background: #ffffff;
   color: #ffffff;
   display: flex;
   flex-direction: column;
