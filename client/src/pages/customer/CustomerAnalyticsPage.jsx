@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -27,6 +27,7 @@ import { useToast } from '../../hooks/useToast';
 import { getCustomerAnalytics } from '../../services/analytics.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 function SpendTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -45,27 +46,29 @@ function SpendTooltip({ active, payload, label }) {
 }
 
 export default function CustomerAnalyticsPage() {
+  const cachedAnalytics = useMemo(() => getPageCache('counter_analytics'), []);
   const { socket } = useSocket();
   const { showError } = useToast();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => cachedAnalytics ?? null);
+  const [loading, setLoading] = useState(() => !cachedAnalytics);
   const [resetModalOpen, setResetModalOpen] = useState(false);
 
-  const loadAnalytics = useCallback(async () => {
-    setLoading(true);
+  const loadAnalytics = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const response = await getCustomerAnalytics();
       setData(response.data);
+      setPageCache('counter_analytics', response.data);
     } catch (err) {
-      showError(err.message, 'Failed to Load Insights');
+      if (!silent) showError(err.message, 'Failed to Load Insights');
     } finally {
       setLoading(false);
     }
   }, [showError]);
 
   useEffect(() => {
-    loadAnalytics();
-  }, [loadAnalytics]);
+    loadAnalytics({ silent: Boolean(cachedAnalytics) });
+  }, [loadAnalytics, cachedAnalytics]);
 
   useEffect(() => {
     if (!socket) return undefined;

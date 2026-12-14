@@ -16,13 +16,15 @@ import {
   updateCounterProductInventory,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function ManageProductsPage() {
+  const cachedManage = useMemo(() => getPageCache('counter_manage_products'), []);
   const { socket, allowCounterProductManipulation } = useSocket();
   const { showError, showSuccess } = useToast();
 
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => cachedManage ?? []);
+  const [loading, setLoading] = useState(() => !cachedManage);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -39,7 +41,9 @@ export default function ManageProductsPage() {
       if (!silent) setLoading(true);
       try {
         const res = await getManageableProducts();
-        setProducts(res.data?.products || []);
+        const nextProducts = res.data?.products || [];
+        setProducts(nextProducts);
+        setPageCache('counter_manage_products', nextProducts);
       } catch (err) {
         if (!silent) {
           showError(err.message, 'Failed to Load Drinks');
@@ -52,8 +56,8 @@ export default function ManageProductsPage() {
   );
 
   useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
+    loadProducts({ silent: Boolean(cachedManage) });
+  }, [loadProducts, cachedManage]);
 
   useEffect(() => {
     if (!socket) return undefined;

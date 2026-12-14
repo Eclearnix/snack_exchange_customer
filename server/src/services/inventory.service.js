@@ -81,19 +81,17 @@ export const ensureInventoryForProduct = async (productId, session = null) => {
 };
 
 /**
- * Retrieve all inventories with product details, summary KPIs, and low-stock alerts.
+ * Bulk-create default Inventory documents for any products that don't have one yet.
  */
-export const getOwnerInventorySummary = async () => {
-  const [products, existingInventories] = await Promise.all([
-    Product.find({}).select('_id').sort({ createdAt: 1 }).lean(),
-    Inventory.find({}).select('productId').lean(),
-  ]);
+export const ensureMissingInventoriesForProducts = async (productIds = []) => {
+  if (!Array.isArray(productIds) || productIds.length === 0) return;
 
+  const existingInventories = await Inventory.find({}).select('productId').lean();
   const existingIds = new Set(existingInventories.map((inv) => String(inv.productId)));
-  const missingDocs = products
-    .filter((product) => !existingIds.has(String(product._id)))
-    .map((product) => ({
-      productId: product._id,
+  const missingDocs = productIds
+    .filter((id) => !existingIds.has(String(id)))
+    .map((id) => ({
+      productId: id,
       totalStock: 0,
       availableStock: 0,
       reservedStock: 0,
@@ -108,6 +106,14 @@ export const getOwnerInventorySummary = async () => {
   if (missingDocs.length > 0) {
     await Inventory.insertMany(missingDocs, { ordered: false }).catch(() => {});
   }
+};
+
+/**
+ * Retrieve all inventories with product details, summary KPIs, and low-stock alerts.
+ */
+export const getOwnerInventorySummary = async () => {
+  const products = await Product.find({}).select('_id').sort({ createdAt: 1 }).lean();
+  await ensureMissingInventoriesForProducts(products.map((p) => p._id));
 
   const inventories = await Inventory.find({})
     .select('-movementHistory')

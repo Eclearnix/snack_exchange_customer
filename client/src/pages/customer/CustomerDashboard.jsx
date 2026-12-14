@@ -40,8 +40,10 @@ import {
 } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function CustomerDashboard() {
+  const cachedDash = useMemo(() => getPageCache('counter_dashboard'), []);
   const navigate = useNavigate();
   const {
     socket,
@@ -51,8 +53,8 @@ export default function CustomerDashboard() {
     refreshShopSettings,
   } = useSocket();
   const { showError, showInfo, showSuccess } = useToast();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => cachedDash?.products ?? []);
+  const [loading, setLoading] = useState(() => !cachedDash);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [quantities, setQuantities] = useState({});
@@ -74,7 +76,9 @@ export default function CustomerDashboard() {
 
   // Ingredients & Recipes state (two-way synced with Shop Owner SE POS)
   const [posTab, setPosTab] = useState('billing');
-  const [ingData, setIngData] = useState({ ingredients: [], products: [] });
+  const [ingData, setIngData] = useState(
+    () => cachedDash?.ingData ?? { ingredients: [], products: [] }
+  );
   const [ingName, setIngName] = useState('');
   const [ingUnit, setIngUnit] = useState('g');
   const [ingStock, setIngStock] = useState('');
@@ -111,6 +115,8 @@ export default function CustomerDashboard() {
       const res = await getPosIngredientsOverview();
       if (res?.data) {
         setIngData(res.data);
+        const existing = getPageCache('counter_dashboard') || {};
+        setPageCache('counter_dashboard', { ...existing, ingData: res.data });
       }
     } catch {
       // Ignore if ingredients endpoint temporarily unavailable
@@ -123,7 +129,12 @@ export default function CustomerDashboard() {
     }
     try {
       const [prodRes] = await Promise.all([getProducts(), loadIngredients()]);
-      setProducts(prodRes.data.products || []);
+      const nextProducts = prodRes.data.products || [];
+      setProducts(nextProducts);
+      setPageCache('counter_dashboard', {
+        products: nextProducts,
+        ingData: getPageCache('counter_dashboard')?.ingData ?? { ingredients: [], products: [] },
+      });
     } catch (err) {
       if (!silent) {
         showError(err.message, 'Failed to Load Market');
@@ -136,11 +147,11 @@ export default function CustomerDashboard() {
   }, [showError, loadIngredients]);
 
   useEffect(() => {
-    fetchCatalogue();
+    fetchCatalogue({ silent: Boolean(cachedDash) });
     if (socketConnected) return undefined;
     const fallbackPoll = setInterval(() => fetchCatalogue({ silent: true }), 5000);
     return () => clearInterval(fallbackPoll);
-  }, [fetchCatalogue, socketConnected]);
+  }, [fetchCatalogue, socketConnected, cachedDash]);
 
   // Real-time Socket.IO market listeners
   useEffect(() => {

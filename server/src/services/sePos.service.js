@@ -11,7 +11,7 @@ import { emitNewOrder, emitOrderStatusUpdated } from '../sockets/socket.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
   deductWholeStockForPosSale,
-  ensureInventoryForProduct,
+  ensureMissingInventoriesForProducts,
   releaseReservedStockForItems,
 } from './inventory.service.js';
 import {
@@ -153,12 +153,17 @@ export const categorizeExistingProductsForSePos = async () => {
   return { removedCount, migratedSodas, updatedModes };
 };
 
+let catalogNormalized = false;
+
 /**
  * Return full SE POS catalog (products grouped with stock + ingredient availability),
  * category hierarchy, and today's billing summary.
  */
 export const getSePosCatalog = async () => {
-  await categorizeExistingProductsForSePos();
+  if (!catalogNormalized) {
+    await categorizeExistingProductsForSePos();
+    catalogNormalized = true;
+  }
 
   const [products, localOverview, recentBills] = await Promise.all([
     Product.find({}).sort({ createdAt: 1 }).lean(),
@@ -169,10 +174,10 @@ export const getSePosCatalog = async () => {
       .lean(),
   ]);
 
-  await Promise.all(products.map((p) => ensureInventoryForProduct(p._id)));
+  await ensureMissingInventoriesForProducts(products.map((p) => p._id));
 
   const Inventory = (await import('../models/Inventory.js')).default;
-  const inventories = await Inventory.find({}).select('-history').lean();
+  const inventories = await Inventory.find({}).select('-movementHistory').lean();
   const invMap = new Map(inventories.map((i) => [String(i.productId), i]));
   const localProdMap = new Map(
     (localOverview?.products || []).map((p) => [String(p.productId), p])

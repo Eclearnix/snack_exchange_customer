@@ -25,6 +25,7 @@ import {
   updateCounterProductInventory,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
+import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const SERVING_ML = 250;
 const TANK_LITRES = 16;
@@ -100,13 +101,16 @@ const ACTION_COPY = {
 };
 
 export default function CounterStockPage() {
+  const cachedStock = useMemo(() => getPageCache('counter_stock'), []);
   const { socket, connected, allowCounterProductManipulation } = useSocket();
   const { showError, showSuccess } = useToast();
 
-  const [items, setItems] = useState([]);
-  const [recipeByProductId, setRecipeByProductId] = useState(new Map());
+  const [items, setItems] = useState(() => cachedStock?.items ?? []);
+  const [recipeByProductId, setRecipeByProductId] = useState(
+    () => new Map(cachedStock?.recipeEntries ?? [])
+  );
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedStock);
   const [submitting, setSubmitting] = useState(false);
 
   const [refillLitres, setRefillLitres] = useState({});
@@ -133,12 +137,14 @@ export default function CounterStockPage() {
           getManageableInventory(),
           getPosIngredientsOverview().catch(() => null),
         ]);
-        setItems((res.data?.items || []).filter((inv) => inv.productId));
+        const nextItems = (res.data?.items || []).filter((inv) => inv.productId);
+        setItems(nextItems);
+        let recipeEntries = cachedStock?.recipeEntries ?? [];
         if (ingRes?.data?.products) {
-          setRecipeByProductId(
-            new Map(ingRes.data.products.map((p) => [String(p._id || p.productId), p]))
-          );
+          recipeEntries = ingRes.data.products.map((p) => [String(p._id || p.productId), p]);
+          setRecipeByProductId(new Map(recipeEntries));
         }
+        setPageCache('counter_stock', { items: nextItems, recipeEntries });
       } catch (err) {
         if (!silent) {
           showError(err.message, 'Failed to Load Product Stock');
@@ -151,8 +157,8 @@ export default function CounterStockPage() {
   );
 
   useEffect(() => {
-    loadInventory();
-  }, [loadInventory]);
+    loadInventory({ silent: Boolean(cachedStock) });
+  }, [loadInventory, cachedStock]);
 
   useEffect(() => {
     if (!socket || !allowCounterProductManipulation) return undefined;
