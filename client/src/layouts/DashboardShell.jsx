@@ -120,13 +120,13 @@ export default function DashboardShell({ title, description, actions = null, chi
                   key={item.to}
                   to={item.to}
                   title={item.label}
-                  className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[13px] transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#4CBB17] text-white shadow-sm'
-                      : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#4CBB17]'
+                      ? 'text-[#4CBB17] font-semibold bg-transparent'
+                      : 'text-[#64748B] font-medium hover:text-[#4CBB17] hover:bg-gray-50/70'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                     {item.label}
                   </span>
@@ -142,10 +142,10 @@ export default function DashboardShell({ title, description, actions = null, chi
                 type="button"
                 onClick={() => setSettingsOpen((prev) => !prev)}
                 title="Settings & Controls"
-                className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-xl text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
                   settingsOpen
-                    ? 'bg-[#EAFCE2] text-[#4CBB17]'
-                    : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#4CBB17]'
+                    ? 'text-[#4CBB17] font-semibold'
+                    : 'text-[#64748B] font-medium hover:text-[#4CBB17] hover:bg-gray-50/70'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
