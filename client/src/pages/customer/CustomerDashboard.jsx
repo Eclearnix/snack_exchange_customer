@@ -82,6 +82,8 @@ export default function CustomerDashboard() {
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
   const [recipeModal, setRecipeModal] = useState(null); // { product, lines }
+  const [recipeCategory, setRecipeCategory] = useState('All');
+  const [recipeSearch, setRecipeSearch] = useState('');
   const [recipeSaving, setRecipeSaving] = useState(false);
 
   useEffect(() => {
@@ -273,12 +275,32 @@ export default function CustomerDashboard() {
         productId: p._id,
         name: p.name,
         category: p.category,
+        parentCategory: p.parentCategory,
+        sku: p.sku,
         hasRecipe: Boolean(matched?.hasRecipe),
         maxMakeableUnits: matched?.maxMakeableUnits ?? null,
         recipe: matched?.recipe || null,
       };
     });
   }, [products, ingData]);
+
+  const filteredRecipeProducts = useMemo(() => {
+    const q = recipeSearch.trim().toLowerCase();
+    return recipeProducts.filter((rp) => {
+      if (recipeCategory !== 'All') {
+        const direct = String(rp.category || '').toLowerCase() === recipeCategory.toLowerCase();
+        const parent =
+          recipeCategory.toLowerCase() === 'mrp items' &&
+          String(rp.parentCategory || '').toLowerCase() === 'mrp items';
+        if (!direct && !parent) return false;
+      }
+      if (q) {
+        const hay = `${rp.name} ${rp.category || ''} ${rp.sku || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [recipeProducts, recipeCategory, recipeSearch]);
 
   const openRecipeEditor = (rp) => {
     const existing = rp.recipe?.ingredients || [];
@@ -669,7 +691,7 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('ingredients')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'ingredients'
-                ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
+                ? 'bg-[#4CBB17] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
             }`}
           >
@@ -754,14 +776,48 @@ export default function CustomerDashboard() {
 
           {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <ChefHat className="h-4 w-4 text-[#4CBB17]" />
-              <h2 className="text-base font-bold text-[#113819]">
-                Product Recipes (Component Deduction per Unit Ordered)
-              </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center gap-2">
+                <ChefHat className="h-4 w-4 text-[#4CBB17]" />
+                <h2 className="text-base font-bold text-[#113819]">
+                  Product Recipes (Component Deduction per Unit Ordered)
+                </h2>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="h-3.5 w-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={recipeSearch}
+                  onChange={(e) => setRecipeSearch(e.target.value)}
+                  placeholder="Search product for recipe..."
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-8 pr-3 text-xs text-[#113819]"
+                />
+              </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((category) => {
+                const count =
+                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setRecipeCategory(category)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                      recipeCategory === category
+                        ? 'bg-[#4CBB17] text-white border-[#4CBB17] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                    }`}
+                  >
+                    {category} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {recipeProducts.map((rp) => (
+              {filteredRecipeProducts.map((rp) => (
                 <div
                   key={rp.productId}
                   className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3"
