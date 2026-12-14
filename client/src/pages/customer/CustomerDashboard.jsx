@@ -85,6 +85,13 @@ export default function CustomerDashboard() {
   const [recipeCategory, setRecipeCategory] = useState('All');
   const [recipeSearch, setRecipeSearch] = useState('');
   const [recipeSaving, setRecipeSaving] = useState(false);
+  const [inlineIngForm, setInlineIngForm] = useState({
+    open: false,
+    name: '',
+    unit: 'g',
+    currentStock: '1000',
+    lowStockThreshold: '150',
+  });
 
   useEffect(() => {
     if (Number.isFinite(Number(tvSyncIntervalSec)) && Number(tvSyncIntervalSec) >= 5) {
@@ -363,6 +370,50 @@ export default function CustomerDashboard() {
       await loadIngredients();
     } catch (err) {
       showError(err.message, 'Delete Failed');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleQuickCreateIngredient = async () => {
+    if (!inlineIngForm.name.trim()) return;
+    setIngBusy('inline_create');
+    try {
+      const res = await createPosIngredient({
+        name: inlineIngForm.name.trim(),
+        unit: inlineIngForm.unit,
+        currentStock: Number(inlineIngForm.currentStock || 0),
+        lowStockThreshold: Number(inlineIngForm.lowStockThreshold || 100),
+      });
+      const created = res?.data?.ingredient;
+      if (created?._id) {
+        setRecipeModal((prev) =>
+          prev
+            ? {
+                ...prev,
+                lines: [
+                  ...prev.lines,
+                  {
+                    ingredientId: String(created._id),
+                    quantityPerUnit: '',
+                    unit: created.unit || inlineIngForm.unit,
+                  },
+                ],
+              }
+            : null
+        );
+      }
+      setInlineIngForm({
+        open: false,
+        name: '',
+        unit: 'g',
+        currentStock: '1000',
+        lowStockThreshold: '150',
+      });
+      showSuccess(`Added "${created?.name || inlineIngForm.name}"`);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Ingredient Error');
     } finally {
       setIngBusy('');
     }
@@ -1344,32 +1395,41 @@ export default function CustomerDashboard() {
                 })}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
-                <button
-                  type="button"
-                  disabled={ingredients.length === 0}
-                  onClick={() =>
-                    setRecipeModal((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            lines: [
-                              ...prev.lines,
-                              {
-                                ingredientId: ingredients[0]?._id || '',
-                                quantityPerUnit: '',
-                                unit: ingredients[0]?.unit || 'g',
-                              },
-                            ],
-                          }
-                        : null
-                    )
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Ingredient Row</span>
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={ingredients.length === 0}
+                    onClick={() =>
+                      setRecipeModal((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              lines: [
+                                ...prev.lines,
+                                {
+                                  ingredientId: ingredients[0]?._id || '',
+                                  quantityPerUnit: '',
+                                  unit: ingredients[0]?.unit || 'g',
+                                },
+                              ],
+                            }
+                          : null
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Ingredient Row</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInlineIngForm((p) => ({ ...p, open: !p.open }))}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-[#113819] text-xs font-bold cursor-pointer"
+                  >
+                    {inlineIngForm.open ? 'Hide Quick Add' : '+ Quick New Ingredient'}
+                  </button>
+                </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -1381,12 +1441,62 @@ export default function CustomerDashboard() {
                   <button
                     type="submit"
                     disabled={recipeSaving}
-                    className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {recipeSaving ? 'Saving...' : 'Save Recipe'}
                   </button>
                 </div>
               </div>
+
+              {inlineIngForm.open && (
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                  <div className="col-span-2">
+                    <label className="block text-[10px] font-bold mb-1">Ingredient Name</label>
+                    <input
+                      type="text"
+                      value={inlineIngForm.name}
+                      onChange={(e) => setInlineIngForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="e.g. Chicken"
+                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold mb-1">Unit</label>
+                    <select
+                      value={inlineIngForm.unit}
+                      onChange={(e) => setInlineIngForm((p) => ({ ...p, unit: e.target.value }))}
+                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs"
+                    >
+                      {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold mb-1">Stock</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={inlineIngForm.currentStock}
+                      onChange={(e) =>
+                        setInlineIngForm((p) => ({ ...p, currentStock: e.target.value }))
+                      }
+                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={ingBusy === 'inline_create'}
+                    onClick={handleQuickCreateIngredient}
+                    className="h-8 px-3 rounded-lg bg-[#4CBB17] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    + Create &amp; Add
+                  </button>
+                </div>
+              )}
             </form>
           </div>
         </div>
