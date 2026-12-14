@@ -39,10 +39,10 @@ const VARIANT_CONFIG = {
   },
   info: {
     defaultTitle: 'Notice',
-    border: 'border-[#7CE08A]/25',
-    iconBg: 'bg-[#DCF9E2] text-[#15803D]',
+    border: 'border-[#4CBB17]/25',
+    iconBg: 'bg-[#EAFCE2] text-[#3E9E12]',
     titleColor: 'text-[#113819]',
-    barColor: 'bg-[#7CE08A]',
+    barColor: 'bg-[#4CBB17]',
     Icon: Info,
   },
 };

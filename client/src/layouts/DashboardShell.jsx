@@ -98,7 +98,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           {/* Brand */}
           <div className="h-16 px-3.5 flex items-center gap-3 border-b border-[#E5E7EB] shrink-0">
             <NavLink to="/customer/dashboard" className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-xl bg-[#7CE08A] flex items-center justify-center shrink-0 shadow-sm">
+              <div className="h-9 w-9 rounded-xl bg-[#4CBB17] flex items-center justify-center shrink-0 shadow-sm">
                 <Receipt className="h-4 w-4 text-[#113819]" />
               </div>
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap">
@@ -122,8 +122,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                   title={item.label}
                   className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#7CE08A] text-[#113819] shadow-sm'
-                      : 'text-[#113819] hover:bg-[#DCF9E2] hover:text-[#15803D]'
+                      ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
+                      : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#3E9E12]'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -144,8 +144,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                 title="Settings & Controls"
                 className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   settingsOpen
-                    ? 'bg-[#DCF9E2] text-[#15803D]'
-                    : 'text-[#113819] hover:bg-[#DCF9E2] hover:text-[#15803D]'
+                    ? 'bg-[#EAFCE2] text-[#3E9E12]'
+                    : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#3E9E12]'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -174,7 +174,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           <div
             className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap ${
               isConnected
-                ? 'bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/40'
+                ? 'bg-[#EAFCE2] text-[#3E9E12] border-[#4CBB17]/40'
                 : connectionStatus === 'offline'
                   ? 'bg-red-50 text-red-700 border-red-200'
                   : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -230,7 +230,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isConnected
-                  ? 'bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/25'
+                  ? 'bg-[#EAFCE2] text-[#3E9E12] border-[#4CBB17]/25'
                   : connectionStatus === 'offline'
                     ? 'bg-red-50 text-red-700 border-red-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -264,10 +264,10 @@ export default function DashboardShell({ title, description, actions = null, chi
             items={navItems}
             value={activeNavValue}
             onChange={handleNavChange}
-            chipColor="#DCF9E2"
-            activeColor="#7CE08A"
-            textColor="#15803D"
-            activeTextColor="#113819"
+            chipColor="#EAFCE2"
+            activeColor="#4CBB17"
+            textColor="#3E9E12"
+            activeTextColor="#FFFFFF"
             size="sm"
             gap={6}
             radius={12}
@@ -289,10 +289,10 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#DCF9E2] border border-[#E5E7EB] hover:border-[#7CE08A]/40 text-xs font-semibold text-[#113819] hover:text-[#15803D] shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EAFCE2] border border-[#E5E7EB] hover:border-[#4CBB17]/40 text-xs font-semibold text-[#113819] hover:text-[#3E9E12] shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#3E9E12]" />
               Back
             </button>
             <div>

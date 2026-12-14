@@ -26,7 +26,7 @@
 /* Left Panel (Brand / Visual Side) */
 .promoPanel {
   position: relative;
-  background: linear-gradient(145deg, #15803D 0%, #7c4dff 100%);
+  background: linear-gradient(145deg, #3E9E12 0%, #7c4dff 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -151,9 +151,9 @@
 }
 
 .backBtn:hover {
-  background-color: #DCF9E2;
+  background-color: #EAFCE2;
   border-color: rgba(109, 63, 224, 0.3);
-  color: #7CE08A;
+  color: #4CBB17;
 }
 
 .liveBadge {
@@ -222,7 +222,7 @@
 .brandExchange {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #7CE08A;
+  color: #4CBB17;
   letter-spacing: -0.02em;
 }
 
@@ -289,7 +289,7 @@
   border: 1px solid rgba(109, 63, 224, 0.22);
   padding: 10px 12px;
   font-size: 12px;
-  color: #15803D;
+  color: #3E9E12;
 }
 
 .form {
@@ -335,7 +335,7 @@
 .input:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #7CE08A;
+  border-color: #4CBB17;
   box-shadow: 0 0 0 3px rgba(109, 63, 224, 0.14);
 }
 
@@ -359,7 +359,7 @@
 }
 
 .togglePasswordBtn:focus-visible {
-  outline: 2px solid #7CE08A;
+  outline: 2px solid #4CBB17;
   outline-offset: 1px;
 }
 
@@ -384,7 +384,7 @@
 .checkbox {
   width: 15px;
   height: 15px;
-  accent-color: #7CE08A;
+  accent-color: #4CBB17;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -395,14 +395,14 @@
   padding: 0;
   font-size: 12px;
   font-weight: 600;
-  color: #7CE08A;
+  color: #4CBB17;
   text-decoration: none;
   cursor: pointer;
   transition: color 150ms ease;
 }
 
 .forgotBtn:hover {
-  color: #15803D;
+  color: #3E9E12;
   text-decoration: underline;
 }
 
@@ -412,7 +412,7 @@
   height: 42px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #7CE08A 0%, #15803D 100%);
+  background: linear-gradient(90deg, #4CBB17 0%, #3E9E12 100%);
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -497,7 +497,7 @@
 .googleBtn:focus-visible,
 .submitBtn:focus-visible,
 .forgotBtn:focus-visible {
-  outline: 2px solid #7CE08A;
+  outline: 2px solid #4CBB17;
   outline-offset: 2px;
 }
 
@@ -509,13 +509,13 @@
 }
 
 .registerLink {
-  color: #7CE08A;
+  color: #4CBB17;
   font-weight: 700;
   text-decoration: none;
 }
 
 .registerLink:hover {
-  color: #15803D;
+  color: #3E9E12;
   text-decoration: underline;
 }
 

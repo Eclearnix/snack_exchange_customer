@@ -86,7 +86,7 @@ export default function CombinedMarketChart({
             />
             <Tooltip
               content={<CombinedTooltip />}
-              cursor={{ stroke: '#7CE08A', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" />
             <ReferenceLine y={minVal} stroke="#CBD5E1" strokeDasharray="4 4" />

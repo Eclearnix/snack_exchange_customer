@@ -825,7 +825,7 @@ export default function MarketTvPage() {
               onClick={() => isDay && toggleTheme()}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                 !isDay
-                  ? 'bg-[#7CE08A] text-[#113819]'
+                  ? 'bg-[#4CBB17] text-[#113819]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
               title="Night Mode (Dark)"
@@ -875,7 +875,7 @@ export default function MarketTvPage() {
                 : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-200'
             }`}
           >
-            <QrCode className="h-3.5 w-3.5 text-[#7CE08A]" />
+            <QrCode className="h-3.5 w-3.5 text-[#4CBB17]" />
             <span className="hidden md:inline">Mobile QR</span>
           </button>
           <button
@@ -945,7 +945,7 @@ export default function MarketTvPage() {
                   onClick={() => setViewMode('pro')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                     viewMode === 'pro'
-                      ? 'bg-[#7CE08A] text-[#113819]'
+                      ? 'bg-[#4CBB17] text-[#113819]'
                       : isDay
                         ? 'text-slate-600 hover:text-slate-900'
                         : 'text-slate-300 hover:text-white'

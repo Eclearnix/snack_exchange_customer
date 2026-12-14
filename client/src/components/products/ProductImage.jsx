@@ -22,11 +22,11 @@ export default function ProductImage({
       <div
         className={`${className} ${
           isBanner
-            ? 'rounded-none bg-gradient-to-br from-[#DCF9E2] via-[#FAFAFC] to-[#B9F0C2]'
-            : 'rounded-xl bg-[#DCF9E2] border border-[#7CE08A]/20 shrink-0'
+            ? 'rounded-none bg-gradient-to-br from-[#EAFCE2] via-[#FAFAFC] to-[#D2F5C4]'
+            : 'rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 shrink-0'
         } flex items-center justify-center`}
       >
-        <CupSoda className={isBanner ? 'h-14 w-14 text-[#15803D]/70' : 'h-6 w-6 text-[#15803D]'} />
+        <CupSoda className={isBanner ? 'h-14 w-14 text-[#3E9E12]/70' : 'h-6 w-6 text-[#3E9E12]'} />
       </div>
     );
   }

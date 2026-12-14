@@ -222,7 +222,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
             <label className="block text-xs font-semibold text-[#113819] mb-1.5">
               Drink Photo
             </label>
-            <div className="relative rounded-2xl border border-dashed border-[#7CE08A]/40 bg-[#F4FCF5] overflow-hidden p-4">
+            <div className="relative rounded-2xl border border-dashed border-[#4CBB17]/40 bg-[#F4FCF5] overflow-hidden p-4">
               {previewUrl && (
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                   <img
@@ -240,7 +240,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                     {previewUrl ? (
                       <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                     ) : (
-                      <ImagePlus className="h-5 w-5 text-[#15803D]" />
+                      <ImagePlus className="h-5 w-5 text-[#3E9E12]" />
                     )}
                   </div>
                   <div>
@@ -269,7 +269,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                     type="button"
                     disabled={uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7CE08A] hover:bg-[#5CD16D] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
@@ -295,7 +295,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
               value={form.image}
               onChange={handleChange}
               placeholder="Or paste a photo web link (optional)"
-              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             />
           </div>
 
@@ -313,7 +313,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                 value={form.name}
                 onChange={handleChange}
                 placeholder="e.g. Mango Soda"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
             </div>
 
@@ -330,7 +330,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                 maxLength={50}
                 value={form.category}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
               <datalist id="counter-beverage-categories">
                 {CATEGORY_PRESETS.map((cat) => (
@@ -353,7 +353,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
               value={form.description}
               onChange={handleChange}
               placeholder="Write a short description..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             />
           </div>
 
@@ -383,7 +383,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                 step={1}
                 value={form.currentPrice}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
             </div>
 
@@ -414,7 +414,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                   required
                   value={form.initialStock}
                   onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#7CE08A]"
+                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
                 />
               </div>
 
@@ -430,7 +430,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                   required
                   value={form.lowStockThreshold}
                   onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#7CE08A]"
+                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
                 />
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
               name="status"
               value={form.status}
               onChange={handleChange}
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#7CE08A] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
             >
               <option value="active">Yes — Active on Counter</option>
               <option value="inactive">No — Hidden from Counter</option>
@@ -462,7 +462,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
             </button>

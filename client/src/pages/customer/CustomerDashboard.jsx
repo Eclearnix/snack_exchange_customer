@@ -555,7 +555,7 @@ export default function CustomerDashboard() {
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
             title="Set how often the Public TV Display syncs (5–3600 seconds)"
           >
-            <Clock className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+            <Clock className="h-3.5 w-3.5 text-[#3E9E12] shrink-0" />
             <label
               htmlFor="counter-sync-seconds"
               className="text-xs font-semibold text-[#6B7280] whitespace-nowrap"
@@ -570,14 +570,14 @@ export default function CustomerDashboard() {
               step={1}
               value={syncSecondsInput}
               onChange={(e) => setSyncSecondsInput(e.target.value)}
-              className="w-16 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
+              className="w-16 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
               aria-label="Sync time in seconds"
             />
             <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
             <button
               type="submit"
               disabled={savingSync}
-              className="px-2.5 py-1 rounded-lg bg-[#7CE08A] hover:bg-[#5CD16D] text-[#113819] text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
             >
               {savingSync ? '...' : 'Apply'}
             </button>
@@ -602,7 +602,7 @@ export default function CustomerDashboard() {
               step={1}
               value={sirenSecondsInput}
               onChange={(e) => setSirenSecondsInput(e.target.value)}
-              className="w-14 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#7CE08A] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
+              className="w-14 rounded-lg bg-[#F4FCF5] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-2 py-1 text-xs font-mono font-bold text-[#113819] text-center"
               aria-label="Siren alert duration in seconds"
             />
             <span className="text-[11px] font-semibold text-[#6B7280]">sec</span>
@@ -626,15 +626,15 @@ export default function CustomerDashboard() {
             to="/tv"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm"
           >
-            <Tv className="h-3.5 w-3.5 text-[#15803D]" />
+            <Tv className="h-3.5 w-3.5 text-[#3E9E12]" />
             Public TV Display
           </Link>
           <button
             type="button"
             onClick={() => setQrModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#DCF9E2] hover:bg-[#B9F0C2] border border-[#7CE08A]/25 text-xs font-bold text-[#15803D] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] border border-[#4CBB17]/25 text-xs font-bold text-[#3E9E12] shadow-sm cursor-pointer"
           >
-            <QrCode className="h-3.5 w-3.5 text-[#15803D]" />
+            <QrCode className="h-3.5 w-3.5 text-[#3E9E12]" />
             Live TV QR
           </button>
           <button
@@ -643,7 +643,7 @@ export default function CustomerDashboard() {
             disabled={loading}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#15803D] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#3E9E12] ${loading ? 'animate-spin' : ''}`} />
             Refresh Market
           </button>
         </div>
@@ -657,7 +657,7 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('billing')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'billing'
-                ? 'bg-[#7CE08A] text-[#113819] shadow-sm'
+                ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
             }`}
           >
@@ -669,7 +669,7 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('ingredients')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'ingredients'
-                ? 'bg-[#7CE08A] text-[#113819] shadow-sm'
+                ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
             }`}
           >
@@ -696,7 +696,7 @@ export default function CustomerDashboard() {
                 value={ingName}
                 onChange={(e) => setIngName(e.target.value)}
                 placeholder="e.g. Chicken, Diced Cheese"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               />
             </div>
             <div>
@@ -704,7 +704,7 @@ export default function CustomerDashboard() {
               <select
                 value={ingUnit}
                 onChange={(e) => setIngUnit(e.target.value)}
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               >
                 {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
                   <option key={u} value={u}>
@@ -724,7 +724,7 @@ export default function CustomerDashboard() {
                 value={ingStock}
                 onChange={(e) => setIngStock(e.target.value)}
                 placeholder="e.g. 2000"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               />
             </div>
             <div className="flex gap-2 items-end">
@@ -739,13 +739,13 @@ export default function CustomerDashboard() {
                   value={ingThreshold}
                   onChange={(e) => setIngThreshold(e.target.value)}
                   placeholder="100"
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={ingBusy === 'create'}
-                className="h-9 px-4 rounded-xl bg-[#7CE08A] hover:brightness-95 text-[#113819] text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 + Add Ingredient
               </button>
@@ -755,7 +755,7 @@ export default function CustomerDashboard() {
           {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <ChefHat className="h-4 w-4 text-[#15803D]" />
+              <ChefHat className="h-4 w-4 text-[#3E9E12]" />
               <h2 className="text-base font-bold text-[#113819]">
                 Product Recipes (Component Deduction per Unit Ordered)
               </h2>
@@ -785,7 +785,7 @@ export default function CustomerDashboard() {
                         rp.recipe.ingredients.map((line) => (
                           <div key={line.ingredientId} className="flex justify-between">
                             <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#15803D]">
+                            <span className="font-mono font-bold text-[#3E9E12]">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -796,7 +796,7 @@ export default function CustomerDashboard() {
                   <button
                     type="button"
                     onClick={() => openRecipeEditor(rp)}
-                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#7CE08A] text-white hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
+                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
                   >
                     {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
                   </button>
@@ -808,7 +808,7 @@ export default function CustomerDashboard() {
           {/* Raw Ingredients Stockroom */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#15803D]" />
+              <Layers className="h-4 w-4 text-[#3E9E12]" />
               <h2 className="text-base font-bold text-[#113819]">
                 Raw Ingredients Stockroom ({ingredients.length})
               </h2>
@@ -874,7 +874,7 @@ export default function CustomerDashboard() {
                               type="button"
                               disabled={ingBusy === `restock:${ing._id}`}
                               onClick={() => handleRestockIngredient(ing)}
-                              className="h-8 px-2.5 rounded-lg bg-[#DCF9E2] text-[#15803D] font-bold cursor-pointer"
+                              className="h-8 px-2.5 rounded-lg bg-[#EAFCE2] text-[#3E9E12] font-bold cursor-pointer"
                             >
                               + Add
                             </button>
@@ -911,7 +911,7 @@ export default function CustomerDashboard() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search item name, SKU, or category..."
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#7CE08A] focus:ring-2 focus:ring-[#7CE08A]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819] placeholder:text-gray-400"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819] placeholder:text-gray-400"
               />
             </div>
 
@@ -926,8 +926,8 @@ export default function CustomerDashboard() {
                     onClick={() => setSelectedCategory(category)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                       selectedCategory === category
-                        ? 'bg-[#7CE08A] text-[#113819] border-[#7CE08A] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#7CE08A]/40'
+                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
                     }`}
                   >
                     {category} ({count})
@@ -973,7 +973,7 @@ export default function CustomerDashboard() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[#15803D]" />
+                <Receipt className="h-4 w-4 text-[#3E9E12]" />
                 <h2 className="text-sm font-extrabold text-[#113819]">Current Snack Exchange POS Bill</h2>
               </div>
               {selectedItems.length > 0 && (
@@ -1003,14 +1003,14 @@ export default function CustomerDashboard() {
                     ? 'Delivery Customer'
                     : 'Walk-in Customer'
                 }
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               />
               <input
                 type="text"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Phone (Optional)"
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               />
             </div>
 
@@ -1056,7 +1056,7 @@ export default function CustomerDashboard() {
                             type="button"
                             disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#15803D] hover:bg-[#DCF9E2] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#3E9E12] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
@@ -1087,12 +1087,12 @@ export default function CustomerDashboard() {
                   step="1"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
-                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
                 <span className="text-sm font-extrabold text-[#113819]">Total</span>
-                <span className="text-xl font-extrabold font-mono text-[#15803D]">
+                <span className="text-xl font-extrabold font-mono text-[#3E9E12]">
                   {formatINR(grandTotal)}
                 </span>
               </div>
@@ -1112,8 +1112,8 @@ export default function CustomerDashboard() {
                     onClick={() => setFulfillmentMode(m.key)}
                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       fulfillmentMode === m.key
-                        ? 'bg-[#7CE08A] text-[#113819] border-[#7CE08A] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#7CE08A]/40'
+                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1153,7 +1153,7 @@ export default function CustomerDashboard() {
               type="button"
               disabled={selectedItems.length === 0 || submittingBill}
               onClick={handleBuyNow}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#7CE08A]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Zap className="h-4 w-4" />
               {submittingBill
@@ -1309,7 +1309,7 @@ export default function CustomerDashboard() {
                         : null
                     )
                   }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#DCF9E2] text-[#15803D] text-xs font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#3E9E12] text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Ingredient Row</span>
@@ -1325,7 +1325,7 @@ export default function CustomerDashboard() {
                   <button
                     type="submit"
                     disabled={recipeSaving}
-                    className="px-4 py-1.5 rounded-xl bg-[#7CE08A] text-[#113819] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {recipeSaving ? 'Saving...' : 'Save Recipe'}
                   </button>

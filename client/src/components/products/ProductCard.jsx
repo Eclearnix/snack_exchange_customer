@@ -23,10 +23,10 @@ export default function ProductCard({
     <div
       className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${
         qty > 0
-          ? 'border-[#7CE08A] ring-1 ring-[#7CE08A]/20'
+          ? 'border-[#4CBB17] ring-1 ring-[#4CBB17]/20'
           : isOutOfStock
           ? 'border-[#E5E7EB] opacity-75'
-          : 'border-[#E5E7EB] hover:border-[#7CE08A]/50'
+          : 'border-[#E5E7EB] hover:border-[#4CBB17]/50'
       }`}
     >
       {/* Left: Square Product Image */}
@@ -45,7 +45,7 @@ export default function ProductCard({
             {product.name}
           </h3>
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-            <span className="text-sm font-mono font-extrabold text-[#15803D]">
+            <span className="text-sm font-mono font-extrabold text-[#3E9E12]">
               {formatINR(product.currentPrice)}
             </span>
             <span
@@ -76,7 +76,7 @@ export default function ProductCard({
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="p-1 text-[#15803D] hover:text-[#15803D] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#3E9E12] hover:text-[#3E9E12] disabled:opacity-40 cursor-pointer"
               aria-label={`Increase ${product.name}`}
             >
               <Plus className="h-3 w-3" />

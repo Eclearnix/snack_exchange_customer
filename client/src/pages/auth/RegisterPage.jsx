@@ -89,7 +89,7 @@ export default function RegisterPage() {
   };
 
   const inputClass =
-    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#7CE08A] focus:ring-2 focus:ring-[#7CE08A]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
+    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
 
   return (
     <AuthLayout
@@ -178,7 +178,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#15803D] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#3E9E12] cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -207,7 +207,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirm((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#15803D] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#3E9E12] cursor-pointer"
                 aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -219,7 +219,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting || googleSubmitting}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-lg shadow-[#7CE08A]/25 transition-all cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer"
         >
           {submitting ? 'Creating Account...' : 'Register'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
@@ -244,13 +244,13 @@ export default function RegisterPage() {
 
       <p className="mt-5 text-center text-xs text-[#6B7280]">
         Already have an account?{' '}
-        <Link to="/login" className="text-[#15803D] hover:text-[#15803D] hover:underline font-bold">
+        <Link to="/login" className="text-[#3E9E12] hover:text-[#3E9E12] hover:underline font-bold">
           Login
         </Link>
       </p>
 
       <p className="mt-2 text-center text-[11.5px]">
-        <Link to="/tv" className="text-[#15803D] hover:underline font-medium">
+        <Link to="/tv" className="text-[#3E9E12] hover:underline font-medium">
           Open Public Live TV Market Board
         </Link>
       </p>

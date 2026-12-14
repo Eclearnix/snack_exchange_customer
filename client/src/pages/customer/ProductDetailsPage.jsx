@@ -200,10 +200,10 @@ export default function ProductDetailsPage() {
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h2 className="text-2xl font-extrabold text-[#113819]">{product.name}</h2>
-                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#DCF9E2] text-[#15803D]">
+                    <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[#EAFCE2] text-[#3E9E12]">
                       {product.name.slice(0, 4).toUpperCase()} / INR
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#DCF9E2] text-[#15803D] border-[#7CE08A]/25">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[#EAFCE2] text-[#3E9E12] border-[#4CBB17]/25">
                       {product.pricing?.demandState || 'NORMAL'} DEMAND
                     </span>
                   </div>
@@ -217,7 +217,7 @@ export default function ProductDetailsPage() {
               <div className="relative z-10 grid grid-cols-1 sm:grid-cols-4 gap-4 mt-6">
                 <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Tag className="h-4 w-4 text-[#15803D]" />
+                    <Tag className="h-4 w-4 text-[#3E9E12]" />
                     Category
                   </div>
                   <p className="text-sm font-bold text-[#113819] mt-1.5">{product.category}</p>
@@ -225,7 +225,7 @@ export default function ProductDetailsPage() {
 
                 <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Layers className="h-4 w-4 text-[#15803D]" />
+                    <Layers className="h-4 w-4 text-[#3E9E12]" />
                     Availability
                   </div>
                   <p
@@ -247,7 +247,7 @@ export default function ProductDetailsPage() {
 
                 <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Layers className="h-4 w-4 text-[#15803D]" />
+                    <Layers className="h-4 w-4 text-[#3E9E12]" />
                     Pricing Unit
                   </div>
                   <p className="text-sm font-bold text-[#113819] mt-1.5">Per Bottle (INR)</p>
@@ -255,7 +255,7 @@ export default function ProductDetailsPage() {
 
                 <div className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-4">
                   <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                    <Calendar className="h-4 w-4 text-[#15803D]" />
+                    <Calendar className="h-4 w-4 text-[#3E9E12]" />
                     Last Updated
                   </div>
                   <p className="text-sm font-mono font-semibold text-[#113819] mt-1.5">
@@ -269,7 +269,7 @@ export default function ProductDetailsPage() {
             <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between shadow-sm">
               <div>
                 <div className="flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-wider text-[#15803D] font-bold">
+                  <p className="text-xs uppercase tracking-wider text-[#3E9E12] font-bold">
                     Current Market Price
                   </p>
                   {direction === 'up' ? (
@@ -307,7 +307,7 @@ export default function ProductDetailsPage() {
 
                   <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#7CE08A]"
+                      className="h-full rounded-full bg-[#4CBB17]"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -357,7 +357,7 @@ export default function ProductDetailsPage() {
                   type="button"
                   disabled={isOutOfStock || buying}
                   onClick={handleBuyNow}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 px-4 py-3 text-xs font-extrabold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Zap className="h-4 w-4" />
                   {buying ? 'Generating Bill...' : isOutOfStock ? 'Unavailable' : 'BUY NOW — Generate Bill'}

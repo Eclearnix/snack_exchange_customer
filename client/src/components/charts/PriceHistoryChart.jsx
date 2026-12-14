@@ -49,7 +49,7 @@ function StockTickDot({ cx, cy, payload }) {
       ? '#16A34A'
       : payload.stepDir === 'down'
         ? '#EF4444'
-        : '#7CE08A';
+        : '#4CBB17';
   return <circle cx={cx} cy={cy} r={3.5} fill={fill} stroke="#FFFFFF" strokeWidth={1.5} />;
 }
 
@@ -87,7 +87,7 @@ export default function PriceHistoryChart({
   const isNetUp = last > first || (last === first && latestPoint.stepDir === 'up');
   const isNetDown = last < first || (last === first && latestPoint.stepDir === 'down');
 
-  const strokeColor = isNetUp ? '#16A34A' : isNetDown ? '#EF4444' : '#7CE08A';
+  const strokeColor = isNetUp ? '#16A34A' : isNetDown ? '#EF4444' : '#4CBB17';
   const gradientId = `priceGrad-${strokeColor.replace('#', '')}`;
 
   const prices = chartData.map((d) => d.price);
@@ -121,7 +121,7 @@ export default function PriceHistoryChart({
               ? 'bg-emerald-50 text-emerald-700'
               : netDelta < 0
                 ? 'bg-red-50 text-red-700'
-                : 'bg-[#DCF9E2] text-[#15803D]'
+                : 'bg-[#EAFCE2] text-[#3E9E12]'
           }`}
         >
           {netDelta > 0
@@ -157,7 +157,7 @@ export default function PriceHistoryChart({
             />
             <Tooltip
               content={<ChartTooltip />}
-              cursor={{ stroke: '#7CE08A', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <ReferenceLine y={first} stroke="#94A3B8" strokeDasharray="4 4" />
             <Area

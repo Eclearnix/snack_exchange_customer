@@ -143,14 +143,14 @@ export default function CartPage() {
 
       {items.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-2xl p-12 text-center shadow-sm">
-          <ShoppingBag className="h-10 w-10 text-[#15803D] mx-auto mb-3" />
+          <ShoppingBag className="h-10 w-10 text-[#3E9E12] mx-auto mb-3" />
           <h2 className="text-lg font-bold text-[#113819]">Your cart is empty</h2>
           <p className="text-sm text-[#6B7280] mt-1">
             Add beverages from the live market catalogue to generate an order bill.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#7CE08A]/20"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#4CBB17]/20"
           >
             Browse Beverages
             <ArrowRight className="h-4 w-4" />
@@ -228,7 +228,7 @@ export default function CartPage() {
           >
             <div className="pb-4 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-[#15803D]" />
+                <Receipt className="h-5 w-5 text-[#3E9E12]" />
                 <h2 className="text-base font-bold text-[#113819]">Bill Summary</h2>
               </div>
               <p className="text-xs text-[#6B7280] mt-1">
@@ -247,7 +247,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-[#E5E7EB]">
                 <span className="text-[#113819]">Bill Total</span>
-                <span className="font-mono text-[#15803D]">{formatINR(totalAmount)}</span>
+                <span className="font-mono text-[#3E9E12]">{formatINR(totalAmount)}</span>
               </div>
             </div>
 
@@ -261,14 +261,14 @@ export default function CartPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., Less ice / collect in 5 mins"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#7CE08A] focus:ring-2 focus:ring-[#7CE08A]/15 focus:outline-none px-3.5 py-2 text-xs text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none px-3.5 py-2 text-xs text-[#113819]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7CE08A] to-[#5CD16D] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-[#113819] shadow-lg shadow-[#7CE08A]/25 transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer"
             >
               <Receipt className="h-4 w-4" />
               {submitting ? 'Generating Bill...' : 'Confirm Order & Generate Bill'}

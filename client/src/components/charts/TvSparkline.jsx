@@ -14,7 +14,7 @@ function CustomTickDot({ cx, cy, payload }) {
       ? '#16A34A'
       : payload.stepDir === 'down'
         ? '#EF4444'
-        : '#7CE08A';
+        : '#4CBB17';
   return <circle cx={cx} cy={cy} r={3} fill={fill} stroke="#FFFFFF" strokeWidth={1.2} />;
 }
 
@@ -52,7 +52,7 @@ export default function TvSparkline({
         : 'neutral';
 
   const strokeColor =
-    trend === 'up' ? '#16A34A' : trend === 'down' ? '#EF4444' : '#7CE08A';
+    trend === 'up' ? '#16A34A' : trend === 'down' ? '#EF4444' : '#4CBB17';
   const fillId = `tvSpark-${trend}-${Math.round(first)}`;
 
   const prices = data.map((d) => d.price);
