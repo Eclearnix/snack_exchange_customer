@@ -46,7 +46,7 @@ function StockTickDot({ cx, cy, payload }) {
   if (cx === undefined || cy === undefined) return null;
   const fill =
     payload.stepDir === 'up'
-      ? '#16A34A'
+      ? '#4CBB17'
       : payload.stepDir === 'down'
         ? '#EF4444'
         : '#4CBB17';
@@ -87,7 +87,7 @@ export default function PriceHistoryChart({
   const isNetUp = last > first || (last === first && latestPoint.stepDir === 'up');
   const isNetDown = last < first || (last === first && latestPoint.stepDir === 'down');
 
-  const strokeColor = isNetUp ? '#16A34A' : isNetDown ? '#EF4444' : '#4CBB17';
+  const strokeColor = isNetUp ? '#4CBB17' : isNetDown ? '#EF4444' : '#4CBB17';
   const gradientId = `priceGrad-${strokeColor.replace('#', '')}`;
 
   const prices = chartData.map((d) => d.price);
@@ -121,7 +121,7 @@ export default function PriceHistoryChart({
               ? 'bg-emerald-50 text-emerald-700'
               : netDelta < 0
                 ? 'bg-red-50 text-red-700'
-                : 'bg-[#EAFCE2] text-[#3E9E12]'
+                : 'bg-[#EAFCE2] text-[#4CBB17]'
           }`}
         >
           {netDelta > 0
@@ -176,7 +176,7 @@ export default function PriceHistoryChart({
 
       <p className="text-[11px] text-[#6B7280] flex flex-wrap items-center gap-4">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+          <span className="h-2 w-2 rounded-full bg-[#4CBB17]" />
           Green = Price went up
         </span>
         <span className="inline-flex items-center gap-1.5">

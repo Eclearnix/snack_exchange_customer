@@ -123,7 +123,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                   className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
-                      : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#3E9E12]'
+                      : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#4CBB17]'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -144,8 +144,8 @@ export default function DashboardShell({ title, description, actions = null, chi
                 title="Settings & Controls"
                 className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   settingsOpen
-                    ? 'bg-[#EAFCE2] text-[#3E9E12]'
-                    : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#3E9E12]'
+                    ? 'bg-[#EAFCE2] text-[#4CBB17]'
+                    : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#4CBB17]'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -174,7 +174,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           <div
             className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap ${
               isConnected
-                ? 'bg-[#EAFCE2] text-[#3E9E12] border-[#4CBB17]/40'
+                ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/40'
                 : connectionStatus === 'offline'
                   ? 'bg-red-50 text-red-700 border-red-200'
                   : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -230,7 +230,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isConnected
-                  ? 'bg-[#EAFCE2] text-[#3E9E12] border-[#4CBB17]/25'
+                  ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25'
                   : connectionStatus === 'offline'
                     ? 'bg-red-50 text-red-700 border-red-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -266,7 +266,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             onChange={handleNavChange}
             chipColor="#EAFCE2"
             activeColor="#4CBB17"
-            textColor="#3E9E12"
+            textColor="#4CBB17"
             activeTextColor="#FFFFFF"
             size="sm"
             gap={6}
@@ -289,10 +289,10 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EAFCE2] border border-[#E5E7EB] hover:border-[#4CBB17]/40 text-xs font-semibold text-[#113819] hover:text-[#3E9E12] shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EAFCE2] border border-[#E5E7EB] hover:border-[#4CBB17]/40 text-xs font-semibold text-[#113819] hover:text-[#4CBB17] shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#3E9E12]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#4CBB17]" />
               Back
             </button>
             <div>

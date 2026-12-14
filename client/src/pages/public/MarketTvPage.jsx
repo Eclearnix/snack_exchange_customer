@@ -772,7 +772,7 @@ export default function MarketTvPage() {
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border text-[11px] font-bold uppercase tracking-wider ${
               isDay
                 ? 'border-emerald-500/40 bg-emerald-50 text-emerald-700'
-                : 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#22C55E]'
+                : 'border-[#4CBB17]/40 bg-[#4CBB17]/10 text-[#4CBB17]'
             }`}
           >
             <span
@@ -780,7 +780,7 @@ export default function MarketTvPage() {
                 socketConnected
                   ? isDay
                     ? 'bg-emerald-600 animate-pulse'
-                    : 'bg-[#22C55E] animate-pulse'
+                    : 'bg-[#4CBB17] animate-pulse'
                   : 'bg-amber-500'
               }`}
             />
@@ -932,7 +932,7 @@ export default function MarketTvPage() {
                   onClick={() => setViewMode('simple')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                     viewMode === 'simple'
-                      ? 'bg-[#22C55E] text-white'
+                      ? 'bg-[#4CBB17] text-white'
                       : isDay
                         ? 'text-slate-600 hover:text-slate-900'
                         : 'text-slate-300 hover:text-white'
@@ -966,7 +966,7 @@ export default function MarketTvPage() {
                   autoRotate
                     ? isDay
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                      : 'bg-emerald-500/15 border-emerald-500/40 text-[#22C55E]'
+                      : 'bg-emerald-500/15 border-emerald-500/40 text-[#4CBB17]'
                     : isDay
                       ? 'bg-white border-slate-200 text-slate-600'
                       : 'bg-slate-800 border-slate-700 text-slate-300'
@@ -1009,7 +1009,7 @@ export default function MarketTvPage() {
                             : Number(focusedProduct.delta || 0) > 0
                               ? 'text-[#EF4444]'
                               : Number(focusedProduct.delta || 0) < 0
-                                ? 'text-[#22C55E]'
+                                ? 'text-[#4CBB17]'
                                 : isDay
                                   ? 'text-slate-600'
                                   : 'text-slate-300'
@@ -1062,7 +1062,7 @@ export default function MarketTvPage() {
                       <span className={`block text-[11px] font-semibold uppercase ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
                         Sold Today
                       </span>
-                      <span className="text-2xl sm:text-3xl font-black font-mono text-[#22C55E]">
+                      <span className="text-2xl sm:text-3xl font-black font-mono text-[#4CBB17]">
                         {focusedProduct.piecesSold ?? 0}
                       </span>
                       <span className={`block text-xs mt-0.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -1215,7 +1215,7 @@ export default function MarketTvPage() {
                                   delta > 0
                                     ? isDay
                                       ? 'bg-emerald-50 text-emerald-700'
-                                      : 'bg-emerald-500/15 text-[#22C55E]'
+                                      : 'bg-emerald-500/15 text-[#4CBB17]'
                                     : delta < 0
                                       ? isDay
                                         ? 'bg-red-50 text-red-600'
@@ -1263,7 +1263,7 @@ export default function MarketTvPage() {
                       : 'bg-[#0F1928] border-slate-800'
                   }`}
                   style={{
-                    borderLeftColor: card.positive ? '#22C55E' : '#EF4444',
+                    borderLeftColor: card.positive ? '#4CBB17' : '#EF4444',
                   }}
                 >
                   <p className={`text-[11px] font-extrabold tracking-wide truncate ${isDay ? 'text-slate-900' : 'text-white'}`}>

@@ -240,7 +240,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                     {previewUrl ? (
                       <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                     ) : (
-                      <ImagePlus className="h-5 w-5 text-[#3E9E12]" />
+                      <ImagePlus className="h-5 w-5 text-[#4CBB17]" />
                     )}
                   </div>
                   <div>
@@ -269,7 +269,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                     type="button"
                     disabled={uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
@@ -462,7 +462,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
             </button>

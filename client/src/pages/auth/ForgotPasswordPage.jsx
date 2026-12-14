@@ -187,7 +187,7 @@ export default function ForgotPasswordPage() {
               <span
                 className={`text-[11px] font-semibold ${
                   isCurrent
-                    ? 'text-[#3E9E12]'
+                    ? 'text-[#4CBB17]'
                     : isCompleted
                       ? 'text-[#113819]'
                       : 'text-gray-400'
@@ -225,7 +225,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#3E9E12] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -247,7 +247,7 @@ export default function ForgotPasswordPage() {
           {devCodeHint && (
             <div className="rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 px-3.5 py-2.5 text-xs text-[#113819]">
               Local SMTP is not configured. Use verification code:{' '}
-              <span className="font-mono font-bold text-[#3E9E12] tracking-widest">
+              <span className="font-mono font-bold text-[#4CBB17] tracking-widest">
                 {devCodeHint}
               </span>
             </div>
@@ -278,7 +278,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#3E9E12] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -310,7 +310,7 @@ export default function ForgotPasswordPage() {
               type="button"
               disabled={resendCooldown > 0 || resending}
               onClick={handleResendCode}
-              className="inline-flex items-center gap-1 font-semibold text-[#3E9E12] hover:text-[#3E9E12] disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-1 font-semibold text-[#4CBB17] hover:text-[#4CBB17] disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>
@@ -399,7 +399,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#3E9E12] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -418,7 +418,7 @@ export default function ForgotPasswordPage() {
 
       <p className="text-center text-xs text-[#6B7280] mt-5">
         Remembered your password?{' '}
-        <Link to="/login" className="font-semibold text-[#3E9E12] hover:text-[#3E9E12]">
+        <Link to="/login" className="font-semibold text-[#4CBB17] hover:text-[#4CBB17]">
           Back to Login
         </Link>
       </p>

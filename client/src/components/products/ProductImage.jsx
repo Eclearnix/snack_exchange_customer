@@ -26,7 +26,7 @@ export default function ProductImage({
             : 'rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 shrink-0'
         } flex items-center justify-center`}
       >
-        <CupSoda className={isBanner ? 'h-14 w-14 text-[#3E9E12]/70' : 'h-6 w-6 text-[#3E9E12]'} />
+        <CupSoda className={isBanner ? 'h-14 w-14 text-[#4CBB17]/70' : 'h-6 w-6 text-[#4CBB17]'} />
       </div>
     );
   }

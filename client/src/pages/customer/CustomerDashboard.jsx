@@ -555,7 +555,7 @@ export default function CustomerDashboard() {
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
             title="Set how often the Public TV Display syncs (5–3600 seconds)"
           >
-            <Clock className="h-3.5 w-3.5 text-[#3E9E12] shrink-0" />
+            <Clock className="h-3.5 w-3.5 text-[#4CBB17] shrink-0" />
             <label
               htmlFor="counter-sync-seconds"
               className="text-xs font-semibold text-[#6B7280] whitespace-nowrap"
@@ -577,7 +577,7 @@ export default function CustomerDashboard() {
             <button
               type="submit"
               disabled={savingSync}
-              className="px-2.5 py-1 rounded-lg bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
             >
               {savingSync ? '...' : 'Apply'}
             </button>
@@ -626,15 +626,15 @@ export default function CustomerDashboard() {
             to="/tv"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm"
           >
-            <Tv className="h-3.5 w-3.5 text-[#3E9E12]" />
+            <Tv className="h-3.5 w-3.5 text-[#4CBB17]" />
             Public TV Display
           </Link>
           <button
             type="button"
             onClick={() => setQrModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] border border-[#4CBB17]/25 text-xs font-bold text-[#3E9E12] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] border border-[#4CBB17]/25 text-xs font-bold text-[#4CBB17] shadow-sm cursor-pointer"
           >
-            <QrCode className="h-3.5 w-3.5 text-[#3E9E12]" />
+            <QrCode className="h-3.5 w-3.5 text-[#4CBB17]" />
             Live TV QR
           </button>
           <button
@@ -643,7 +643,7 @@ export default function CustomerDashboard() {
             disabled={loading}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#3E9E12] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${loading ? 'animate-spin' : ''}`} />
             Refresh Market
           </button>
         </div>
@@ -755,7 +755,7 @@ export default function CustomerDashboard() {
           {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <ChefHat className="h-4 w-4 text-[#3E9E12]" />
+              <ChefHat className="h-4 w-4 text-[#4CBB17]" />
               <h2 className="text-base font-bold text-[#113819]">
                 Product Recipes (Component Deduction per Unit Ordered)
               </h2>
@@ -785,7 +785,7 @@ export default function CustomerDashboard() {
                         rp.recipe.ingredients.map((line) => (
                           <div key={line.ingredientId} className="flex justify-between">
                             <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#3E9E12]">
+                            <span className="font-mono font-bold text-[#4CBB17]">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -808,7 +808,7 @@ export default function CustomerDashboard() {
           {/* Raw Ingredients Stockroom */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#3E9E12]" />
+              <Layers className="h-4 w-4 text-[#4CBB17]" />
               <h2 className="text-base font-bold text-[#113819]">
                 Raw Ingredients Stockroom ({ingredients.length})
               </h2>
@@ -874,7 +874,7 @@ export default function CustomerDashboard() {
                               type="button"
                               disabled={ingBusy === `restock:${ing._id}`}
                               onClick={() => handleRestockIngredient(ing)}
-                              className="h-8 px-2.5 rounded-lg bg-[#EAFCE2] text-[#3E9E12] font-bold cursor-pointer"
+                              className="h-8 px-2.5 rounded-lg bg-[#EAFCE2] text-[#4CBB17] font-bold cursor-pointer"
                             >
                               + Add
                             </button>
@@ -973,7 +973,7 @@ export default function CustomerDashboard() {
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[#3E9E12]" />
+                <Receipt className="h-4 w-4 text-[#4CBB17]" />
                 <h2 className="text-sm font-extrabold text-[#113819]">Current Snack Exchange POS Bill</h2>
               </div>
               {selectedItems.length > 0 && (
@@ -1056,7 +1056,7 @@ export default function CustomerDashboard() {
                             type="button"
                             disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#3E9E12] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
@@ -1092,7 +1092,7 @@ export default function CustomerDashboard() {
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
                 <span className="text-sm font-extrabold text-[#113819]">Total</span>
-                <span className="text-xl font-extrabold font-mono text-[#3E9E12]">
+                <span className="text-xl font-extrabold font-mono text-[#4CBB17]">
                   {formatINR(grandTotal)}
                 </span>
               </div>
@@ -1153,7 +1153,7 @@ export default function CustomerDashboard() {
               type="button"
               disabled={selectedItems.length === 0 || submittingBill}
               onClick={handleBuyNow}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Zap className="h-4 w-4" />
               {submittingBill
@@ -1309,7 +1309,7 @@ export default function CustomerDashboard() {
                         : null
                     )
                   }
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#3E9E12] text-xs font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Ingredient Row</span>

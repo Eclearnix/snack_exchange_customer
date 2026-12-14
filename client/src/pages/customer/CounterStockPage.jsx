@@ -457,7 +457,7 @@ export default function CounterStockPage() {
         description="Shop Owner controls access to refill soda tanks."
       >
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-[#EAFCE2] text-[#3E9E12] flex items-center justify-center mx-auto mb-3">
+          <div className="h-12 w-12 rounded-2xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-extrabold text-[#113819]">Soda Stock Access Is OFF</h2>
@@ -467,7 +467,7 @@ export default function CounterStockPage() {
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold"
+            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold"
           >
             Back to Counter Billing
           </Link>
@@ -486,7 +486,7 @@ export default function CounterStockPage() {
           onClick={() => loadInventory({ silent: true })}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
         >
-          <RefreshCw className="h-3.5 w-3.5 text-[#3E9E12]" />
+          <RefreshCw className="h-3.5 w-3.5 text-[#4CBB17]" />
           <span>Refresh Stock</span>
         </button>
       }
@@ -507,7 +507,7 @@ export default function CounterStockPage() {
         </div>
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
           <p className="text-xs font-semibold text-[#6B7280]">Served</p>
-          <p className="text-2xl font-extrabold font-mono text-[#22C55E] mt-1">
+          <p className="text-2xl font-extrabold font-mono text-[#4CBB17] mt-1">
             {summary.soldLabel}
           </p>
         </div>
@@ -580,7 +580,7 @@ export default function CounterStockPage() {
                       <h3 className="text-sm font-extrabold text-[#113819] truncate">
                         {product.name}
                       </h3>
-                      <p className="text-xs font-mono font-bold text-[#3E9E12]">
+                      <p className="text-xs font-mono font-bold text-[#4CBB17]">
                         {formatINR(product.currentPrice)}
                         {isSodaTank ? ` / ${servingMl} ml` : ''}
                       </p>
@@ -592,7 +592,7 @@ export default function CounterStockPage() {
                       type="button"
                       onClick={() => openHistory(inv)}
                       title={isSodaTank ? 'Soda History' : 'Stock History'}
-                      className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#4CBB17] text-[#3E9E12] cursor-pointer"
+                      className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#4CBB17] text-[#4CBB17] cursor-pointer"
                     >
                       <History className="h-3.5 w-3.5" />
                     </button>
@@ -633,7 +633,7 @@ export default function CounterStockPage() {
                           onClick={() => handleOpenAction(inv, 'capacity')}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAFCE2]/80 border border-[#4CBB17]/20 hover:border-[#4CBB17] text-xs font-semibold text-[#113819] cursor-pointer"
                         >
-                          <Boxes className="h-3.5 w-3.5 text-[#3E9E12]" />
+                          <Boxes className="h-3.5 w-3.5 text-[#4CBB17]" />
                           <span>Limit: {tankLitres} L</span>
                         </button>
                         <button
@@ -701,7 +701,7 @@ export default function CounterStockPage() {
                           'STOCK_IN'
                         )
                       }
-                      className="h-9 px-3 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 hover:bg-[#4CBB17] text-xs font-bold text-[#3E9E12] hover:text-[#113819] transition-colors cursor-pointer disabled:opacity-45"
+                      className="h-9 px-3 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-[#113819] transition-colors cursor-pointer disabled:opacity-45"
                     >
                       + Fill
                     </button>
@@ -720,7 +720,7 @@ export default function CounterStockPage() {
                       type="button"
                       disabled={submitting || topUpServings === 0}
                       onClick={() => submitRefill(pid, product.name, topUpServings, 'STOCK_IN')}
-                      className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       <PackagePlus className="h-3.5 w-3.5" />
                       <span>Fill Tank</span>
@@ -730,7 +730,7 @@ export default function CounterStockPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => submitRefill(pid, product.name, 10, 'STOCK_IN')}
-                      className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45"
+                      className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45"
                     >
                       <PackagePlus className="h-3.5 w-3.5" />
                       <span>+10 pcs</span>
@@ -834,7 +834,7 @@ export default function CounterStockPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#3E9E12] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : ACTION_COPY[actionModal.mode].confirmLabel}
                 </button>
@@ -882,7 +882,7 @@ export default function CounterStockPage() {
                       </p>
                       <p className="text-[#6B7280]">{entry.reason || 'Tank adjustment'}</p>
                     </div>
-                    <span className="font-mono font-bold text-[#3E9E12] shrink-0">
+                    <span className="font-mono font-bold text-[#4CBB17] shrink-0">
                       {formatVolume(entry.newAvailable)}
                     </span>
                   </div>

@@ -17,7 +17,7 @@ export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2">
       {/* Left Brand Showcase Panel with Full-Background Video */}
-      <section className="relative min-h-[240px] bg-gradient-to-br from-[#3E9E12] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
+      <section className="relative min-h-[240px] bg-gradient-to-br from-[#4CBB17] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
         <ShowcaseVideo className="absolute inset-0 w-full h-full object-cover object-center z-0" />
         <div
           className="absolute inset-0 z-[1] pointer-events-none"
@@ -46,9 +46,9 @@ export default function AuthLayout({ title, subtitle, children }) {
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#EAFCE2] border border-gray-200 hover:border-[#4CBB17]/30 shadow-sm text-xs font-semibold text-[#113819] hover:text-[#3E9E12] transition-colors cursor-pointer absolute top-5 left-6"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#EAFCE2] border border-gray-200 hover:border-[#4CBB17]/30 shadow-sm text-xs font-semibold text-[#113819] hover:text-[#4CBB17] transition-colors cursor-pointer absolute top-5 left-6"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#3E9E12]" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#4CBB17]" />
           Back
         </button>
 

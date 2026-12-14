@@ -45,7 +45,7 @@ export default function ProductCard({
             {product.name}
           </h3>
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-            <span className="text-sm font-mono font-extrabold text-[#3E9E12]">
+            <span className="text-sm font-mono font-extrabold text-[#4CBB17]">
               {formatINR(product.currentPrice)}
             </span>
             <span
@@ -76,7 +76,7 @@ export default function ProductCard({
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="p-1 text-[#3E9E12] hover:text-[#3E9E12] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#4CBB17] hover:text-[#4CBB17] disabled:opacity-40 cursor-pointer"
               aria-label={`Increase ${product.name}`}
             >
               <Plus className="h-3 w-3" />

@@ -20,7 +20,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
         {/* Modal Top Bar (hidden when printing) */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#F4FCF5] print:hidden">
           <div className="flex items-center gap-2">
-            <Receipt className="h-5 w-5 text-[#3E9E12]" />
+            <Receipt className="h-5 w-5 text-[#4CBB17]" />
             <h2 className="text-base font-bold text-[#113819]">Counter Bill / Receipt</h2>
           </div>
           <button
@@ -38,7 +38,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
             {/* Shop Header */}
             <div className="text-center border-b border-dashed border-gray-300 pb-4">
               <p className="text-base font-extrabold tracking-wide text-[#113819] font-sans">
-                SNACK <span className="text-[#3E9E12]">EXCHANGE</span>
+                SNACK <span className="text-[#4CBB17]">EXCHANGE</span>
               </p>
               <p className="text-[11px] text-[#6B7280] mt-0.5">
                 Demand-Based Beverage Market • Counter POS Bill
@@ -53,7 +53,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
               </div>
               <div className="text-right">
                 <span className="text-[#6B7280]">TOKEN NO:</span>
-                <p className="font-extrabold text-[#3E9E12] text-sm">#{order.collectionCode}</p>
+                <p className="font-extrabold text-[#4CBB17] text-sm">#{order.collectionCode}</p>
               </div>
               <div>
                 <span className="text-[#6B7280]">DATE:</span>
@@ -61,7 +61,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
               </div>
               <div className="text-right">
                 <span className="text-[#6B7280]">STATUS:</span>
-                <p className="text-[#3E9E12] font-semibold">
+                <p className="text-[#4CBB17] font-semibold">
                   {STATUS_LABEL[order.orderStatus] || order.orderStatus}
                 </p>
               </div>
@@ -141,7 +141,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
               </div>
               <div className="flex justify-between text-base font-extrabold text-[#113819] pt-2 border-t border-gray-200">
                 <span>TOTAL BILL</span>
-                <span className="text-[#3E9E12]">{formatINR(order.totalAmount)}</span>
+                <span className="text-[#4CBB17]">{formatINR(order.totalAmount)}</span>
               </div>
             </div>
 
@@ -164,7 +164,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
             onClick={() => window.print()}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
           >
-            <Printer className="h-4 w-4 text-[#3E9E12]" />
+            <Printer className="h-4 w-4 text-[#4CBB17]" />
             Print / Save PDF Bill
           </button>
 
@@ -173,7 +173,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#3E9E12] hover:brightness-95 text-xs font-bold text-[#113819] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-xs font-bold text-[#113819] cursor-pointer"
           >
             Done
           </button>

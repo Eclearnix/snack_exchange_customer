@@ -24,9 +24,9 @@ const VARIANT_CONFIG = {
   success: {
     defaultTitle: 'Success',
     border: 'border-emerald-200',
-    iconBg: 'bg-emerald-50 text-[#22C55E]',
+    iconBg: 'bg-emerald-50 text-[#4CBB17]',
     titleColor: 'text-emerald-950',
-    barColor: 'bg-[#22C55E]',
+    barColor: 'bg-[#4CBB17]',
     Icon: CheckCircle2,
   },
   warning: {
@@ -40,7 +40,7 @@ const VARIANT_CONFIG = {
   info: {
     defaultTitle: 'Notice',
     border: 'border-[#4CBB17]/25',
-    iconBg: 'bg-[#EAFCE2] text-[#3E9E12]',
+    iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
     titleColor: 'text-[#113819]',
     barColor: 'bg-[#4CBB17]',
     Icon: Info,

@@ -74,7 +74,7 @@ function SimpleSingleTooltip({ active, payload, isDay = false }) {
           diff > 0
             ? isDay
               ? 'text-emerald-600'
-              : 'text-[#22C55E]'
+              : 'text-[#4CBB17]'
             : diff < 0
               ? isDay
                 ? 'text-red-600'
@@ -183,7 +183,7 @@ export function SimpleAllDrinksPriceChart({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${
               isDay
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-[#22C55E]'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-[#4CBB17]'
             }`}
           >
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export function SimpleAllDrinksPriceChart({
                       delta > 0
                         ? isDay
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-emerald-500/15 text-[#22C55E]'
+                          : 'bg-emerald-500/15 text-[#4CBB17]'
                         : delta < 0
                           ? isDay
                             ? 'bg-red-50 text-red-600'
@@ -384,7 +384,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${
                 isDay
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                  : 'bg-emerald-500/15 border-emerald-500/30 text-[#22C55E]'
+                  : 'bg-emerald-500/15 border-emerald-500/30 text-[#4CBB17]'
               }`}
             >
               <Sparkles className="h-3 w-3" />
@@ -402,7 +402,7 @@ export function SimpleSelectedDrinkCard({ product, isDay = false }) {
               delta > 0
                 ? isDay
                   ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-emerald-500/15 text-[#22C55E]'
+                  : 'bg-emerald-500/15 text-[#4CBB17]'
                 : delta < 0
                   ? isDay
                     ? 'bg-red-50 text-red-600'

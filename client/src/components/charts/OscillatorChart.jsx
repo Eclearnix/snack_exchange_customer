@@ -63,7 +63,7 @@ export default function OscillatorChart({
         <span className={`font-bold ${isDay ? 'text-slate-900' : 'text-slate-200'}`}>
           Buying Rush Meter
         </span>
-        <span className={`text-[10px] font-medium ${isDay ? 'text-emerald-600' : 'text-[#22C55E]'}`}>
+        <span className={`text-[10px] font-medium ${isDay ? 'text-emerald-600' : 'text-[#4CBB17]'}`}>
           Up = More People Buying
         </span>
       </div>
@@ -102,7 +102,7 @@ export default function OscillatorChart({
               {data.map((entry, idx) => (
                 <Cell
                   key={`mom-${idx}`}
-                  fill={entry.momentum >= 0 ? '#22C55E' : '#EF4444'}
+                  fill={entry.momentum >= 0 ? '#4CBB17' : '#EF4444'}
                   fillOpacity={0.85}
                 />
               ))}
