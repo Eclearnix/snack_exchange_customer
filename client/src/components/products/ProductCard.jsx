@@ -7,15 +7,20 @@ export default function ProductCard({
   qty = 0,
   onChangeQty,
   recipeStatus = null,
+  makeableUnits = null,
 }) {
   const pid = product._id || product.id;
-  const availableStock = Math.max(
-    0,
-    Number(product.stock?.availableStock ?? product.availableStock ?? 0)
-  );
   const isPlanetSoda =
     product.inventoryMode === 'soda_tank' ||
     String(product.category || '').trim().toLowerCase() === 'planet sodas';
+  const rawStock = Math.max(
+    0,
+    Number(product.stock?.availableStock ?? product.availableStock ?? 0)
+  );
+  const availableStock =
+    !isPlanetSoda && makeableUnits !== null && makeableUnits !== undefined
+      ? Math.max(0, Number(makeableUnits))
+      : rawStock;
   const isOutOfStock = isPlanetSoda && availableStock <= 0;
   const maxAllowed = isPlanetSoda ? availableStock : 9999;
 

@@ -257,12 +257,12 @@ export default function CustomerDashboard() {
 
   const ingredients = ingData?.ingredients || [];
 
-  const recipeStatusByProductId = useMemo(() => {
+  const makeableUnitsByProductId = useMemo(() => {
     const map = new Map();
     for (const p of ingData?.products || []) {
       const pid = String(p._id || p.productId || '');
       if (pid && p.hasRecipe) {
-        map.set(pid, p.ingredientStockStatus || 'in_stock');
+        map.set(pid, p.maxMakeableUnits ?? 0);
       }
     }
     return map;
@@ -1105,7 +1105,12 @@ export default function CustomerDashboard() {
                   product={product}
                   qty={quantities[product._id] || 0}
                   onChangeQty={handleQtyChange}
-                  recipeStatus={recipeStatusByProductId.get(String(product._id)) || null}
+                  recipeStatus={
+                    ingData?.products?.find(
+                      (p) => String(p._id || p.productId) === String(product._id)
+                    )?.ingredientStockStatus || null
+                  }
+                  makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
                 />
               ))}
             </div>
