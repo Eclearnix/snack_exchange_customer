@@ -3,8 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Banknote,
   BellRing,
+  ChefHat,
   Clock,
   CreditCard,
+  PackageCheck,
+  Plus,
   QrCode,
   Receipt,
   RefreshCw,
@@ -24,7 +27,12 @@ import LiveTvQrModal from '../../components/common/LiveTvQrModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
+  createPosIngredient,
+  deletePosIngredient,
+  getPosIngredientsOverview,
   getProducts,
+  savePosProductRecipe,
+  updatePosIngredient,
   updateSirenAlertDuration,
   updateTvSyncInterval,
 } from '../../services/product.service';
@@ -62,6 +70,19 @@ export default function CustomerDashboard() {
   );
   const [savingSirenTime, setSavingSirenTime] = useState(false);
 
+  // Ingredients & Recipes state (two-way synced with Shop Owner SE POS)
+  const [posTab, setPosTab] = useState('billing');
+  const [ingData, setIngData] = useState({ ingredients: [], products: [] });
+  const [ingName, setIngName] = useState('');
+  const [ingUnit, setIngUnit] = useState('g');
+  const [ingStock, setIngStock] = useState('');
+  const [ingThreshold, setIngThreshold] = useState('100');
+  const [ingBusy, setIngBusy] = useState('');
+  const [restockDrafts, setRestockDrafts] = useState({});
+  const [recipeProductId, setRecipeProductId] = useState('');
+  const [recipeRows, setRecipeRows] = useState([]);
+  const [recipeSaving, setRecipeSaving] = useState(false);
+
   useEffect(() => {
     if (Number.isFinite(Number(tvSyncIntervalSec)) && Number(tvSyncIntervalSec) >= 5) {
       setSyncSecondsInput(String(tvSyncIntervalSec));
@@ -74,12 +95,23 @@ export default function CustomerDashboard() {
     }
   }, [sirenAlertDurationSec]);
 
+  const loadIngredients = useCallback(async () => {
+    try {
+      const res = await getPosIngredientsOverview();
+      if (res?.data) {
+        setIngData(res.data);
+      }
+    } catch {
+      // Ignore if ingredients endpoint temporarily unavailable
+    }
+  }, []);
+
   const fetchCatalogue = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
       setLoading(true);
     }
     try {
-      const prodRes = await getProducts();
+      const [prodRes] = await Promise.all([getProducts(), loadIngredients()]);
       setProducts(prodRes.data.products || []);
     } catch (err) {
       if (!silent) {
@@ -90,7 +122,7 @@ export default function CustomerDashboard() {
         setLoading(false);
       }
     }
-  }, [showError]);
+  }, [showError, loadIngredients]);
 
   useEffect(() => {
     fetchCatalogue();
@@ -183,11 +215,22 @@ export default function CustomerDashboard() {
       fetchCatalogue({ silent: true });
     };
 
+    const handleLocalInventorySync = () => {
+      loadIngredients();
+    };
+
+    const handleProductsSync = () => {
+      fetchCatalogue({ silent: true });
+    };
+
     socket.on('priceUpdated', handlePriceUpdated);
     socket.on('priceBreakTriggered', handlePriceBreak);
     socket.on('inventoryUpdated', handleInventoryUpdated);
     socket.on('demandUpdated', handleDemandUpdated);
     socket.on('shopDataReset', handleReset);
+    socket.on('localInventoryUpdated', handleLocalInventorySync);
+    socket.on('localInventoryAlert', handleLocalInventorySync);
+    socket.on('productsUpdated', handleProductsSync);
 
     return () => {
       socket.off('priceUpdated', handlePriceUpdated);
@@ -195,8 +238,118 @@ export default function CustomerDashboard() {
       socket.off('inventoryUpdated', handleInventoryUpdated);
       socket.off('demandUpdated', handleDemandUpdated);
       socket.off('shopDataReset', handleReset);
+      socket.off('localInventoryUpdated', handleLocalInventorySync);
+      socket.off('localInventoryAlert', handleLocalInventorySync);
+      socket.off('productsUpdated', handleProductsSync);
     };
-  }, [socket, showInfo, fetchCatalogue]);
+  }, [socket, showInfo, fetchCatalogue, loadIngredients]);
+
+  const ingredients = ingData?.ingredients || [];
+
+  const recipeStatusByProductId = useMemo(() => {
+    const map = new Map();
+    for (const p of ingData?.products || []) {
+      const pid = String(p._id || p.productId || '');
+      if (pid && p.hasRecipe) {
+        map.set(pid, p.ingredientStockStatus || 'in_stock');
+      }
+    }
+    return map;
+  }, [ingData]);
+
+  useEffect(() => {
+    if (!recipeProductId) {
+      setRecipeRows([]);
+      return;
+    }
+    const matched = (ingData?.products || []).find(
+      (p) => String(p._id || p.productId) === String(recipeProductId)
+    );
+    const existing = matched?.recipe?.ingredients || [];
+    setRecipeRows(
+      existing.map((r) => ({
+        ingredientId: String(r.ingredientId),
+        quantityPerUnit: String(r.quantityPerUnit),
+        unit: r.unit || 'g',
+      }))
+    );
+  }, [recipeProductId, ingData]);
+
+  const handleCreateIngredient = async (e) => {
+    e.preventDefault();
+    if (!ingName.trim()) return;
+    setIngBusy('create');
+    try {
+      await createPosIngredient({
+        name: ingName.trim(),
+        unit: ingUnit,
+        currentStock: Number(ingStock || 0),
+        lowStockThreshold: Number(ingThreshold || 100),
+      });
+      setIngName('');
+      setIngStock('');
+      showSuccess('Ingredient added & synced with Shop Owner POS.');
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Ingredient Error');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleRestockIngredient = async (ing) => {
+    const amount = Number(restockDrafts[ing._id] || 0);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    setIngBusy(`restock:${ing._id}`);
+    try {
+      await updatePosIngredient(ing._id, {
+        restockAmount: amount,
+        note: 'Counter POS restock',
+      });
+      setRestockDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      showSuccess(`Restocked ${ing.name} (+${amount} ${ing.unit}).`);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Restock Failed');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleDeleteIngredient = async (ing) => {
+    setIngBusy(`delete:${ing._id}`);
+    try {
+      await deletePosIngredient(ing._id);
+      showSuccess(`Removed ${ing.name}.`);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Delete Failed');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleSaveRecipe = async (e) => {
+    e.preventDefault();
+    if (!recipeProductId) return;
+    const cleanRows = recipeRows
+      .filter((r) => r.ingredientId && Number(r.quantityPerUnit) > 0)
+      .map((r) => ({
+        ingredientId: r.ingredientId,
+        quantityPerUnit: Number(r.quantityPerUnit),
+        unit: r.unit,
+      }));
+    setRecipeSaving(true);
+    try {
+      await savePosProductRecipe(recipeProductId, { ingredients: cleanRows });
+      showSuccess('Product recipe saved & synced with Shop Owner POS.');
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Recipe Save Failed');
+    } finally {
+      setRecipeSaving(false);
+    }
+  };
 
   const handleQtyChange = useCallback((productId, nextQty) => {
     setQuantities((prev) => {
@@ -478,7 +631,296 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {/* SE POS 2-Column Layout: Catalog Left (2 cols) + Current Bill Right (1 col) */}
+      {/* Top Tab Switcher (Identical to Shop Owner Snack Exchange POS) */}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-2xl bg-white border border-[#E5E7EB] p-1 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setPosTab('billing')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              posTab === 'billing'
+                ? 'bg-[#7CE08A] text-[#113819] shadow-sm'
+                : 'text-[#6B7280] hover:text-[#113819]'
+            }`}
+          >
+            <PackageCheck className="h-3.5 w-3.5" />
+            <span>POS Billing &amp; Catalog</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPosTab('ingredients')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              posTab === 'ingredients'
+                ? 'bg-[#7CE08A] text-[#113819] shadow-sm'
+                : 'text-[#6B7280] hover:text-[#113819]'
+            }`}
+          >
+            <ChefHat className="h-3.5 w-3.5" />
+            <span>Ingredients &amp; Recipes ({ingredients.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {posTab === 'ingredients' ? (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+          {/* Left 2 cols: Add Ingredient + Ingredient Stock Table */}
+          <div className="xl:col-span-2 space-y-5">
+            <form
+              onSubmit={handleCreateIngredient}
+              className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4"
+            >
+              <div className="flex items-center gap-2">
+                <ChefHat className="h-4 w-4 text-[#15803D]" />
+                <h2 className="text-sm font-extrabold text-[#113819]">Add Ingredient</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={ingName}
+                  onChange={(e) => setIngName(e.target.value)}
+                  placeholder="Ingredient name (e.g. Cheese)"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                />
+                <select
+                  value={ingUnit}
+                  onChange={(e) => setIngUnit(e.target.value)}
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                >
+                  {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={ingStock}
+                  onChange={(e) => setIngStock(e.target.value)}
+                  placeholder="Opening stock"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={ingThreshold}
+                    onChange={(e) => setIngThreshold(e.target.value)}
+                    placeholder="Low alert"
+                    className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={ingBusy === 'create'}
+                    className="h-9 px-4 rounded-xl bg-[#7CE08A] hover:brightness-95 text-[#113819] text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                  >
+                    + Add
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
+              <h2 className="text-sm font-extrabold text-[#113819] mb-3">
+                Ingredients Stock ({ingredients.length})
+              </h2>
+              {ingredients.length === 0 ? (
+                <p className="text-xs text-[#6B7280] py-6 text-center">
+                  No ingredients added yet. Add ingredients above to track kitchen stock.
+                </p>
+              ) : (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E5E7EB] text-left text-[11px] uppercase text-[#6B7280]">
+                      <th className="py-2 pr-3">Ingredient</th>
+                      <th className="py-2 px-3">Stock</th>
+                      <th className="py-2 px-3">Status</th>
+                      <th className="py-2 px-3">Restock</th>
+                      <th className="py-2 pl-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F3F4F6]">
+                    {ingredients.map((ing) => {
+                      const status =
+                        ing.stockStatus ||
+                        (ing.currentStock <= 0
+                          ? 'out_of_stock'
+                          : ing.currentStock <= ing.lowStockThreshold
+                            ? 'low_stock'
+                            : 'in_stock');
+                      return (
+                        <tr key={ing._id}>
+                          <td className="py-2.5 pr-3 font-bold text-[#113819]">{ing.name}</td>
+                          <td className="py-2.5 px-3 font-mono font-bold text-[#113819]">
+                            {ing.currentStock} {ing.unit}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                status === 'out_of_stock'
+                                  ? 'bg-red-50 text-[#EF4444] border-red-200'
+                                  : status === 'low_stock'
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}
+                            >
+                              {status === 'out_of_stock'
+                                ? 'Out'
+                                : status === 'low_stock'
+                                  ? 'Low'
+                                  : 'In Stock'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                value={restockDrafts[ing._id] ?? ''}
+                                onChange={(e) =>
+                                  setRestockDrafts((prev) => ({
+                                    ...prev,
+                                    [ing._id]: e.target.value,
+                                  }))
+                                }
+                                placeholder={`+ ${ing.unit}`}
+                                className="w-20 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
+                              />
+                              <button
+                                type="button"
+                                disabled={ingBusy === `restock:${ing._id}`}
+                                onClick={() => handleRestockIngredient(ing)}
+                                className="h-8 px-2.5 rounded-lg bg-[#DCF9E2] text-[#15803D] font-bold cursor-pointer"
+                              >
+                                + Add
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-2.5 pl-3 text-right">
+                            <button
+                              type="button"
+                              disabled={ingBusy === `delete:${ing._id}`}
+                              onClick={() => handleDeleteIngredient(ing)}
+                              className="h-8 px-2 rounded-lg border border-red-200 text-[#EF4444] hover:bg-red-50 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+
+          {/* Right 1 col: Product Recipe Builder */}
+          <form
+            onSubmit={handleSaveRecipe}
+            className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4"
+          >
+            <h2 className="text-sm font-extrabold text-[#113819]">Product Recipe Ingredients</h2>
+            <select
+              value={recipeProductId}
+              onChange={(e) => setRecipeProductId(e.target.value)}
+              className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#7CE08A] focus:outline-none"
+            >
+              <option value="">Select a product to edit recipe...</option>
+              {products.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            {recipeProductId && (
+              <>
+                <div className="space-y-2">
+                  {recipeRows.map((row, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <select
+                        value={row.ingredientId}
+                        onChange={(e) => {
+                          const next = [...recipeRows];
+                          const chosen = ingredients.find(
+                            (i) => String(i._id) === String(e.target.value)
+                          );
+                          next[idx] = {
+                            ...next[idx],
+                            ingredientId: e.target.value,
+                            unit: chosen?.unit || next[idx].unit,
+                          };
+                          setRecipeRows(next);
+                        }}
+                        className="flex-1 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs"
+                      >
+                        <option value="">Ingredient...</option>
+                        {ingredients.map((i) => (
+                          <option key={i._id} value={i._id}>
+                            {i.name} ({i.unit})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        min="0.01"
+                        step="any"
+                        value={row.quantityPerUnit}
+                        onChange={(e) => {
+                          const next = [...recipeRows];
+                          next[idx] = { ...next[idx], quantityPerUnit: e.target.value };
+                          setRecipeRows(next);
+                        }}
+                        placeholder="Qty"
+                        className="w-16 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
+                      />
+                      <span className="text-[11px] font-mono text-[#6B7280] w-7">{row.unit}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRecipeRows(recipeRows.filter((_, rIdx) => rIdx !== idx))
+                        }
+                        className="p-1.5 text-[#EF4444] hover:bg-red-50 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRecipeRows([
+                        ...recipeRows,
+                        { ingredientId: '', quantityPerUnit: '', unit: 'g' },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#DCF9E2] text-[#15803D] text-xs font-bold cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Ingredient
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={recipeSaving}
+                    className="px-4 py-1.5 rounded-xl bg-[#7CE08A] text-[#113819] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  >
+                    {recipeSaving ? 'Saving...' : 'Save Recipe'}
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        </div>
+      ) : (
+      /* SE POS 2-Column Layout: Catalog Left (2 cols) + Current Bill Right (1 col) */
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* Left: Search, Categories & Compact Split Product Cards */}
         <div className="xl:col-span-2 space-y-4">
@@ -540,6 +982,7 @@ export default function CustomerDashboard() {
                   product={product}
                   qty={quantities[product._id] || 0}
                   onChangeQty={handleQtyChange}
+                  recipeStatus={recipeStatusByProductId.get(String(product._id)) || null}
                 />
               ))}
             </div>
@@ -552,7 +995,7 @@ export default function CustomerDashboard() {
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
                 <Receipt className="h-4 w-4 text-[#15803D]" />
-                <h2 className="text-sm font-extrabold text-[#113819]">Current Counter POS Bill</h2>
+                <h2 className="text-sm font-extrabold text-[#113819]">Current Snack Exchange POS Bill</h2>
               </div>
               {selectedItems.length > 0 && (
                 <button
@@ -741,6 +1184,7 @@ export default function CustomerDashboard() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Instant Counter Bill Modal */}
       <OrderReceiptModal

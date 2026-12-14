@@ -2,7 +2,12 @@ import { Minus, Plus } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { formatINR } from '../../utils/currency';
 
-export default function ProductCard({ product, qty = 0, onChangeQty }) {
+export default function ProductCard({
+  product,
+  qty = 0,
+  onChangeQty,
+  recipeStatus = null,
+}) {
   const pid = product._id || product.id;
   const availableStock = Math.max(
     0,
@@ -78,11 +83,19 @@ export default function ProductCard({ product, qty = 0, onChangeQty }) {
             </button>
           </div>
 
-          {qty > 0 && (
+          {qty > 0 ? (
             <span className="text-[11px] font-bold text-[#113819] font-mono tabular-nums">
               {formatINR(qty * Number(product.currentPrice || 0))}
             </span>
-          )}
+          ) : recipeStatus === 'out_of_stock' ? (
+            <span className="px-1.5 py-0.5 rounded bg-red-50 text-[#EF4444] text-[9px] font-bold">
+              Ing. Out
+            </span>
+          ) : recipeStatus === 'low_stock' ? (
+            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold">
+              Ing. Low
+            </span>
+          ) : null}
         </div>
       </div>
     </div>

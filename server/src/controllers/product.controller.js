@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as productService from '../services/product.service.js';
 import { getShopSettings } from '../services/shopSetting.service.js';
+import { emitProductsUpdated } from '../sockets/socket.js';
 import { ApiError } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -82,6 +83,7 @@ export const getProductById = async (req, res, next) => {
 export const createOwnerProduct = async (req, res, next) => {
   try {
     const product = await productService.createProduct(req.body);
+    emitProductsUpdated({ action: 'created', productId: product?._id });
     return sendSuccess(res, {
       statusCode: 201,
       message: 'Product created successfully',
@@ -98,6 +100,7 @@ export const createOwnerProduct = async (req, res, next) => {
 export const updateOwnerProduct = async (req, res, next) => {
   try {
     const product = await productService.updateProduct(req.params.id, req.body);
+    emitProductsUpdated({ action: 'updated', productId: product?._id });
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Product updated successfully',
@@ -114,6 +117,7 @@ export const updateOwnerProduct = async (req, res, next) => {
 export const deleteOwnerProduct = async (req, res, next) => {
   try {
     const product = await productService.deactivateProduct(req.params.id);
+    emitProductsUpdated({ action: 'deleted', productId: product?._id });
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Product deactivated successfully',

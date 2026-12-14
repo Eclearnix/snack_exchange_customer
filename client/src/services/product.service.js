@@ -55,3 +55,23 @@ export const getManageableInventory = () => {
 export const getCounterProductInventory = (productId) => {
   return api.get(`/owner/inventory/${productId}`);
 };
+
+export const getPosIngredientsOverview = () => {
+  return api.get('/owner/local-inventory');
+};
+
+export const createPosIngredient = (payload) => {
+  return api.post('/owner/local-inventory/ingredients', payload);
+};
+
+export const updatePosIngredient = (ingredientId, payload) => {
+  return api.patch(`/owner/local-inventory/ingredients/${ingredientId}`, payload);
+};
+
+export const deletePosIngredient = (ingredientId) => {
+  return api.delete(`/owner/local-inventory/ingredients/${ingredientId}`);
+};
+
+export const savePosProductRecipe = (productId, payload) => {
+  return api.put(`/owner/local-inventory/products/${productId}/recipe`, payload);
+};

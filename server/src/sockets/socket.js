@@ -222,16 +222,35 @@ export const emitShopDataReset = (payload = {}) => {
 
 export const emitLocalInventoryUpdated = (payload = {}) => {
   if (!ioInstance) return;
-  ioInstance.to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN]).emit('localInventoryUpdated', {
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  });
+  ioInstance
+    .to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN, SOCKET_ROOMS.CUSTOMERS])
+    .emit('localInventoryUpdated', {
+      ...payload,
+      updatedAt: new Date().toISOString(),
+    });
 };
 
 export const emitLocalInventoryAlert = (payload = {}) => {
   if (!ioInstance) return;
-  ioInstance.to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN]).emit('localInventoryAlert', {
-    ...payload,
-    alertedAt: new Date().toISOString(),
-  });
+  ioInstance
+    .to([SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN, SOCKET_ROOMS.CUSTOMERS])
+    .emit('localInventoryAlert', {
+      ...payload,
+      alertedAt: new Date().toISOString(),
+    });
+};
+
+export const emitProductsUpdated = (payload = {}) => {
+  if (!ioInstance) return;
+  ioInstance
+    .to([
+      SOCKET_ROOMS.PUBLIC_MARKET,
+      SOCKET_ROOMS.CUSTOMERS,
+      SOCKET_ROOMS.OWNER,
+      SOCKET_ROOMS.ADMIN,
+    ])
+    .emit('productsUpdated', {
+      ...payload,
+      updatedAt: new Date().toISOString(),
+    });
 };

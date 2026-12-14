@@ -14,6 +14,7 @@ import {
   authorizeRoles,
   requirePrimaryOwner,
 } from '../middleware/auth.middleware.js';
+import { ApiError } from '../utils/ApiError.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import { INGREDIENT_UNITS } from '../models/Ingredient.js';
 
@@ -53,22 +54,29 @@ const recipeSchema = z.object({
     .default([]),
 });
 
-router.use(authenticate, authorizeRoles('owner', 'admin'));
+const requirePosEditor = (req, _res, next) => {
+  if (req.user?.role === 'customer' || req.user?.role === 'admin' || req.user?.isPrimaryOwner) {
+    return next();
+  }
+  return next(new ApiError(403, 'View-only owner helpers cannot modify ingredients or recipes.'));
+};
+
+router.use(authenticate, authorizeRoles('customer', 'owner', 'admin'));
 
 router.get('/', getLocalInventoryOverview);
 router.post('/copy-from-zoho', requirePrimaryOwner, copyFromZoho);
-router.post('/ingredients', requirePrimaryOwner, validateBody(createIngredientSchema), createIngredient);
+router.post('/ingredients', requirePosEditor, validateBody(createIngredientSchema), createIngredient);
 router.get('/ingredients/:ingredientId/history', getIngredientHistory);
 router.patch(
   '/ingredients/:ingredientId',
-  requirePrimaryOwner,
+  requirePosEditor,
   validateBody(updateIngredientSchema),
   updateIngredient
 );
-router.delete('/ingredients/:ingredientId', requirePrimaryOwner, deleteIngredient);
+router.delete('/ingredients/:ingredientId', requirePosEditor, deleteIngredient);
 router.put(
   '/products/:productId/recipe',
-  requirePrimaryOwner,
+  requirePosEditor,
   validateBody(recipeSchema),
   saveProductRecipe
 );

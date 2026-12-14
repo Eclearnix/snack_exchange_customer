@@ -41,7 +41,7 @@ export default function SnackExchangeLogo({ showTagline = false }) {
       <div className="leading-tight">
         <div className="flex items-baseline gap-1 text-base font-extrabold tracking-tight">
           <span className="text-[#113819]">Snack</span>
-          <span className="text-[#15803D]">Exchange</span>
+          <span className="text-[#15803D]">Exchange POS</span>
         </div>
         {showTagline && (
           <p className="text-[11px] font-semibold text-[#6B7280]">
