@@ -89,6 +89,7 @@ export default function CustomerDashboard() {
     open: false,
     name: '',
     unit: 'g',
+    quantityPerUnit: '',
     currentStock: '1000',
     lowStockThreshold: '150',
   });
@@ -395,7 +396,7 @@ export default function CustomerDashboard() {
                   ...prev.lines,
                   {
                     ingredientId: String(created._id),
-                    quantityPerUnit: '',
+                    quantityPerUnit: inlineIngForm.quantityPerUnit || '',
                     unit: created.unit || inlineIngForm.unit,
                   },
                 ],
@@ -407,6 +408,7 @@ export default function CustomerDashboard() {
         open: false,
         name: '',
         unit: 'g',
+        quantityPerUnit: '',
         currentStock: '1000',
         lowStockThreshold: '150',
       });
@@ -1449,7 +1451,7 @@ export default function CustomerDashboard() {
               </div>
 
               {inlineIngForm.open && (
-                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3 grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
                   <div className="col-span-2">
                     <label className="block text-[10px] font-bold mb-1">Ingredient Name</label>
                     <input
@@ -1473,6 +1475,20 @@ export default function CustomerDashboard() {
                         </option>
                       ))}
                     </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold mb-1">Qty</label>
+                    <input
+                      type="number"
+                      min="0.001"
+                      step="any"
+                      value={inlineIngForm.quantityPerUnit}
+                      onChange={(e) =>
+                        setInlineIngForm((p) => ({ ...p, quantityPerUnit: e.target.value }))
+                      }
+                      placeholder="e.g. 150"
+                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
+                    />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold mb-1">Stock</label>
