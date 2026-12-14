@@ -21,12 +21,24 @@
   display: grid;
   grid-template-columns: 50% 50%;
   overflow: hidden;
+  transition: grid-template-columns 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.loginCardIntro {
+  grid-template-columns: 100% 0%;
+}
+
+.loginCardIntro .formPanel {
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* Left Panel (Brand / Visual Side) */
 .promoPanel {
   position: relative;
-  background: linear-gradient(145deg, #4CBB17 0%, #3E9E12 100%);
+  background: #000000;
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -79,10 +91,10 @@
   inset: 0;
   z-index: 1;
   background: linear-gradient(
-    155deg,
-    rgba(62, 158, 18, 0.72) 0%,
-    rgba(76, 187, 23, 0.38) 52%,
-    rgba(17, 56, 25, 0.45) 100%
+    180deg,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.04) 45%,
+    rgba(0, 0, 0, 0.16) 100%
   );
   pointer-events: none;
 }

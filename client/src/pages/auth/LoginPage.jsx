@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -56,6 +56,12 @@ export default function LoginPage() {
   const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const [showLoginForm, setShowLoginForm] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowLoginForm(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) || '';
   const initialEmail = location.state?.resetEmail || savedEmail;
@@ -131,7 +137,7 @@ export default function LoginPage() {
 
   return (
     <div className={styles.pageWrapper}>
-      <div className={styles.loginCard}>
+      <div className={`${styles.loginCard} ${showLoginForm ? '' : styles.loginCardIntro}`}>
         {/* Left Panel: Full-Background Video Visual Side */}
         <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
           <div className={styles.showcaseWrap}>
