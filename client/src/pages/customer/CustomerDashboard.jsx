@@ -869,6 +869,12 @@ export default function CustomerDashboard() {
               })}
             </div>
 
+            {ingredients.length === 0 && (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800">
+                Inventory has no ingredients yet. Please add ingredients above first — recipes can only be set using ingredients available in your inventory.
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredRecipeProducts.map((rp) => (
                 <div
@@ -904,8 +910,14 @@ export default function CustomerDashboard() {
                   </div>
                   <button
                     type="button"
+                    disabled={ingredients.length === 0 && !rp.hasRecipe}
+                    title={
+                      ingredients.length === 0 && !rp.hasRecipe
+                        ? 'Add ingredients to inventory first'
+                        : 'Set recipe from inventory ingredients'
+                    }
                     onClick={() => openRecipeEditor(rp)}
-                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
+                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
                   </button>
@@ -1398,40 +1410,31 @@ export default function CustomerDashboard() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={ingredients.length === 0}
-                    onClick={() =>
-                      setRecipeModal((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              lines: [
-                                ...prev.lines,
-                                {
-                                  ingredientId: ingredients[0]?._id || '',
-                                  quantityPerUnit: '',
-                                  unit: ingredients[0]?.unit || 'g',
-                                },
-                              ],
-                            }
-                          : null
-                      )
-                    }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add Ingredient Row</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInlineIngForm((p) => ({ ...p, open: !p.open }))}
-                    className="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-[#113819] text-xs font-bold cursor-pointer"
-                  >
-                    {inlineIngForm.open ? 'Hide Quick Add' : '+ Quick New Ingredient'}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={ingredients.length === 0}
+                  onClick={() =>
+                    setRecipeModal((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            lines: [
+                              ...prev.lines,
+                              {
+                                ingredientId: ingredients[0]?._id || '',
+                                quantityPerUnit: '',
+                                unit: ingredients[0]?.unit || 'g',
+                              },
+                            ],
+                          }
+                        : null
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Ingredient Row</span>
+                </button>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -1449,70 +1452,6 @@ export default function CustomerDashboard() {
                   </button>
                 </div>
               </div>
-
-              {inlineIngForm.open && (
-                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3 grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-                  <div className="col-span-2">
-                    <label className="block text-[10px] font-bold mb-1">Ingredient Name</label>
-                    <input
-                      type="text"
-                      value={inlineIngForm.name}
-                      onChange={(e) => setInlineIngForm((p) => ({ ...p, name: e.target.value }))}
-                      placeholder="e.g. Chicken"
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold mb-1">Unit</label>
-                    <select
-                      value={inlineIngForm.unit}
-                      onChange={(e) => setInlineIngForm((p) => ({ ...p, unit: e.target.value }))}
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs"
-                    >
-                      {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
-                        <option key={u} value={u}>
-                          {u}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold mb-1">Qty</label>
-                    <input
-                      type="number"
-                      min="0.001"
-                      step="any"
-                      value={inlineIngForm.quantityPerUnit}
-                      onChange={(e) =>
-                        setInlineIngForm((p) => ({ ...p, quantityPerUnit: e.target.value }))
-                      }
-                      placeholder="e.g. 150"
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold mb-1">Stock</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      value={inlineIngForm.currentStock}
-                      onChange={(e) =>
-                        setInlineIngForm((p) => ({ ...p, currentStock: e.target.value }))
-                      }
-                      className="w-full h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={ingBusy === 'inline_create'}
-                    onClick={handleQuickCreateIngredient}
-                    className="h-8 px-3 rounded-lg bg-[#4CBB17] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
-                  >
-                    + Create &amp; Add
-                  </button>
-                </div>
-              )}
             </form>
           </div>
         </div>
