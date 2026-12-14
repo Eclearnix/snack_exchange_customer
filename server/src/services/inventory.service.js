@@ -84,15 +84,39 @@ export const ensureInventoryForProduct = async (productId, session = null) => {
  * Retrieve all inventories with product details, summary KPIs, and low-stock alerts.
  */
 export const getOwnerInventorySummary = async () => {
-  const products = await Product.find({}).sort({ createdAt: 1 });
-  await Promise.all(products.map((product) => ensureInventoryForProduct(product._id)));
+  const [products, existingInventories] = await Promise.all([
+    Product.find({}).select('_id').sort({ createdAt: 1 }).lean(),
+    Inventory.find({}).select('productId').lean(),
+  ]);
+
+  const existingIds = new Set(existingInventories.map((inv) => String(inv.productId)));
+  const missingDocs = products
+    .filter((product) => !existingIds.has(String(product._id)))
+    .map((product) => ({
+      productId: product._id,
+      totalStock: 0,
+      availableStock: 0,
+      reservedStock: 0,
+      soldStock: 0,
+      damagedStock: 0,
+      expiredStock: 0,
+      lowStockThreshold: 10,
+      servingSizeMl: DEFAULT_SERVING_ML,
+      tankCapacityLitres: DEFAULT_TANK_LITRES,
+    }));
+
+  if (missingDocs.length > 0) {
+    await Inventory.insertMany(missingDocs, { ordered: false }).catch(() => {});
+  }
 
   const inventories = await Inventory.find({})
+    .select('-movementHistory')
     .populate(
       'productId',
       'name category parentCategory pricingMode inventoryMode sku image currentPrice minPrice maxPrice status'
     )
-    .sort({ createdAt: 1 });
+    .sort({ createdAt: 1 })
+    .lean();
 
   const items = inventories.filter((inv) => Boolean(inv.productId));
 
