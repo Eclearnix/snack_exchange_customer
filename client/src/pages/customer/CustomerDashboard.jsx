@@ -732,7 +732,7 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('billing')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'billing'
-                ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
+                ? 'bg-[#4CBB17] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
             }`}
           >
@@ -741,20 +741,32 @@ export default function CustomerDashboard() {
           </button>
           <button
             type="button"
-            onClick={() => setPosTab('ingredients')}
+            onClick={() => setPosTab('recipes')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-              posTab === 'ingredients'
+              posTab === 'recipes'
                 ? 'bg-[#4CBB17] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
             }`}
           >
             <ChefHat className="h-3.5 w-3.5" />
-            <span>Ingredients &amp; Recipes ({ingredients.length})</span>
+            <span>Set Recipes</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPosTab('inventory')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              posTab === 'inventory'
+                ? 'bg-[#4CBB17] text-white shadow-sm'
+                : 'text-[#6B7280] hover:text-[#113819]'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>Inventory ({ingredients.length})</span>
           </button>
         </div>
       </div>
 
-      {posTab === 'ingredients' ? (
+      {posTab === 'inventory' ? (
         <div className="space-y-6">
           {/* Add Kitchen Ingredient Form */}
           <form
@@ -820,111 +832,12 @@ export default function CustomerDashboard() {
               <button
                 type="submit"
                 disabled={ingBusy === 'create'}
-                className="h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-[#113819] text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 + Add Ingredient
               </button>
             </div>
           </form>
-
-          {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E7EB] pb-3">
-              <div className="flex items-center gap-2">
-                <ChefHat className="h-4 w-4 text-[#4CBB17]" />
-                <h2 className="text-base font-bold text-[#113819]">
-                  Product Recipes (Component Deduction per Unit Ordered)
-                </h2>
-              </div>
-              <div className="relative w-full sm:w-64">
-                <Search className="h-3.5 w-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={recipeSearch}
-                  onChange={(e) => setRecipeSearch(e.target.value)}
-                  placeholder="Search product for recipe..."
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-8 pr-3 text-xs text-[#113819]"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.map((category) => {
-                const count =
-                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setRecipeCategory(category)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
-                      recipeCategory === category
-                        ? 'bg-[#4CBB17] text-white border-[#4CBB17] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
-                    }`}
-                  >
-                    {category} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
-            {ingredients.length === 0 && (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800">
-                Inventory has no ingredients yet. Please add ingredients above first — recipes can only be set using ingredients available in your inventory.
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredRecipeProducts.map((rp) => (
-                <div
-                  key={rp.productId}
-                  className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
-                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
-                      </div>
-                      {rp.hasRecipe && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#113819] border-[#E5E7EB]">
-                          Makeable: {rp.maxMakeableUnits}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2.5 space-y-1 text-xs">
-                      {!rp.recipe?.ingredients?.length ? (
-                        <p className="text-[11px] text-[#6B7280]">No recipe configured yet.</p>
-                      ) : (
-                        rp.recipe.ingredients.map((line) => (
-                          <div key={line.ingredientId} className="flex justify-between">
-                            <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#4CBB17]">
-                              {line.quantityPerUnit} {line.unit}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={ingredients.length === 0 && !rp.hasRecipe}
-                    title={
-                      ingredients.length === 0 && !rp.hasRecipe
-                        ? 'Add ingredients to inventory first'
-                        : 'Set recipe from inventory ingredients'
-                    }
-                    onClick={() => openRecipeEditor(rp)}
-                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
 
           {/* Raw Ingredients Stockroom */}
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
@@ -1017,6 +930,116 @@ export default function CustomerDashboard() {
                 </tbody>
               </table>
             )}
+          </div>
+        </div>
+      ) : posTab === 'recipes' ? (
+        <div className="space-y-6">
+          {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center gap-2">
+                <ChefHat className="h-4 w-4 text-[#4CBB17]" />
+                <h2 className="text-base font-bold text-[#113819]">
+                  Product Recipes (Component Deduction per Unit Ordered)
+                </h2>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="h-3.5 w-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={recipeSearch}
+                  onChange={(e) => setRecipeSearch(e.target.value)}
+                  placeholder="Search product for recipe..."
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-8 pr-3 text-xs text-[#113819]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((category) => {
+                const count =
+                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setRecipeCategory(category)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                      recipeCategory === category
+                        ? 'bg-[#4CBB17] text-white border-[#4CBB17] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                    }`}
+                  >
+                    {category} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {ingredients.length === 0 && (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Inventory has no ingredients yet. Please add ingredients in Inventory first — recipes can only be set using ingredients available in your inventory.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPosTab('inventory')}
+                  className="px-3 py-1 rounded-lg bg-[#4CBB17] text-white text-xs font-bold cursor-pointer"
+                >
+                  Go to Inventory
+                </button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredRecipeProducts.map((rp) => (
+                <div
+                  key={rp.productId}
+                  className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
+                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
+                      </div>
+                      {rp.hasRecipe && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#113819] border-[#E5E7EB]">
+                          Makeable: {rp.maxMakeableUnits}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2.5 space-y-1 text-xs">
+                      {!rp.recipe?.ingredients?.length ? (
+                        <p className="text-[11px] text-[#6B7280]">No recipe configured yet.</p>
+                      ) : (
+                        rp.recipe.ingredients.map((line) => (
+                          <div key={line.ingredientId} className="flex justify-between">
+                            <span>{line.ingredientName}</span>
+                            <span className="font-mono font-bold text-[#4CBB17]">
+                              {line.quantityPerUnit} {line.unit}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={ingredients.length === 0 && !rp.hasRecipe}
+                    title={
+                      ingredients.length === 0 && !rp.hasRecipe
+                        ? 'Add ingredients to inventory first'
+                        : 'Set recipe from inventory ingredients'
+                    }
+                    onClick={() => openRecipeEditor(rp)}
+                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
