@@ -16,7 +16,7 @@ const parsePositiveInt = (value, fallback) => {
 const parseOrigins = (raw) => {
   const list = (raw || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   for (const vercelHost of [
@@ -25,7 +25,7 @@ const parseOrigins = (raw) => {
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
   ]) {
     if (vercelHost) {
-      const origin = `https://${vercelHost.trim().replace(/^https?:\/\//, '')}`;
+      const origin = `https://${vercelHost.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
       if (!list.includes(origin)) {
         list.push(origin);
       }
@@ -42,7 +42,11 @@ if (!jwtSecret && nodeEnv === 'production') {
   throw new Error('JWT_SECRET environment variable must be defined in production.');
 }
 
+const ownerPortalUrl = (process.env.OWNER_PORTAL_URL || 'http://localhost:5174').trim().replace(/\/+$/, '');
 const clientUrls = parseOrigins(process.env.CLIENT_URL);
+if (/^https?:\/\//i.test(ownerPortalUrl) && !clientUrls.includes(ownerPortalUrl)) {
+  clientUrls.push(ownerPortalUrl);
+}
 
 export const env = {
   port: parsePositiveInt(process.env.PORT, 5000),
@@ -58,7 +62,7 @@ export const env = {
   primaryOwnerEmail: (process.env.PRIMARY_OWNER_EMAIL || 'cloudnotify.apps@gmail.com')
     .trim()
     .toLowerCase(),
-  ownerPortalUrl: (process.env.OWNER_PORTAL_URL || 'http://localhost:5174').trim().replace(/\/+$/, ''),
+  ownerPortalUrl,
   gmailUser: (process.env.GMAIL_USER || process.env.SMTP_USER || '').trim(),
   gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '')
     .replace(/\s+/g, '')

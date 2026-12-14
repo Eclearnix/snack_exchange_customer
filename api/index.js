@@ -41,7 +41,9 @@ export default async function handler(req, res) {
   req.url = restoreRewrittenUrl(req.url);
 
   const needsDatabase =
-    req.url.startsWith('/api') && !req.url.startsWith('/api/health');
+    req.method !== 'OPTIONS' &&
+    req.url.startsWith('/api') &&
+    !req.url.startsWith('/api/health');
 
   if (needsDatabase) {
     await connectDB();
