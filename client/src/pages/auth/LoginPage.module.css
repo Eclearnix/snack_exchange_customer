@@ -26,7 +26,7 @@
 /* Left Panel (Brand / Visual Side) */
 .promoPanel {
   position: relative;
-  background: linear-gradient(145deg, #4CBB17 0%, #7c4dff 100%);
+  background: linear-gradient(145deg, #4CBB17 0%, #3E9E12 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -47,7 +47,7 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   color: #ffffff;
-  text-shadow: 0 2px 14px rgba(30, 27, 75, 0.35);
+  text-shadow: 0 2px 14px rgba(17, 56, 25, 0.35);
 }
 
 .promoSubtitle {
@@ -57,7 +57,7 @@
   color: rgba(255, 255, 255, 0.92);
   font-weight: 400;
   max-width: 340px;
-  text-shadow: 0 1px 10px rgba(30, 27, 75, 0.35);
+  text-shadow: 0 1px 10px rgba(17, 56, 25, 0.35);
 }
 
 .promoDivider {
@@ -80,9 +80,9 @@
   z-index: 1;
   background: linear-gradient(
     155deg,
-    rgba(91, 43, 214, 0.72) 0%,
-    rgba(124, 77, 255, 0.38) 52%,
-    rgba(30, 27, 75, 0.45) 100%
+    rgba(62, 158, 18, 0.72) 0%,
+    rgba(76, 187, 23, 0.38) 52%,
+    rgba(17, 56, 25, 0.45) 100%
   );
   pointer-events: none;
 }
@@ -125,7 +125,7 @@
   width: 168px;
   height: 168px;
   border-radius: 9999px;
-  background: radial-gradient(circle at center, rgba(109, 63, 224, 0.14) 0%, rgba(124, 77, 255, 0.05) 65%, transparent 100%);
+  background: radial-gradient(circle at center, rgba(76, 187, 23, 0.14) 0%, rgba(76, 187, 23, 0.05) 65%, transparent 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -142,7 +142,7 @@
   border-radius: 9999px;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(30, 27, 75, 0.06);
+  box-shadow: 0 2px 8px rgba(17, 56, 25, 0.06);
   font-size: 12px;
   font-weight: 600;
   color: #113819;
@@ -152,7 +152,7 @@
 
 .backBtn:hover {
   background-color: #EAFCE2;
-  border-color: rgba(109, 63, 224, 0.3);
+  border-color: rgba(76, 187, 23, 0.3);
   color: #4CBB17;
 }
 
@@ -168,7 +168,7 @@
   border-radius: 9999px;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 2px 8px rgba(30, 27, 75, 0.06);
+  box-shadow: 0 2px 8px rgba(17, 56, 25, 0.06);
   font-size: 12px;
   font-weight: 600;
   color: #113819;
@@ -285,8 +285,8 @@
   align-items: flex-start;
   gap: 8px;
   border-radius: 10px;
-  background-color: rgba(109, 63, 224, 0.07);
-  border: 1px solid rgba(109, 63, 224, 0.22);
+  background-color: rgba(76, 187, 23, 0.07);
+  border: 1px solid rgba(76, 187, 23, 0.22);
   padding: 10px 12px;
   font-size: 12px;
   color: #4CBB17;
@@ -336,7 +336,7 @@
   outline: none;
   background-color: #ffffff;
   border-color: #4CBB17;
-  box-shadow: 0 0 0 3px rgba(109, 63, 224, 0.14);
+  box-shadow: 0 0 0 3px rgba(76, 187, 23, 0.14);
 }
 
 .togglePasswordBtn {
@@ -421,14 +421,14 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 8px 18px -6px rgba(91, 43, 214, 0.45);
+  box-shadow: 0 8px 18px -6px rgba(62, 158, 18, 0.45);
   transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
 .submitBtn:hover:not(:disabled) {
   filter: brightness(0.95);
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px -6px rgba(91, 43, 214, 0.55);
+  box-shadow: 0 10px 20px -6px rgba(62, 158, 18, 0.55);
 }
 
 .submitBtn:active:not(:disabled) {
