@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react';
 import { CupSoda } from 'lucide-react';
-import { resolveProductImageUrl } from '../../utils/image';
+import { getDefaultProductImage, resolveProductImageUrl } from '../../utils/image';
 
 export default function ProductImage({
   src,
   alt,
+  category = '',
   className = 'h-14 w-14',
   variant = 'thumb',
 }) {
   const [failed, setFailed] = useState(false);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
   const resolvedSrc = resolveProductImageUrl(src);
+  const fallbackSrc = getDefaultProductImage(alt, category);
+  const displaySrc = !resolvedSrc || failed ? fallbackSrc : resolvedSrc;
 
   useEffect(() => {
     setFailed(false);
-  }, [resolvedSrc]);
+    setFallbackFailed(false);
+  }, [resolvedSrc, fallbackSrc]);
 
   const isBanner = variant === 'banner';
 
-  if (!resolvedSrc || failed) {
+  if (!displaySrc || (failed && fallbackFailed)) {
     return (
       <div
         className={`${className} ${
@@ -33,9 +38,12 @@ export default function ProductImage({
 
   return (
     <img
-      src={resolvedSrc}
+      src={displaySrc}
       alt={alt}
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (!failed && resolvedSrc) setFailed(true);
+        else setFallbackFailed(true);
+      }}
       className={
         isBanner
           ? `${className} object-contain object-center bg-[#FAFAFC]`
