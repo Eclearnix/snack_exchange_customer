@@ -18,7 +18,7 @@ import {
 import { formatINR } from '../../utils/currency';
 
 export default function ManageProductsPage() {
-  const { allowCounterProductManipulation } = useSocket();
+  const { socket, allowCounterProductManipulation } = useSocket();
   const { showError, showSuccess } = useToast();
 
   const [products, setProducts] = useState([]);
@@ -54,6 +54,19 @@ export default function ManageProductsPage() {
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const handleSync = () => loadProducts({ silent: true });
+    socket.on('productsUpdated', handleSync);
+    socket.on('inventoryUpdated', handleSync);
+    socket.on('priceUpdated', handleSync);
+    return () => {
+      socket.off('productsUpdated', handleSync);
+      socket.off('inventoryUpdated', handleSync);
+      socket.off('priceUpdated', handleSync);
+    };
+  }, [socket, loadProducts]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map();
