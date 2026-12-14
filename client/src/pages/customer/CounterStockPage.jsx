@@ -580,7 +580,7 @@ export default function CounterStockPage() {
 
   return (
     <DashboardShell
-      title="Product Stock & Refill"
+      title="Product Stocks"
       description="Refill soda tanks (Litres), record wasted/spoiled amounts, or adjust tank readings."
       actions={
         <button
