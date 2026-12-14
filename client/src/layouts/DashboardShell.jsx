@@ -122,7 +122,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                   title={item.label}
                   className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#4CBB17] text-[#113819] shadow-sm'
+                      ? 'bg-[#4CBB17] text-white shadow-sm'
                       : 'text-[#113819] hover:bg-[#EAFCE2] hover:text-[#4CBB17]'
                   }`}
                 >
