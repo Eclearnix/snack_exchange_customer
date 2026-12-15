@@ -1158,25 +1158,6 @@ export default function MarketTvPage() {
                       >
                         {isProductInStock(focusedProduct) ? 'In Stock' : 'Out of Stock'}
                       </span>
-
-                      {products.length > 1 && (
-                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
-                          {products.slice(0, 24).map((p) => {
-                            const active = p._id === focusedProduct._id;
-                            return (
-                              <button
-                                key={p._id}
-                                type="button"
-                                onClick={() => handleManualSelect(p._id)}
-                                title={p.name}
-                                className={`h-2 rounded-full transition-all cursor-pointer ${
-                                  active ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
-                                }`}
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
                     </div>
 
                     {/* Fixed-Height Synced Product Info Footer */}
