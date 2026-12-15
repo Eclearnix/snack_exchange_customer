@@ -5,6 +5,7 @@ import {
   loginUser,
   loginWithGoogleToken,
   registerCustomer,
+  verifyCounterPin,
 } from '../services/auth.service';
 
 export const AuthContext = createContext(null);
@@ -13,17 +14,20 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [counterPinRequired, setCounterPinRequired] = useState(false);
 
-  const persistSession = useCallback((nextToken, nextUser) => {
+  const persistSession = useCallback((nextToken, nextUser, pinRequired = false) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
     setToken(nextToken);
     setUser(nextUser);
+    setCounterPinRequired(Boolean(pinRequired));
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
     setUser(null);
+    setCounterPinRequired(false);
   }, []);
 
   const hydrateSession = useCallback(async () => {
@@ -43,8 +47,11 @@ export function AuthProvider({ children }) {
       }
       setUser(fetchedUser);
       setToken(storedToken);
-    } catch {
-      logout();
+      setCounterPinRequired(Boolean(response.data.counterPinRequired));
+    } catch (err) {
+      if (err?.status === 401 || err?.status === 403) {
+        logout();
+      }
     } finally {
       setLoading(false);
     }
@@ -57,13 +64,13 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (credentials) => {
       const response = await loginUser(credentials);
-      const { token: accessToken, user: loggedInUser } = response.data;
+      const { token: accessToken, user: loggedInUser, counterPinRequired: pinReq } = response.data;
       if (loggedInUser?.role !== 'customer') {
         throw new Error(
           'This portal is for Customers only. Please use the Shop Owner or Admin application for your account.'
         );
       }
-      persistSession(accessToken, loggedInUser);
+      persistSession(accessToken, loggedInUser, pinReq);
       return loggedInUser;
     },
     [persistSession]
@@ -72,8 +79,8 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const response = await registerCustomer(payload);
-      const { token: accessToken, user: registeredUser } = response.data;
-      persistSession(accessToken, registeredUser);
+      const { token: accessToken, user: registeredUser, counterPinRequired: pinReq } = response.data;
+      persistSession(accessToken, registeredUser, pinReq);
       return registeredUser;
     },
     [persistSession]
@@ -82,16 +89,26 @@ export function AuthProvider({ children }) {
   const loginWithGoogle = useCallback(
     async (tokenPayload) => {
       const response = await loginWithGoogleToken(tokenPayload);
-      const { token: accessToken, user: loggedInUser } = response.data;
+      const { token: accessToken, user: loggedInUser, counterPinRequired: pinReq } = response.data;
       if (loggedInUser?.role !== 'customer') {
         throw new Error(
           'This portal is for Customers only. Please use the Shop Owner or Admin application for your account.'
         );
       }
-      persistSession(accessToken, loggedInUser);
+      persistSession(accessToken, loggedInUser, pinReq);
       return loggedInUser;
     },
     [persistSession]
+  );
+
+  const verifyCounterPinCode = useCallback(
+    async (pin) => {
+      const response = await verifyCounterPin(pin);
+      const { token: nextToken, user: nextUser } = response.data;
+      persistSession(nextToken, nextUser || user, false);
+      return nextUser || user;
+    },
+    [persistSession, user]
   );
 
   const updateLocalUser = useCallback((nextUser) => {
@@ -103,15 +120,29 @@ export function AuthProvider({ children }) {
       user,
       token,
       loading,
+      counterPinRequired,
       isAuthenticated: Boolean(user && token && user.role === 'customer'),
       login,
       loginWithGoogle,
       register,
       logout,
+      verifyCounterPinCode,
       refreshUser: hydrateSession,
       updateLocalUser,
     }),
-    [user, token, loading, login, loginWithGoogle, register, logout, hydrateSession, updateLocalUser]
+    [
+      user,
+      token,
+      loading,
+      counterPinRequired,
+      login,
+      loginWithGoogle,
+      register,
+      logout,
+      verifyCounterPinCode,
+      hydrateSession,
+      updateLocalUser,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

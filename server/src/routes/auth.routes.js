@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import {
   changePassword,
   forgotPassword,
@@ -9,6 +10,7 @@ import {
   registerOwner,
   resetPassword,
   updateMe,
+  verifyCounterPin,
   verifyResetCode,
 } from '../controllers/auth.controller.js';
 import {
@@ -40,7 +42,15 @@ router.post('/google', validateBody(googleAuthSchema), googleAuth);
 router.post('/forgot-password', validateBody(forgotPasswordSchema), forgotPassword);
 router.post('/verify-reset-code', validateBody(verifyResetCodeSchema), verifyResetCode);
 router.post('/reset-password', validateBody(resetPasswordSchema), resetPassword);
+const verifyCounterPinSchema = z.object({
+  pin: z
+    .string({ required_error: '6-digit Snack Exchange password is required' })
+    .trim()
+    .regex(/^\d{6}$/, 'Snack Exchange password must be exactly 6 digits'),
+});
+
 router.get('/me', authenticate, getMe);
+router.post('/verify-counter-pin', authenticate, validateBody(verifyCounterPinSchema), verifyCounterPin);
 router.patch('/me', authenticate, validateBody(updateProfileSchema), updateMe);
 router.patch('/password', authenticate, validateBody(changePasswordSchema), changePassword);
 

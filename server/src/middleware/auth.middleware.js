@@ -43,6 +43,7 @@ export const authenticate = async (req, _res, next) => {
     }
 
     req.user = user;
+    req.authPayload = decoded;
     return next();
   } catch (error) {
     if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {

@@ -12,11 +12,12 @@ const getSecret = () => {
 /**
  * Sign a JWT access token containing user identity and role.
  */
-export const signAccessToken = (user) => {
+export const signAccessToken = (user, extraClaims = {}) => {
   return jwt.sign(
     {
       sub: user._id.toString(),
       role: user.role,
+      ...extraClaims,
     },
     getSecret(),
     {

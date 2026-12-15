@@ -24,6 +24,14 @@ const shopSettingSchema = new mongoose.Schema(
       min: 2,
       max: 120,
     },
+    counterAccessPinHash: {
+      type: String,
+      default: '',
+    },
+    counterAccessPinUpdatedAt: {
+      type: Date,
+      default: null,
+    },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -35,6 +43,7 @@ const shopSettingSchema = new mongoose.Schema(
     toJSON: {
       transform: (_doc, ret) => {
         delete ret.__v;
+        delete ret.counterAccessPinHash;
         return ret;
       },
     },

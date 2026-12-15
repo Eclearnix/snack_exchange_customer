@@ -7,6 +7,7 @@ import {
 } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import {
+  formatSafeShopSettings,
   getShopSettings,
   MAX_SIREN_ALERT_DURATION_SEC,
   MAX_TV_SYNC_INTERVAL_SEC,
@@ -14,6 +15,7 @@ import {
   MIN_TV_SYNC_INTERVAL_SEC,
   normalizeSirenAlertDurationSec,
   normalizeSyncIntervalSec,
+  updateCounterAccessPin,
   updateShopSettings,
   updateSirenAlertDuration,
   updateTvSyncInterval,
@@ -58,6 +60,13 @@ const updateSettingsSchema = z.object({
   sirenAlertDurationSec: sirenDurationSchema.shape.sirenAlertDurationSec.optional(),
 });
 
+const counterPinSchema = z.object({
+  pin: z
+    .string({ required_error: '6-digit Snack Exchange password is required' })
+    .trim()
+    .regex(/^\d{6}$/, 'Snack Exchange password must be exactly 6 digits'),
+});
+
 router.get('/public', async (_req, res, next) => {
   try {
     const settings = await getShopSettings();
@@ -82,12 +91,31 @@ router.get('/', async (_req, res, next) => {
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Shop settings retrieved successfully',
-      data: { settings },
+      data: { settings: formatSafeShopSettings(settings) },
     });
   } catch (error) {
     return next(error);
   }
 });
+
+router.put(
+  '/counter-pin',
+  authorizeRoles('owner', 'admin'),
+  requirePrimaryOwner,
+  validateBody(counterPinSchema),
+  async (req, res, next) => {
+    try {
+      const settings = await updateCounterAccessPin(req.body.pin, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: '6-digit Snack Exchange counter password saved.',
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
 
 router.patch(
   '/sync-interval',

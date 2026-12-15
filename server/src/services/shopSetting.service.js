@@ -1,6 +1,8 @@
+import bcrypt from 'bcryptjs';
 import ShopSetting from '../models/ShopSetting.js';
 import { withDbRetry } from '../config/db.js';
 import { emitShopSettingsUpdated } from '../sockets/socket.js';
+import { ApiError } from '../utils/ApiError.js';
 
 export const DEFAULT_TV_SYNC_INTERVAL_SEC = 30;
 export const MIN_TV_SYNC_INTERVAL_SEC = 5;
@@ -153,3 +155,59 @@ export const updateSirenAlertDuration = async ({ sirenAlertDurationSec }, userId
     },
     userId
   );
+
+export const formatSafeShopSettings = (settings) => {
+  if (!settings) return null;
+  const plain = typeof settings.toJSON === 'function' ? settings.toJSON() : { ...settings };
+  const counterPinEnabled = Boolean(plain.counterAccessPinHash);
+  delete plain.counterAccessPinHash;
+  return {
+    ...plain,
+    counterPinEnabled,
+  };
+};
+
+export const updateCounterAccessPin = async (pin, userId) => {
+  const cleanPin = String(pin || '').trim();
+  if (!/^\d{6}$/.test(cleanPin)) {
+    throw new ApiError(400, 'Snack Exchange password must be exactly 6 digits.');
+  }
+
+  const hash = await bcrypt.hash(cleanPin, 10);
+  const now = new Date();
+  const settings = await withDbRetry(() =>
+    ShopSetting.findOneAndUpdate(
+      { key: 'global' },
+      {
+        $set: {
+          counterAccessPinHash: hash,
+          counterAccessPinUpdatedAt: now,
+          updatedBy: userId || null,
+        },
+        $setOnInsert: {
+          key: 'global',
+          allowCounterProductManipulation: false,
+          tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC,
+          sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    )
+  );
+
+  return formatSafeShopSettings(settings);
+};
+
+export const verifyCounterAccessPin = async (pin) => {
+  const settings = await getShopSettings();
+  const hash = settings?.counterAccessPinHash || '';
+  if (!hash) {
+    return { enabled: false, valid: true, updatedAt: null };
+  }
+  const cleanPin = String(pin || '').trim();
+  if (!/^\d{6}$/.test(cleanPin)) {
+    return { enabled: true, valid: false, updatedAt: settings.counterAccessPinUpdatedAt || null };
+  }
+  const valid = await bcrypt.compare(cleanPin, hash);
+  return { enabled: true, valid, updatedAt: settings.counterAccessPinUpdatedAt || null };
+};

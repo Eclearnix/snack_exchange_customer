@@ -35,3 +35,7 @@ export const verifyResetCode = (payload) => {
 export const resetPassword = (payload) => {
   return api.post('/auth/reset-password', payload);
 };
+
+export const verifyCounterPin = (pin) => {
+  return api.post('/auth/verify-counter-pin', { pin });
+};
