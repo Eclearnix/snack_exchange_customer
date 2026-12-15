@@ -14,6 +14,7 @@ import { evaluateAndAdjustPrice } from './pricing.service.js';
 import {
   deductLocalIngredientsForOrder,
   restoreLocalIngredientsForOrder,
+  validateLocalIngredientsForOrder,
 } from './localInventory.service.js';
 import { emitNewOrder, emitOrderStatusUpdated } from '../sockets/socket.js';
 
@@ -144,6 +145,8 @@ export const createCustomerOrder = async (
       { priceChanges }
     );
   }
+
+  await validateLocalIngredientsForOrder(stockSaleItems);
 
   const orderId = new mongoose.Types.ObjectId();
   const billNumber = generateBillNumber();

@@ -17,12 +17,14 @@ export default function ProductCard({
     0,
     Number(product.stock?.availableStock ?? product.availableStock ?? 0)
   );
-  const availableStock =
-    !isPlanetSoda && makeableUnits !== null && makeableUnits !== undefined
+  const hasRecipe = makeableUnits !== null && makeableUnits !== undefined;
+  const availableStock = isPlanetSoda
+    ? rawStock
+    : hasRecipe
       ? Math.max(0, Number(makeableUnits))
-      : rawStock;
-  const isOutOfStock = isPlanetSoda && availableStock <= 0;
-  const maxAllowed = isPlanetSoda ? availableStock : 9999;
+      : 0;
+  const isOutOfStock = isPlanetSoda ? availableStock <= 0 : !hasRecipe || availableStock <= 0;
+  const maxAllowed = availableStock;
 
   return (
     <div
@@ -92,9 +94,13 @@ export default function ProductCard({
             <span className="text-[11px] font-bold text-[#113819] font-mono tabular-nums">
               {formatINR(qty * Number(product.currentPrice || 0))}
             </span>
-          ) : recipeStatus === 'out_of_stock' ? (
+          ) : !isPlanetSoda && !hasRecipe ? (
             <span className="px-1.5 py-0.5 rounded bg-red-50 text-[#EF4444] text-[9px] font-bold">
-              Ing. Out
+              No Recipe
+            </span>
+          ) : recipeStatus === 'out_of_stock' || isOutOfStock ? (
+            <span className="px-1.5 py-0.5 rounded bg-red-50 text-[#EF4444] text-[9px] font-bold">
+              {isPlanetSoda ? 'Out' : 'Ing. Out'}
             </span>
           ) : recipeStatus === 'low_stock' ? (
             <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold">

@@ -569,6 +569,79 @@ export const copyZohoProductsToLocalInventory = async (actingUser = null) => {
  * Deduct required local ingredients when products are ordered (Snack Exchange order or Zoho POS sale).
  * Never blocks orders when ingredient stock runs out: clamps stock to 0 and alerts Shop Owner.
  */
+/**
+ * Validate that all non-soda items in an order have recipes configured and
+ * sufficient ingredient stock in Inventory before deducting or creating the bill.
+ */
+export const validateLocalIngredientsForOrder = async (items = []) => {
+  const nonSodaItems = (items || []).filter(
+    (item) => item && !item.isSodaTank && Number(item.quantity || 0) > 0
+  );
+  if (nonSodaItems.length === 0) return;
+
+  const productIds = [...new Set(nonSodaItems.map((i) => String(i.productId)).filter(Boolean))];
+  const recipes = await ProductRecipe.find({
+    productId: { $in: productIds },
+  }).lean();
+  const recipeMap = new Map(recipes.map((r) => [String(r.productId), r]));
+
+  for (const item of nonSodaItems) {
+    const recipe = recipeMap.get(String(item.productId));
+    if (!recipe || !Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) {
+      throw new ApiError(
+        400,
+        `Recipe not set for "${item.productName || 'this product'}". Add ingredients in Inventory and set its recipe before selling.`
+      );
+    }
+  }
+
+  const ingredientIds = [
+    ...new Set(
+      recipes.flatMap((r) => (r.ingredients || []).map((line) => String(line.ingredientId)))
+    ),
+  ];
+  const dbIngredients = await Ingredient.find({ _id: { $in: ingredientIds } }).lean();
+  const ingMap = new Map(dbIngredients.map((i) => [String(i._id), i]));
+
+  const requiredMap = new Map();
+  for (const item of nonSodaItems) {
+    const recipe = recipeMap.get(String(item.productId));
+    const unitsOrdered = Number(item.quantity || 0);
+
+    for (const line of recipe.ingredients) {
+      const ing = ingMap.get(String(line.ingredientId));
+      if (!ing) {
+        throw new ApiError(
+          400,
+          `Ingredient "${line.ingredientName || 'unknown'}" in "${item.productName || 'product'}" recipe is missing from Inventory.`
+        );
+      }
+      const qtyInIngUnit = convertIngredientUnits(
+        line.quantityPerUnit * unitsOrdered,
+        line.unit,
+        ing.unit
+      );
+      const ingKey = String(ing._id);
+      const prev = requiredMap.get(ingKey);
+      if (prev) {
+        prev.requiredQty = roundQty(prev.requiredQty + qtyInIngUnit);
+      } else {
+        requiredMap.set(ingKey, { ingredient: ing, requiredQty: qtyInIngUnit });
+      }
+    }
+  }
+
+  for (const { ingredient, requiredQty } of requiredMap.values()) {
+    const available = roundQty(ingredient.currentStock || 0);
+    if (available + 1e-6 < requiredQty) {
+      throw new ApiError(
+        400,
+        `Insufficient "${ingredient.name}" in Inventory (available: ${available} ${ingredient.unit}, needed: ${requiredQty} ${ingredient.unit}).`
+      );
+    }
+  }
+};
+
 export const deductLocalIngredientsForOrder = async (
   items = [],
   {

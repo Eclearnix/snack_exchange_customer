@@ -455,17 +455,107 @@ export default function CustomerDashboard() {
     }
   };
 
-  const handleQtyChange = useCallback((productId, nextQty) => {
-    setQuantities((prev) => {
+  const handleQtyChange = useCallback(
+    (productId, nextQty) => {
+      const pid = String(productId);
       if (!nextQty || nextQty <= 0) {
-        if (!(productId in prev)) return prev;
-        const copy = { ...prev };
-        delete copy[productId];
-        return copy;
+        setQuantities((prev) => {
+          if (!(pid in prev)) return prev;
+          const copy = { ...prev };
+          delete copy[pid];
+          return copy;
+        });
+        return;
       }
-      return { ...prev, [productId]: nextQty };
-    });
-  }, []);
+
+      const targetProduct = products.find((p) => String(p._id) === pid);
+      const isPlanetSoda =
+        targetProduct?.inventoryMode === 'soda_tank' ||
+        String(targetProduct?.category || '').trim().toLowerCase() === 'planet sodas';
+
+      if (isPlanetSoda) {
+        const maxSoda = Math.max(
+          0,
+          Number(targetProduct?.stock?.availableStock ?? targetProduct?.availableStock ?? 0)
+        );
+        const clamped = Math.min(nextQty, maxSoda);
+        if (nextQty > maxSoda) {
+          showError(`Only ${maxSoda} serving(s) available in tank.`, 'Stock Limit');
+        }
+        setQuantities((prev) => (clamped > 0 ? { ...prev, [pid]: clamped } : prev));
+        return;
+      }
+
+      const ingProd = (ingData?.products || []).find(
+        (p) => String(p._id || p.productId) === pid
+      );
+      if (!ingProd?.hasRecipe || !ingProd?.recipe?.ingredients?.length) {
+        showError(
+          'Set a recipe with ingredients in Inventory & Set Recipes before selling this product.',
+          'Recipe Required'
+        );
+        return;
+      }
+
+      const toBase = (qty, unit) =>
+        unit === 'kg' || unit === 'l' ? Number(qty || 0) * 1000 : Number(qty || 0);
+
+      setQuantities((prev) => {
+        const prevQty = prev[pid] || 0;
+        if (nextQty <= prevQty) {
+          return { ...prev, [pid]: nextQty };
+        }
+
+        // Compute ingredient usage from all OTHER items currently in the bill
+        const usedBaseByIng = new Map();
+        for (const [otherId, otherQty] of Object.entries(prev)) {
+          if (otherId === pid || !otherQty) continue;
+          const otherProd = (ingData?.products || []).find(
+            (p) => String(p._id || p.productId) === otherId
+          );
+          for (const line of otherProd?.recipe?.ingredients || []) {
+            const k = String(line.ingredientId);
+            usedBaseByIng.set(
+              k,
+              (usedBaseByIng.get(k) || 0) + toBase(line.quantityPerUnit, line.unit) * otherQty
+            );
+          }
+        }
+
+        let maxPossible = Infinity;
+        let limitingIngName = '';
+        for (const line of ingProd.recipe.ingredients) {
+          const ing = ingredientById.get(String(line.ingredientId));
+          const totalBase = ing ? toBase(ing.currentStock, ing.unit) : 0;
+          const remainingBase = Math.max(0, totalBase - (usedBaseByIng.get(String(line.ingredientId)) || 0));
+          const perUnitBase = toBase(line.quantityPerUnit, line.unit);
+          const possible = perUnitBase > 0 ? Math.floor((remainingBase + 1e-6) / perUnitBase) : 0;
+          if (possible < maxPossible) {
+            maxPossible = possible;
+            limitingIngName = ing?.name || line.ingredientName || 'ingredient';
+          }
+        }
+
+        const clamped = Math.max(0, Math.min(nextQty, maxPossible));
+        if (nextQty > maxPossible) {
+          showError(
+            maxPossible <= 0
+              ? `Not enough ${limitingIngName} left in Inventory for "${targetProduct?.name || 'this item'}".`
+              : `Only ${maxPossible} can be made with remaining ${limitingIngName} in Inventory.`,
+            'Inventory Limit'
+          );
+        }
+        if (clamped <= 0) {
+          if (!(pid in prev)) return prev;
+          const copy = { ...prev };
+          delete copy[pid];
+          return copy;
+        }
+        return { ...prev, [pid]: clamped };
+      });
+    },
+    [products, ingData, ingredientById, showError]
+  );
 
   const selectedItems = useMemo(() => {
     return products
@@ -474,8 +564,9 @@ export default function CustomerDashboard() {
         const isPlanetSoda =
           product.inventoryMode === 'soda_tank' ||
           String(product.category || '').trim().toLowerCase() === 'planet sodas';
+        const maxSolid = makeableUnitsByProductId.get(String(product._id)) ?? 0;
         const rawQty = quantities[product._id] || 0;
-        const quantity = isPlanetSoda ? Math.min(rawQty, available) : rawQty;
+        const quantity = isPlanetSoda ? Math.min(rawQty, available) : Math.min(rawQty, maxSolid);
         if (quantity <= 0) return null;
         return {
           product,
