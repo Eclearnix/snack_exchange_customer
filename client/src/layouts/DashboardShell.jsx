@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   Receipt,
+  Settings,
   SlidersHorizontal,
   Tv,
   User,
@@ -23,7 +24,7 @@ const COUNTER_NAV_LINKS = [
   { label: 'Live TV', to: '/tv', icon: Tv },
   { label: 'Bill History', to: '/customer/orders', icon: ClipboardList },
   { label: 'Sales Analytics', to: '/customer/analytics', icon: BarChart3 },
-  { label: 'Counter Profile', to: '/customer/profile', icon: User },
+  { label: 'Settings', to: '/customer/profile', icon: Settings },
 ];
 
 export default function DashboardShell({ title, description, actions = null, children }) {

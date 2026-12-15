@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, User } from 'lucide-react';
+import { BellRing, Clock, Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, Tv, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import { useAuth } from '../../hooks/useAuth';
+import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { changePassword, updateProfile } from '../../services/auth.service';
+import { updateSirenAlertDuration, updateTvSyncInterval } from '../../services/product.service';
 
 export default function CustomerProfilePage() {
   const { user, updateLocalUser } = useAuth();
+  const { tvSyncIntervalSec, sirenAlertDurationSec, refreshShopSettings } = useSocket();
   const { showError, showSuccess } = useToast();
 
   const [name, setName] = useState(user?.name || '');
@@ -20,10 +23,27 @@ export default function CustomerProfilePage() {
   const [showNew, setShowNew] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
+  const [syncSecondsInput, setSyncSecondsInput] = useState(String(tvSyncIntervalSec || 30));
+  const [savingSync, setSavingSync] = useState(false);
+  const [sirenSecondsInput, setSirenSecondsInput] = useState(String(sirenAlertDurationSec || 5));
+  const [savingSirenTime, setSavingSirenTime] = useState(false);
+
   useEffect(() => {
     setName(user?.name || '');
     setPhone(user?.phone || '');
   }, [user]);
+
+  useEffect(() => {
+    if (Number.isFinite(Number(tvSyncIntervalSec)) && Number(tvSyncIntervalSec) >= 5) {
+      setSyncSecondsInput(String(tvSyncIntervalSec));
+    }
+  }, [tvSyncIntervalSec]);
+
+  useEffect(() => {
+    if (Number.isFinite(Number(sirenAlertDurationSec)) && Number(sirenAlertDurationSec) >= 2) {
+      setSirenSecondsInput(String(sirenAlertDurationSec));
+    }
+  }, [sirenAlertDurationSec]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -61,6 +81,52 @@ export default function CustomerProfilePage() {
     }
   };
 
+  const handleSaveSyncTime = async (e) => {
+    e.preventDefault();
+    const parsed = Math.round(Number(syncSecondsInput));
+    if (!Number.isFinite(parsed) || parsed < 5 || parsed > 3600) {
+      showError('Please enter a sync time between 5 and 3600 seconds.', 'Invalid Sync Time');
+      return;
+    }
+
+    setSavingSync(true);
+    try {
+      await updateTvSyncInterval({ tvSyncIntervalSec: parsed });
+      await refreshShopSettings();
+      showSuccess(`Live TV sync time updated to ${parsed} seconds.`, 'Sync Time Updated');
+    } catch (err) {
+      showError(err.message || 'Unable to update sync time.', 'Update Failed');
+    } finally {
+      setSavingSync(false);
+    }
+  };
+
+  const handleSaveSirenDuration = async (e) => {
+    e.preventDefault();
+    const parsed = Math.round(Number(sirenSecondsInput));
+    if (!Number.isFinite(parsed) || parsed < 2 || parsed > 120) {
+      showError(
+        'Please enter an alert display time between 2 and 120 seconds.',
+        'Invalid Alert Time'
+      );
+      return;
+    }
+
+    setSavingSirenTime(true);
+    try {
+      await updateSirenAlertDuration({ sirenAlertDurationSec: parsed });
+      await refreshShopSettings();
+      showSuccess(
+        `Live TV alert duration updated to ${parsed} seconds.`,
+        'Alert Timing Updated'
+      );
+    } catch (err) {
+      showError(err.message || 'Unable to update alert timing.', 'Update Failed');
+    } finally {
+      setSavingSirenTime(false);
+    }
+  };
+
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('en-IN', {
         day: '2-digit',
@@ -71,8 +137,8 @@ export default function CustomerProfilePage() {
 
   return (
     <DashboardShell
-      title="Counter Account & Profile"
-      description="Update counter staff contact details and keep your Snack Exchange password secure."
+      title="Settings"
+      description="Update counter profile, password, and Live TV dashboard sync & alert timings."
     >
       <div className="space-y-6">
         {/* Account Overview Banner */}
@@ -243,6 +309,94 @@ export default function CustomerProfilePage() {
               {savingPassword ? 'Updating Password...' : 'Update Password'}
             </button>
           </form>
+        </div>
+
+        {/* Live TV Dashboard Settings */}
+        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
+            <Tv className="h-4 w-4 text-[#4CBB17]" />
+            <h3 className="text-base font-bold text-[#113819]">Live TV Dashboard Settings</h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form
+              onSubmit={handleSaveSyncTime}
+              className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3"
+            >
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-[#4CBB17]" />
+                <div>
+                  <label
+                    htmlFor="settings-sync-seconds"
+                    className="block text-sm font-bold text-[#113819]"
+                  >
+                    Sync Time (sec)
+                  </label>
+                  <p className="text-xs text-[#6B7280]">
+                    How often the Live TV dashboard refreshes &amp; rotates (5–3600 sec).
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="settings-sync-seconds"
+                  type="number"
+                  min={5}
+                  max={3600}
+                  step={1}
+                  value={syncSecondsInput}
+                  onChange={(e) => setSyncSecondsInput(e.target.value)}
+                  className="flex-1 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#113819]"
+                />
+                <button
+                  type="submit"
+                  disabled={savingSync}
+                  className="rounded-xl bg-[#4CBB17] hover:brightness-95 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  {savingSync ? 'Saving...' : 'Save Sync Time'}
+                </button>
+              </div>
+            </form>
+
+            <form
+              onSubmit={handleSaveSirenDuration}
+              className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3"
+            >
+              <div className="flex items-center gap-2">
+                <BellRing className="h-4 w-4 text-red-500" />
+                <div>
+                  <label
+                    htmlFor="settings-alert-seconds"
+                    className="block text-sm font-bold text-[#113819]"
+                  >
+                    Alert Time (sec)
+                  </label>
+                  <p className="text-xs text-[#6B7280]">
+                    How long the Live TV price-break siren spotlight stays visible (2–120 sec).
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="settings-alert-seconds"
+                  type="number"
+                  min={2}
+                  max={120}
+                  step={1}
+                  value={sirenSecondsInput}
+                  onChange={(e) => setSirenSecondsInput(e.target.value)}
+                  className="flex-1 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#113819]"
+                />
+                <button
+                  type="submit"
+                  disabled={savingSirenTime}
+                  className="rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  {savingSirenTime ? 'Saving...' : 'Save Alert Time'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </DashboardShell>
