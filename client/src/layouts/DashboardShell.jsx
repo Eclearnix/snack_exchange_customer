@@ -9,6 +9,7 @@ import {
   Package,
   Receipt,
   SlidersHorizontal,
+  Tv,
   User,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -19,6 +20,7 @@ import { useSocket } from '../hooks/useSocket';
 
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
+  { label: 'Live TV', to: '/tv', icon: Tv },
   { label: 'Bill History', to: '/customer/orders', icon: ClipboardList },
   { label: 'Sales Analytics', to: '/customer/analytics', icon: BarChart3 },
   { label: 'Counter Profile', to: '/customer/profile', icon: User },
