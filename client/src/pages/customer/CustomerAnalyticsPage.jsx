@@ -24,7 +24,7 @@ import DashboardShell from '../../layouts/DashboardShell';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
-import { getCustomerAnalytics } from '../../services/analytics.service';
+import { getCustomerAnalytics, resetDayAnalytics } from '../../services/analytics.service';
 import { getBeverageColor } from '../../utils/beverageColors';
 import { formatINR } from '../../utils/currency';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
@@ -48,10 +48,11 @@ function SpendTooltip({ active, payload, label }) {
 export default function CustomerAnalyticsPage() {
   const cachedAnalytics = useMemo(() => getPageCache('counter_analytics'), []);
   const { socket } = useSocket();
-  const { showError } = useToast();
+  const { showError, showSuccess } = useToast();
   const [data, setData] = useState(() => cachedAnalytics ?? null);
   const [loading, setLoading] = useState(() => !cachedAnalytics);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [droppingStats, setDroppingStats] = useState(false);
 
   const loadAnalytics = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -65,6 +66,20 @@ export default function CustomerAnalyticsPage() {
       setLoading(false);
     }
   }, [showError]);
+
+  const handleDropStats = useCallback(async () => {
+    setDroppingStats(true);
+    try {
+      await resetDayAnalytics({ resetTanksToZero: false });
+      setPageCache('counter_analytics', null);
+      await loadAnalytics({ silent: false });
+      showSuccess('Amount statistics and graph statistics have been cleared.');
+    } catch (err) {
+      showError(err.message, 'Failed to Drop Statistics');
+    } finally {
+      setDroppingStats(false);
+    }
+  }, [loadAnalytics, showError, showSuccess]);
 
   useEffect(() => {
     loadAnalytics({ silent: Boolean(cachedAnalytics) });
@@ -90,6 +105,15 @@ export default function CustomerAnalyticsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={handleDropStats}
+            disabled={droppingStats}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white shadow-sm cursor-pointer disabled:opacity-60"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{droppingStats ? 'Dropping...' : 'DROP'}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setResetModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-bold text-market-red shadow-sm cursor-pointer"
           >
@@ -98,7 +122,7 @@ export default function CustomerAnalyticsPage() {
           </button>
           <button
             type="button"
-            onClick={loadAnalytics}
+            onClick={() => loadAnalytics()}
             disabled={loading}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
           >
@@ -108,6 +132,28 @@ export default function CustomerAnalyticsPage() {
         </div>
       }
     >
+      <div className="flex items-center justify-end gap-2 mb-4">
+        <button
+          type="button"
+          onClick={() => loadAnalytics()}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer disabled:opacity-60"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleDropStats}
+          disabled={droppingStats}
+          title="Delete amount statistics and graph statistics"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-extrabold tracking-wide text-white shadow-sm cursor-pointer disabled:opacity-60"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          <span>{droppingStats ? 'DROPPING...' : 'DROP'}</span>
+        </button>
+      </div>
+
       {loading && !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((item) => (
@@ -241,22 +287,38 @@ export default function CustomerAnalyticsPage() {
                   </Link>
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={favorites} margin={{ top: 10, right: 12, left: -10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="productName" tick={{ fontSize: 12, fill: '#4B5563' }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6B7280' }} />
-                    <Tooltip content={<SpendTooltip />} />
-                    <Bar dataKey="bottles" radius={[8, 8, 0, 0]} maxBarSize={52}>
-                      {favorites.map((entry, idx) => (
-                        <Cell
-                          key={entry.productName}
-                          fill={getBeverageColor(entry.productName, idx)}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="max-h-[340px] overflow-y-auto pr-1 scrollbar-thin">
+                  <ResponsiveContainer width="100%" height={Math.max(240, favorites.length * 42)}>
+                    <BarChart
+                      data={favorites}
+                      layout="vertical"
+                      margin={{ top: 6, right: 20, left: 6, bottom: 6 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" horizontal={false} />
+                      <XAxis
+                        type="number"
+                        allowDecimals={false}
+                        tick={{ fontSize: 11, fill: '#6B7280' }}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="productName"
+                        width={165}
+                        interval={0}
+                        tick={{ fontSize: 11, fill: '#113819', fontWeight: 600 }}
+                      />
+                      <Tooltip content={<SpendTooltip />} />
+                      <Bar dataKey="bottles" radius={[0, 8, 8, 0]} maxBarSize={26}>
+                        {favorites.map((entry, idx) => (
+                          <Cell
+                            key={entry.productName}
+                            fill={getBeverageColor(entry.productName, idx)}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               )}
             </div>
 
@@ -272,18 +334,22 @@ export default function CustomerAnalyticsPage() {
                   Billing history will appear here once you generate your first bill.
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={timeline} margin={{ top: 10, right: 12, left: -5, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#4B5563' }} />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: '#6B7280' }}
-                      tickFormatter={(v) => `₹${v}`}
-                    />
-                    <Tooltip content={<SpendTooltip />} />
-                    <Bar dataKey="amount" fill="#4CBB17" radius={[8, 8, 0, 0]} maxBarSize={44} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="overflow-x-auto pb-1 scrollbar-thin">
+                  <div style={{ minWidth: Math.max(420, timeline.length * 76) }}>
+                    <ResponsiveContainer width="100%" height={240}>
+                      <BarChart data={timeline} margin={{ top: 10, right: 12, left: -5, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                        <XAxis dataKey="label" interval={0} tick={{ fontSize: 11, fill: '#4B5563' }} />
+                        <YAxis
+                          tick={{ fontSize: 11, fill: '#6B7280' }}
+                          tickFormatter={(v) => `₹${v}`}
+                        />
+                        <Tooltip content={<SpendTooltip />} />
+                        <Bar dataKey="amount" fill="#4CBB17" radius={[8, 8, 0, 0]} maxBarSize={44} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
               )}
             </div>
           </div>
