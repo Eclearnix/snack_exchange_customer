@@ -690,7 +690,12 @@ export default function MarketTvPage() {
 
                 <div className="rounded-xl bg-[#0B1320] border border-slate-800 p-3">
                   <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Bottles Sold
+                    {alertedProduct?.inventoryMode === 'soda_tank' ||
+                    /soda|mojito|mocktail|water\s*bottle|campa|shake/i.test(
+                      `${alertedProduct?.name || ''} ${alertedProduct?.category || ''}`
+                    )
+                      ? 'Bottles Sold'
+                      : 'Product Sold'}
                   </span>
                   <span className="text-xl sm:text-2xl font-black font-mono text-white">
                     {alertedProduct.piecesSold ?? 0}

@@ -497,6 +497,10 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
     products.findIndex((p) => p._id === selectedId)
   );
   const activeProduct = selectedId ? products[activeIndex] || null : null;
+  const isBottleItem =
+    activeProduct?.inventoryMode === 'soda_tank' ||
+    /planet\s*sodas|mojitos/i.test(String(activeProduct?.category || '')) ||
+    /soda|mojito|mocktail|water\s*bottle|campa|shake/i.test(String(activeProduct?.name || ''));
   const sourceList = activeProduct ? [activeProduct] : products;
 
   const data = sourceList.map((p) => ({
@@ -523,13 +527,13 @@ export function SimpleBottlesSoldChart({ products = [], selectedId = '', isDay =
           <h3 className={`text-xs font-extrabold flex items-center gap-1.5 ${isDay ? 'text-slate-900' : 'text-white'}`}>
             <Flame className="h-3.5 w-3.5 text-amber-500" />
             {activeProduct
-              ? `${activeProduct.name} — Bottles Sold`
-              : 'Most Popular Drinks (Bottles Sold)'}
+              ? `${activeProduct.name} — ${isBottleItem ? 'Bottles Sold' : 'Product Sold'}`
+              : 'Most Popular Products (Sold)'}
           </h3>
           <p className={`text-[10px] mt-0.5 ${isDay ? 'text-slate-500' : 'text-slate-400'}`}>
             {activeProduct
-              ? `${activeProduct.piecesSold ?? 0} bottles sold so far`
-              : 'Longer bar = More people are buying this drink'}
+              ? `${activeProduct.piecesSold ?? 0} ${isBottleItem ? 'bottles' : 'products'} sold so far`
+              : 'Longer bar = More people are buying this item'}
           </p>
         </div>
       </div>
