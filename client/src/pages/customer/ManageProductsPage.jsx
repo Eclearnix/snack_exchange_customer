@@ -590,9 +590,9 @@ export default function ManageProductsPage() {
               <button
                 type="button"
                 onClick={() => setMobileFeature(null)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
+                <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
               </button>
               <span className="text-sm font-extrabold text-[#113819]">
@@ -728,9 +728,9 @@ export default function ManageProductsPage() {
                 <button
                   type="button"
                   onClick={() => setMobileFeature(null)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
                 </button>
                 <span className="text-sm font-extrabold text-[#113819]">Set Recipes</span>
@@ -954,9 +954,9 @@ export default function ManageProductsPage() {
                   <button
                     type="button"
                     onClick={() => setMobileStep('categories')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-4 w-4" />
                     <span>Categories</span>
                   </button>
                   <span className="text-sm font-extrabold text-[#113819] truncate">
@@ -1033,9 +1033,9 @@ export default function ManageProductsPage() {
                         setMobileStep('categories');
                         setSearch('');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
                     >
-                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <ArrowLeft className="h-4 w-4" />
                       <span>Categories</span>
                     </button>
                     <span className="text-sm font-extrabold text-[#113819] truncate">
