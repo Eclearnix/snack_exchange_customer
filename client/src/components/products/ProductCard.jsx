@@ -6,6 +6,8 @@ export default function ProductCard({
   product,
   qty = 0,
   onChangeQty,
+  sodaVariant = 'regular',
+  onChangeSodaVariant,
   recipeStatus = null,
   makeableUnits = null,
 }) {
@@ -13,6 +15,13 @@ export default function ProductCard({
   const isPlanetSoda =
     product.inventoryMode === 'soda_tank' ||
     String(product.category || '').trim().toLowerCase() === 'planet sodas';
+  const effectivePrice = isPlanetSoda
+    ? sodaVariant === 'add_on'
+      ? 20
+      : sodaVariant === 'reorder'
+        ? 10
+        : product.currentPrice
+    : product.currentPrice;
   const rawStock = Math.max(
     0,
     Number(product.stock?.availableStock ?? product.availableStock ?? 0)
@@ -53,7 +62,7 @@ export default function ProductCard({
           </h3>
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
             <span className="text-sm font-mono font-extrabold text-[#4CBB17]">
-              {formatINR(product.currentPrice)}
+              {formatINR(effectivePrice)}
             </span>
             <span
               className={`text-[10px] font-mono truncate ${
@@ -92,7 +101,7 @@ export default function ProductCard({
 
           {qty > 0 ? (
             <span className="text-[11px] font-bold text-[#113819] font-mono tabular-nums">
-              {formatINR(qty * Number(product.currentPrice || 0))}
+              {formatINR(qty * Number(effectivePrice || 0))}
             </span>
           ) : !isPlanetSoda && !hasRecipe ? (
             <span className="px-1.5 py-0.5 rounded bg-red-50 text-[#EF4444] text-[9px] font-bold">
@@ -108,6 +117,29 @@ export default function ProductCard({
             </span>
           ) : null}
         </div>
+
+        {isPlanetSoda && (
+          <div className="grid grid-cols-3 gap-1 pt-0.5">
+            {[
+              { key: 'regular', label: 'Regular' },
+              { key: 'add_on', label: 'Add-on ₹20' },
+              { key: 'reorder', label: 'Re-order ₹10' },
+            ].map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => onChangeSodaVariant?.(pid, opt.key)}
+                className={`py-1 px-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer truncate ${
+                  sodaVariant === opt.key
+                    ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
+                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

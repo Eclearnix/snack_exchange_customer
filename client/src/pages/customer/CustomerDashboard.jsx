@@ -1428,6 +1428,10 @@ export default function CustomerDashboard() {
                     product={product}
                     qty={quantities[product._id] || 0}
                     onChangeQty={handleQtyChange}
+                    sodaVariant={sodaVariants[product._id] || 'regular'}
+                    onChangeSodaVariant={(id, variant) =>
+                      setSodaVariants((prev) => ({ ...prev, [id]: variant }))
+                    }
                     recipeStatus={
                       ingData?.products?.find(
                         (p) => String(p._id || p.productId) === String(product._id)
@@ -1801,6 +1805,10 @@ export default function CustomerDashboard() {
                           product={product}
                           qty={quantities[product._id] || 0}
                           onChangeQty={handleQtyChange}
+                          sodaVariant={sodaVariants[product._id] || 'regular'}
+                          onChangeSodaVariant={(id, variant) =>
+                            setSodaVariants((prev) => ({ ...prev, [id]: variant }))
+                          }
                           recipeStatus={
                             ingData?.products?.find(
                               (p) => String(p._id || p.productId) === String(product._id)
@@ -1893,7 +1901,7 @@ export default function CustomerDashboard() {
               </div>
             ) : (
               <div className="max-h-64 overflow-y-auto divide-y divide-[#F3F4F6] pr-1">
-                {selectedItems.map(({ product, quantity, variant, unitPrice, displayName, lineTotal }) => {
+                {selectedItems.map(({ product, quantity, unitPrice, displayName, lineTotal }) => {
                   const isPlanetSoda =
                     product.inventoryMode === 'soda_tank' ||
                     String(product.category || '').trim().toLowerCase() === 'planet sodas';
@@ -1904,69 +1912,39 @@ export default function CustomerDashboard() {
                   return (
                     <div
                       key={product._id}
-                      className="py-2.5 space-y-2"
+                      className="py-2.5 flex items-center justify-between gap-2"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-[#113819] truncate">{displayName}</p>
-                          <p className="text-[11px] font-mono text-[#6B7280]">
-                            {formatINR(unitPrice)} × {quantity}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
-                            <button
-                              type="button"
-                              onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
-                              className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <span className="w-6 text-center text-[11px] font-bold font-mono">
-                              {quantity}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={isPlanetSoda && quantity >= avail}
-                              onClick={() => handleQtyChange(product._id, quantity + 1)}
-                              className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                          <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
-                            {formatINR(lineTotal)}
-                          </span>
-                        </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-[#113819] truncate">{displayName}</p>
+                        <p className="text-[11px] font-mono text-[#6B7280]">
+                          {formatINR(unitPrice)} × {quantity}
+                        </p>
                       </div>
-
-                      {isPlanetSoda && (
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {[
-                            { key: 'regular', label: `Regular (${formatINR(product.currentPrice)})` },
-                            { key: 'add_on', label: 'Add-on (₹20)' },
-                            { key: 'reorder', label: 'Re-order (₹10)' },
-                          ].map((opt) => (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() =>
-                                setSodaVariants((prev) => ({
-                                  ...prev,
-                                  [product._id]: opt.key,
-                                }))
-                              }
-                              className={`py-1 px-1.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
-                                variant === opt.key
-                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+                          <button
+                            type="button"
+                            onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="w-6 text-center text-[11px] font-bold font-mono">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isPlanetSoda && quantity >= avail}
+                            onClick={() => handleQtyChange(product._id, quantity + 1)}
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                          >
+                            +
+                          </button>
                         </div>
-                      )}
+                        <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
+                          {formatINR(lineTotal)}
+                        </span>
+                      </div>
                     </div>
                   );
                 })}
