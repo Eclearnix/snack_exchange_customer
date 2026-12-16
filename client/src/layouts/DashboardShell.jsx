@@ -337,7 +337,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             </div>
           </div>
 
-          {actions && <div className="lg:hidden shrink-0">{actions}</div>}
+          {actions && <div className="shrink-0">{actions}</div>}
         </div>
 
         {children}
