@@ -45,7 +45,7 @@ import { formatINR } from '../../utils/currency';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const isNonVegProduct = (product) => {
-  if (product?.isVeg === false) return true;
+  if (typeof product?.isVeg === 'boolean') return !product.isVeg;
   const diet = String(product?.dietType || '').trim().toLowerCase();
   if (diet.includes('non')) return true;
   const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();

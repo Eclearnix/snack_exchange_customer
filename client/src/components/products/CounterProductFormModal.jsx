@@ -29,22 +29,27 @@ const servingsToLitres = (servings) => {
 
 const DEFAULT_FORM = {
   name: '',
-  category: 'Fresh Sodas',
+  category: '',
+  customCategory: '',
+  isVeg: true,
   description: '',
   image: '',
-  currentPrice: FIXED_MIN_PRICE,
-  initialStock: DEFAULT_TANK_LITRES,
-  lowStockThreshold: 2.5,
+  currentPrice: 99,
+  initialStock: 10,
+  lowStockThreshold: 5,
   status: 'active',
 };
 
 const CATEGORY_PRESETS = [
-  'Fresh Sodas',
-  'Tropical Sodas',
-  'Citrus Sodas',
-  'Fruit Sodas',
-  'Classic Coolers',
-  'Herbal Sodas',
+  'planet Sodas',
+  'Mojitos',
+  'Popcorn',
+  'Burgers',
+  'Pizza',
+  'French Fries',
+  'Crunchies & Fries Corner',
+  'Gourmet & Bespoke Foods',
+  'MRP Items',
 ];
 
 const readFileAsDataUrl = (file) =>
@@ -82,32 +87,61 @@ const compressRasterDataUrl = (rawDataUrl, mimeType) =>
     img.src = rawDataUrl;
   });
 
-export default function CounterProductFormModal({ open, product, onClose, onSave }) {
+export default function CounterProductFormModal({
+  open,
+  product,
+  categories = [],
+  defaultCategory = '',
+  onClose,
+  onSave,
+}) {
   const isEditing = Boolean(product?._id);
   const fileInputRef = useRef(null);
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [creatingNewCategory, setCreatingNewCategory] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const { showError } = useToast();
 
+  const allCategoryOptions = Array.from(
+    new Set([...CATEGORY_PRESETS, ...categories.filter((c) => c && c !== 'All')])
+  );
+
   useEffect(() => {
     if (!open) return;
     setUploadingImage(false);
+    setCreatingNewCategory(false);
     if (product) {
+      const cat = product.category || 'Burgers';
+      const isSoda = String(cat).trim().toLowerCase() === 'planet sodas';
       setForm({
         name: product.name || '',
-        category: product.category || 'Fresh Sodas',
+        category: cat,
+        customCategory: '',
+        isVeg: product.isVeg !== false,
         description: product.description || '',
         image: product.image || '',
-        currentPrice: clampWholeMarketPrice(product.currentPrice, FIXED_MIN_PRICE),
-        initialStock: servingsToLitres(product.stock?.availableStock ?? 0),
-        lowStockThreshold: servingsToLitres(product.stock?.lowStockThreshold ?? 10),
+        currentPrice: isSoda
+          ? clampWholeMarketPrice(product.currentPrice, FIXED_MIN_PRICE)
+          : Number(product.currentPrice || 99),
+        initialStock: isSoda
+          ? servingsToLitres(product.stock?.availableStock ?? 0)
+          : Number(product.stock?.availableStock ?? 0),
+        lowStockThreshold: isSoda
+          ? servingsToLitres(product.stock?.lowStockThreshold ?? 10)
+          : Number(product.stock?.lowStockThreshold ?? 5),
         status: product.status || 'active',
       });
     } else {
-      setForm(DEFAULT_FORM);
+      const initCat =
+        defaultCategory && defaultCategory !== 'All' ? defaultCategory : allCategoryOptions[0] || 'Burgers';
+      setForm({
+        ...DEFAULT_FORM,
+        category: initCat,
+        currentPrice: String(initCat).trim().toLowerCase() === 'planet sodas' ? FIXED_MIN_PRICE : 99,
+      });
     }
-  }, [open, product]);
+  }, [open, product, defaultCategory]);
 
   if (!open) return null;
 
@@ -149,27 +183,40 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
     }
   };
 
+  const effectiveCategory = (creatingNewCategory ? form.customCategory : form.category).trim();
+  const isSodaCategory = effectiveCategory.toLowerCase() === 'planet sodas';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!effectiveCategory || effectiveCategory.length < 2) {
+      showError('Please select or enter a category name.', 'Category Required');
+      return;
+    }
+
     const curP = Number(form.currentPrice);
-    const initServings = litresToServings(form.initialStock);
-    const lowServings = litresToServings(form.lowStockThreshold);
-
-    if (!Number.isInteger(curP) || curP < FIXED_MIN_PRICE || curP > FIXED_MAX_PRICE) {
-      showError(
-        `Today's price must be a whole Rupee between constant ₹${FIXED_MIN_PRICE} and ₹${FIXED_MAX_PRICE}.`,
-        'Invalid Price'
-      );
+    if (isSodaCategory) {
+      if (!Number.isInteger(curP) || curP < FIXED_MIN_PRICE || curP > FIXED_MAX_PRICE) {
+        showError(
+          `Soda price must be a whole Rupee between ₹${FIXED_MIN_PRICE} and ₹${FIXED_MAX_PRICE}.`,
+          'Invalid Price'
+        );
+        return;
+      }
+    } else if (!Number.isFinite(curP) || curP < 1) {
+      showError('Price must be at least ₹1.', 'Invalid Price');
       return;
     }
 
-    if (!isEditing && (!Number.isInteger(initServings) || initServings < 0)) {
+    const initStockVal = isSodaCategory
+      ? litresToServings(form.initialStock)
+      : Math.max(0, Math.round(Number(form.initialStock || 0)));
+    const lowAlertVal = isSodaCategory
+      ? litresToServings(form.lowStockThreshold)
+      : Math.max(0, Math.round(Number(form.lowStockThreshold || 0)));
+
+    if (!isEditing && isSodaCategory && (!Number.isInteger(initStockVal) || initStockVal < 0)) {
       showError('Starting soda must be entered in 0.25 L steps (e.g. 16 L).', 'Invalid Volume');
-      return;
-    }
-    if (!isEditing && (!Number.isInteger(lowServings) || lowServings < 0)) {
-      showError('Low soda alert must be entered in 0.25 L steps (e.g. 2.5 L).', 'Invalid Volume');
       return;
     }
 
@@ -177,14 +224,16 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
     try {
       await onSave({
         name: form.name.trim(),
-        category: form.category.trim(),
-        description: form.description.trim(),
+        category: effectiveCategory,
+        isVeg: Boolean(form.isVeg),
+        description:
+          form.description.trim() || `${form.name.trim()} (${effectiveCategory})`,
         image: form.image.trim(),
-        minPrice: FIXED_MIN_PRICE,
-        maxPrice: FIXED_MAX_PRICE,
+        minPrice: isSodaCategory ? FIXED_MIN_PRICE : curP,
+        maxPrice: isSodaCategory ? FIXED_MAX_PRICE : curP,
         currentPrice: curP,
         status: form.status,
-        ...(!isEditing ? { initialStock: initServings, lowStockThreshold: lowServings } : {}),
+        ...(!isEditing ? { initialStock: initStockVal, lowStockThreshold: lowAlertVal } : {}),
       });
       onClose();
     } catch (err) {
@@ -202,10 +251,10 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
           <div>
             <h2 className="text-base font-extrabold text-[#113819]">
-              {isEditing ? `Edit ${product.name}` : 'Add New Drink'}
+              {isEditing ? `Edit ${product.name}` : 'Add New Product'}
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Update drink details, photo, and whole-Rupee starting price (₹25–₹35).
+              Choose or create a category, select Veg or Non-Veg, and enter product details.
             </p>
           </div>
           <button
@@ -299,10 +348,90 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
             />
           </div>
 
+          {/* Step 1: Category (Select Existing or Create New) */}
+          <div className="space-y-2 rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold text-[#113819]">
+                1. Category
+              </label>
+              <button
+                type="button"
+                onClick={() => setCreatingNewCategory((v) => !v)}
+                className="text-[11px] font-bold text-[#4CBB17] hover:underline cursor-pointer"
+              >
+                {creatingNewCategory ? 'Select Existing Category' : '+ Create New Category'}
+              </button>
+            </div>
+            {creatingNewCategory ? (
+              <input
+                name="customCategory"
+                type="text"
+                required
+                minLength={2}
+                maxLength={50}
+                value={form.customCategory}
+                onChange={handleChange}
+                placeholder="Enter new category name (e.g. Momos, Waffles)"
+                className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+              />
+            ) : (
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2 text-sm font-semibold text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+              >
+                {allCategoryOptions.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Step 2: Veg or Non-Veg */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-[#113819]">
+              2. Type (Veg / Non-Veg)
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, isVeg: true }))}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
+                  form.isVeg
+                    ? 'bg-[#EAFCE2] text-[#113819] border-[#16A34A]'
+                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                }`}
+              >
+                <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
+                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+                </span>
+                <span>Veg</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, isVeg: false }))}
+                className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
+                  !form.isVeg
+                    ? 'bg-red-50 text-red-700 border-red-600'
+                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                }`}
+              >
+                <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
+                  <span className="h-2 w-2 rounded-full bg-red-600" />
+                </span>
+                <span>Non-Veg</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Step 3: Product Name & Price */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#113819] mb-1">
-                Drink Name
+                3. Product Name
               </label>
               <input
                 name="name"
@@ -312,105 +441,55 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
                 maxLength={60}
                 value={form.name}
                 onChange={handleChange}
-                placeholder="e.g. Mango Soda"
+                placeholder="e.g. Cheese Corn Momos"
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#113819] mb-1">
-                Drink Group
-              </label>
-              <input
-                name="category"
-                type="text"
-                list="counter-beverage-categories"
-                required
-                minLength={2}
-                maxLength={50}
-                value={form.category}
-                onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
-              />
-              <datalist id="counter-beverage-categories">
-                {CATEGORY_PRESETS.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
-              About This Drink
-            </label>
-            <textarea
-              name="description"
-              required
-              minLength={5}
-              maxLength={500}
-              rows={3}
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Write a short description..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
-                Base Price (Fixed)
-              </label>
-              <input
-                type="number"
-                readOnly
-                value={FIXED_MIN_PRICE}
-                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
-                Today&apos;s Price (₹)
+                {isSodaCategory ? 'Price (₹25–₹35)' : 'Selling Price (₹)'}
               </label>
               <input
                 name="currentPrice"
                 type="number"
                 required
-                min={FIXED_MIN_PRICE}
-                max={FIXED_MAX_PRICE}
+                min={isSodaCategory ? FIXED_MIN_PRICE : 1}
+                max={isSodaCategory ? FIXED_MAX_PRICE : undefined}
                 step={1}
                 value={form.currentPrice}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono font-bold text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
-                Max Price (Fixed)
-              </label>
-              <input
-                type="number"
-                readOnly
-                value={FIXED_MAX_PRICE}
-                className="w-full rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] px-3 py-2 text-sm font-mono font-bold text-[#6B7280] cursor-not-allowed"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#113819] mb-1">
+              Description
+            </label>
+            <textarea
+              name="description"
+              maxLength={500}
+              rows={2}
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Short description of this product (optional)..."
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+            />
           </div>
 
           {!isEditing && (
             <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
               <div>
                 <label className="block text-xs font-semibold text-[#113819] mb-1">
-                  Starting Soda (Litres)
+                  {isSodaCategory ? 'Starting Soda (Litres)' : 'Initial Stock (pcs)'}
                 </label>
                 <input
                   name="initialStock"
                   type="number"
                   min={0}
-                  step={0.25}
+                  step={isSodaCategory ? 0.25 : 1}
                   required
                   value={form.initialStock}
                   onChange={handleChange}
@@ -420,13 +499,13 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
 
               <div>
                 <label className="block text-xs font-semibold text-[#113819] mb-1">
-                  Low Soda Alert (Litres)
+                  {isSodaCategory ? 'Low Soda Alert (Litres)' : 'Low Stock Alert (pcs)'}
                 </label>
                 <input
                   name="lowStockThreshold"
                   type="number"
                   min={0}
-                  step={0.25}
+                  step={isSodaCategory ? 0.25 : 1}
                   required
                   value={form.lowStockThreshold}
                   onChange={handleChange}
@@ -464,7 +543,7 @@ export default function CounterProductFormModal({ open, product, onClose, onSave
               disabled={saving || uploadingImage}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
-              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Drink'}
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Product'}
             </button>
           </div>
         </form>

@@ -113,6 +113,10 @@ const productSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    isVeg: {
+      type: Boolean,
+      default: true,
+    },
     pricingMode: {
       type: String,
       enum: PRODUCT_PRICING_MODES,
