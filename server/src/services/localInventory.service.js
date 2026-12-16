@@ -58,10 +58,15 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
   }
 
   let minMakeable = Infinity;
+  let requiredCount = 0;
   const shortageIngredients = [];
   const lowIngredients = [];
 
   for (const line of recipe.ingredients) {
+    if (line.isOptional) {
+      continue;
+    }
+    requiredCount += 1;
     const ing = ingredientMap.get(String(line.ingredientId));
     if (!ing) {
       minMakeable = 0;
@@ -106,9 +111,14 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
     }
   }
 
-  const maxMakeableUnits = Number.isFinite(minMakeable) ? Math.max(0, minMakeable) : 0;
+  const maxMakeableUnits =
+    requiredCount === 0
+      ? null
+      : Number.isFinite(minMakeable)
+        ? Math.max(0, minMakeable)
+        : 0;
   let ingredientStockStatus = 'ready';
-  if (maxMakeableUnits <= 0 || shortageIngredients.length > 0) {
+  if (requiredCount > 0 && (maxMakeableUnits <= 0 || shortageIngredients.length > 0)) {
     ingredientStockStatus = 'out_of_stock';
   } else if (lowIngredients.length > 0) {
     ingredientStockStatus = 'low_stock';
@@ -176,6 +186,7 @@ export const listLocalInventoryOverview = async () => {
                 ingredientName: matchedIng?.name || line.ingredientName,
                 quantityPerUnit: line.quantityPerUnit,
                 unit: line.unit,
+                isOptional: Boolean(line.isOptional),
                 availableStock: matchedIng?.currentStock ?? 0,
                 availableUnit: matchedIng?.unit || line.unit,
                 stockStatus: matchedIng ? getIngredientStockStatus(matchedIng) : 'out_of_stock',
@@ -488,11 +499,13 @@ export const saveProductRecipe = async (
       prev.quantityPerUnit = roundQty(
         prev.quantityPerUnit + convertIngredientUnits(qty, reqUnit, prev.unit)
       );
+      prev.isOptional = prev.isOptional && Boolean(row.isOptional);
     } else {
       merged.set(key, {
         ingredientId: key,
         quantityPerUnit: qty,
         unit: reqUnit,
+        isOptional: Boolean(row.isOptional),
       });
     }
   }
@@ -520,6 +533,7 @@ export const saveProductRecipe = async (
       ingredientName: dbIng.name,
       quantityPerUnit: line.quantityPerUnit,
       unit: line.unit,
+      isOptional: Boolean(line.isOptional),
     });
   }
 
@@ -609,6 +623,7 @@ export const validateLocalIngredientsForOrder = async (items = []) => {
     const unitsOrdered = Number(item.quantity || 0);
 
     for (const line of recipe.ingredients) {
+      if (line.isOptional) continue;
       const ing = ingMap.get(String(line.ingredientId));
       if (!ing) {
         throw new ApiError(
@@ -693,6 +708,7 @@ export const deductLocalIngredientsForOrder = async (
     if (unitsOrdered <= 0) continue;
 
     for (const line of recipe.ingredients) {
+      if (line.isOptional) continue;
       const ing = ingMap.get(String(line.ingredientId));
       if (!ing) continue;
 

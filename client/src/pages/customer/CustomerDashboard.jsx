@@ -355,6 +355,7 @@ export default function CustomerDashboard() {
         ingredientId: String(r.ingredientId),
         quantityPerUnit: String(r.quantityPerUnit),
         unit: r.unit || 'g',
+        isOptional: Boolean(r.isOptional),
       })),
       frozenCount:
         isFrozenExisting && rp.maxMakeableUnits != null ? String(rp.maxMakeableUnits) : '',
@@ -469,6 +470,7 @@ export default function CustomerDashboard() {
         ingredientId: r.ingredientId,
         quantityPerUnit: Number(r.quantityPerUnit),
         unit: r.unit,
+        isOptional: Boolean(r.isOptional),
       }));
     setRecipeSaving(true);
     try {
@@ -1184,9 +1186,16 @@ export default function CustomerDashboard() {
                         <p className="text-[11px] text-[#6B7280]">No recipe configured yet.</p>
                       ) : (
                         rp.recipe.ingredients.map((line) => (
-                          <div key={line.ingredientId} className="flex justify-between">
-                            <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#4CBB17]">
+                          <div key={line.ingredientId} className="flex justify-between gap-2">
+                            <span className="truncate">
+                              {line.ingredientName}
+                              {line.isOptional && (
+                                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                                  Optional
+                                </span>
+                              )}
+                            </span>
+                            <span className="font-mono font-bold text-[#4CBB17] shrink-0">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -2130,7 +2139,7 @@ export default function CustomerDashboard() {
                             return { ...prev, lines: nextLines };
                           });
                         }}
-                        className="col-span-6 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold"
+                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold"
                       >
                         <option value="">-- Select Ingredient --</option>
                         {ingredients.map((ing) => (
@@ -2155,11 +2164,33 @@ export default function CustomerDashboard() {
                           });
                         }}
                         placeholder="Qty e.g. 150"
-                        className="col-span-3 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-mono"
+                        className="col-span-2 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
                       />
                       <span className="col-span-2 text-xs font-mono font-bold text-[#6B7280] text-center">
                         {selectedIng?.unit || line.unit}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRecipeModal((prev) => {
+                            if (!prev) return null;
+                            const nextLines = [...prev.lines];
+                            nextLines[idx] = {
+                              ...nextLines[idx],
+                              isOptional: !nextLines[idx].isOptional,
+                            };
+                            return { ...prev, lines: nextLines };
+                          })
+                        }
+                        title="Optional ingredients won't block making the product when out of stock"
+                        className={`col-span-2 h-9 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                          line.isOptional
+                            ? 'bg-amber-50 border-amber-300 text-amber-700'
+                            : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#113819]'
+                        }`}
+                      >
+                        {line.isOptional ? 'Optional ✓' : 'Optional'}
+                      </button>
                       <button
                         type="button"
                         onClick={() =>
@@ -2193,6 +2224,7 @@ export default function CustomerDashboard() {
                                   ingredientId: ingredients[0]?._id || '',
                                   quantityPerUnit: '',
                                   unit: ingredients[0]?.unit || 'g',
+                                  isOptional: false,
                                 },
                               ],
                             }

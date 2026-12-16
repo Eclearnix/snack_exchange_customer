@@ -247,6 +247,7 @@ export default function ManageProductsPage() {
         ingredientId: String(r.ingredientId),
         quantityPerUnit: String(r.quantityPerUnit),
         unit: r.unit || 'g',
+        isOptional: Boolean(r.isOptional),
       })),
       frozenCount: isFrozenExisting && rp.maxMakeableUnits != null ? String(rp.maxMakeableUnits) : '',
     });
@@ -301,6 +302,7 @@ export default function ManageProductsPage() {
             ingredientId: l.ingredientId,
             quantityPerUnit: Number(l.quantityPerUnit),
             unit: l.unit || 'g',
+            isOptional: Boolean(l.isOptional),
           }));
         await savePosProductRecipe(recipeModal.product.productId, { ingredients: validLines });
         showSuccess(`Saved recipe for ${recipeModal.product.name}.`);
@@ -797,9 +799,16 @@ export default function ManageProductsPage() {
                         </p>
                       ) : (
                         rp.recipe.ingredients.map((line) => (
-                          <div key={line.ingredientId} className="flex justify-between">
-                            <span>{line.ingredientName}</span>
-                            <span className="font-mono font-bold text-[#4CBB17]">
+                          <div key={line.ingredientId} className="flex justify-between gap-2">
+                            <span className="truncate">
+                              {line.ingredientName}
+                              {line.isOptional && (
+                                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                                  Optional
+                                </span>
+                              )}
+                            </span>
+                            <span className="font-mono font-bold text-[#4CBB17] shrink-0">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -1357,7 +1366,7 @@ export default function ManageProductsPage() {
                                   : null
                               );
                             }}
-                            className="col-span-6 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819]"
+                            className="col-span-5 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819]"
                           >
                             {ingredients.map((ing) => (
                               <option key={ing._id} value={ing._id}>
@@ -1384,11 +1393,33 @@ export default function ManageProductsPage() {
                                   : null
                               )
                             }
-                            className="col-span-3 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
+                            className="col-span-2 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
                           />
                           <span className="col-span-2 text-xs font-bold text-[#6B7280] text-center">
                             {line.unit}
                           </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRecipeModal((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      lines: prev.lines.map((l, i) =>
+                                        i === idx ? { ...l, isOptional: !l.isOptional } : l
+                                      ),
+                                    }
+                                  : null
+                              )
+                            }
+                            className={`col-span-2 h-9 rounded-lg border text-[10px] font-bold cursor-pointer ${
+                              line.isOptional
+                                ? 'bg-amber-50 border-amber-300 text-amber-700'
+                                : 'bg-white border-[#E5E7EB] text-[#6B7280]'
+                            }`}
+                          >
+                            {line.isOptional ? 'Opt ✓' : 'Optional'}
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
@@ -1420,6 +1451,7 @@ export default function ManageProductsPage() {
                                   ingredientId: ingredients[0]?._id || '',
                                   quantityPerUnit: '',
                                   unit: ingredients[0]?.unit || 'g',
+                                  isOptional: false,
                                 },
                               ],
                             }

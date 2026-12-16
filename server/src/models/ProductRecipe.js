@@ -23,6 +23,10 @@ const recipeItemSchema = new mongoose.Schema(
       enum: INGREDIENT_UNITS,
       required: true,
     },
+    isOptional: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false }
 );
