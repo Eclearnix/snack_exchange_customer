@@ -965,7 +965,7 @@ export default function CustomerDashboard() {
                 onChange={(e) => setIngUnit(e.target.value)}
                 className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
               >
-                {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
+                {['g', 'ml', 'l', 'pcs'].map((u) => (
                   <option key={u} value={u}>
                     {u}
                   </option>
