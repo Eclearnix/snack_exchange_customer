@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   Boxes,
+  ChevronRight,
   History,
   Lock,
   PackagePlus,
@@ -28,6 +30,16 @@ import { formatINR } from '../../utils/currency';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const SERVING_ML = 250;
+
+const isNonVegProduct = (product) => {
+  if (product?.isVeg === false) return true;
+  const diet = String(product?.dietType || '').trim().toLowerCase();
+  if (diet.includes('non')) return true;
+  const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();
+  return /\b(chicken|egg|eggs|mutton|fish|prawn|prawns|shrimp|meat|beef|pork|bacon|salami|sausage|pepperoni|keema|omelette|omlet|non[- ]?veg)\b/i.test(
+    text
+  );
+};
 const TANK_LITRES = 16;
 
 const isSodaTankProduct = (product) =>
@@ -110,6 +122,8 @@ export default function CounterStockPage() {
     () => new Map(cachedStock?.recipeEntries ?? [])
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
+  const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [loading, setLoading] = useState(() => !cachedStock);
   const [submitting, setSubmitting] = useState(false);
 
@@ -539,9 +553,118 @@ export default function CounterStockPage() {
         </div>
       </div>
 
-      {/* Category Filter Tabs */}
+      {/* Mobile PWA Category Grid (< lg) */}
+      {mobileStep === 'categories' ? (
+        <div className="lg:hidden space-y-3 mb-6">
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+            <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Tap a category to view Veg &amp; Non-Veg product stock.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {categories
+              .filter((c) => c !== 'All')
+              .map((cat) => {
+                const count = items.filter(
+                  (inv) =>
+                    String(inv.productId?.category || '').toLowerCase() === cat.toLowerCase() ||
+                    (cat.toLowerCase() === 'mrp items' &&
+                      String(inv.productId?.parentCategory || '').toLowerCase() === 'mrp items')
+                ).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      setMobileDietFilter('all');
+                      setMobileStep('products');
+                    }}
+                    className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                        {cat}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                    </div>
+                    <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                      {count} {count === 1 ? 'item' : 'items'}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      ) : (
+        (() => {
+          const vegCount = filteredItems.filter((inv) => !isNonVegProduct(inv.productId)).length;
+          const nonVegCount = filteredItems.filter((inv) => isNonVegProduct(inv.productId)).length;
+          return (
+            <div className="lg:hidden rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3 mb-4">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileStep('categories')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Categories</span>
+                </button>
+                <span className="text-sm font-extrabold text-[#113819] truncate">
+                  {selectedCategory}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileDietFilter('all')}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    mobileDietFilter === 'all'
+                      ? 'bg-[#113819] text-white border-[#113819]'
+                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                  }`}
+                >
+                  All ({filteredItems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileDietFilter('veg')}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    mobileDietFilter === 'veg'
+                      ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                  }`}
+                >
+                  <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                  </span>
+                  <span>Veg ({vegCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileDietFilter('non_veg')}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    mobileDietFilter === 'non_veg'
+                      ? 'bg-red-600 text-white border-red-600'
+                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                  }`}
+                >
+                  <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                  </span>
+                  <span>Non-Veg ({nonVegCount})</span>
+                </button>
+              </div>
+            </div>
+          );
+        })()
+      )}
+
+      {/* Category Filter Tabs (Desktop) */}
       {categories.length > 1 && (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="hidden lg:flex mb-5 flex-wrap items-center gap-2">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -566,8 +689,18 @@ export default function CounterStockPage() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          {filteredItems.map((inv) => {
+        <div
+          className={`${
+            mobileStep === 'categories' ? 'hidden lg:grid' : 'grid'
+          } grid-cols-1 xl:grid-cols-2 gap-6`}
+        >
+          {filteredItems
+            .filter((inv) => {
+              if (mobileDietFilter === 'veg') return !isNonVegProduct(inv.productId);
+              if (mobileDietFilter === 'non_veg') return isNonVegProduct(inv.productId);
+              return true;
+            })
+            .map((inv) => {
             const product = inv.productId;
             const pid = product._id;
             const isSodaTank = isSodaTankProduct(product);
