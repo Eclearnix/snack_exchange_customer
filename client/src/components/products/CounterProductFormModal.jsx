@@ -3,6 +3,7 @@ import { ImagePlus, Trash2, Upload, X } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 import { uploadCounterProductImage } from '../../services/product.service';
 import { resolveProductImageUrl } from '../../utils/image';
+import { isNonVegProduct } from '../../utils/diet';
 
 const FIXED_MIN_PRICE = 25;
 const FIXED_MAX_PRICE = 35;
@@ -118,7 +119,7 @@ export default function CounterProductFormModal({
         name: product.name || '',
         category: cat,
         customCategory: '',
-        isVeg: product.isVeg !== false,
+        isVeg: !isNonVegProduct(product),
         description: product.description || '',
         image: product.image || '',
         currentPrice: isSoda

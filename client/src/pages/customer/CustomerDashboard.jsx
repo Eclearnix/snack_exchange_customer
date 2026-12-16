@@ -44,17 +44,8 @@ import {
 } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
+import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
-
-const isNonVegProduct = (product) => {
-  if (typeof product?.isVeg === 'boolean') return !product.isVeg;
-  const diet = String(product?.dietType || '').trim().toLowerCase();
-  if (diet.includes('non')) return true;
-  const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();
-  return /\b(chicken|egg|eggs|mutton|fish|prawn|prawns|shrimp|meat|beef|pork|bacon|salami|sausage|pepperoni|keema|omelette|omlet|non[- ]?veg)\b/i.test(
-    text
-  );
-};
 
 export default function CustomerDashboard() {
   const cachedDash = useMemo(() => getPageCache('counter_dashboard'), []);

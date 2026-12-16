@@ -27,19 +27,10 @@ import {
   updateCounterProductInventory,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
+import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const SERVING_ML = 250;
-
-const isNonVegProduct = (product) => {
-  if (typeof product?.isVeg === 'boolean') return !product.isVeg;
-  const diet = String(product?.dietType || '').trim().toLowerCase();
-  if (diet.includes('non')) return true;
-  const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();
-  return /\b(chicken|egg|eggs|mutton|fish|prawn|prawns|shrimp|meat|beef|pork|bacon|salami|sausage|pepperoni|keema|omelette|omlet|non[- ]?veg)\b/i.test(
-    text
-  );
-};
 const TANK_LITRES = 16;
 
 const isSodaTankProduct = (product) =>
