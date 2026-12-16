@@ -57,9 +57,16 @@ export default function MyOrdersPage() {
 
   useEffect(() => {
     loadOrders();
-    if (socketConnected) return undefined;
+    const onPwaRefresh = () => loadOrders({ silent: true });
+    window.addEventListener('se:pwa-refresh', onPwaRefresh);
+    if (socketConnected) {
+      return () => window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+    }
     const poll = setInterval(() => loadOrders({ silent: true }), 20000);
-    return () => clearInterval(poll);
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+    };
   }, [loadOrders, socketConnected]);
 
   useEffect(() => {

@@ -6,6 +6,7 @@ import {
   BellRing,
   ChefHat,
   ChevronRight,
+  ClipboardList,
   Clock,
   CreditCard,
   Layers,
@@ -1226,6 +1227,24 @@ export default function CustomerDashboard() {
           <div className="xl:hidden space-y-4">
             {mobileStep === 'categories' ? (
               <div className="space-y-3">
+                <Link
+                  to="/customer/orders"
+                  className="w-full rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 transition-all"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-10 w-10 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center shrink-0">
+                      <ClipboardList className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-[#113819]">Billing History</p>
+                      <p className="text-xs text-[#6B7280] truncate">
+                        View past bills, tokens &amp; reprint receipts
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0" />
+                </Link>
+
                 <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
                   <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
                   <p className="text-xs text-[#6B7280] mt-0.5">
