@@ -18,11 +18,23 @@ const DEFAULT_RECEIPT_TEMPLATE = {
   headerNote: '',
   footerNote: 'Thank you for buying from Snack Exchange!',
   paperWidth: '80mm',
+  align: 'center',
+  fontSize: 'md',
+  itemLabel: 'Item',
+  qtyLabel: 'Qty',
+  rateLabel: 'Rate',
+  amountLabel: 'Amt',
+  totalLabel: 'TOTAL BILL',
+  tokenLabel: 'TOKEN NO',
   showToken: true,
+  showDate: true,
   showMode: true,
   showPayment: true,
   showCustomer: true,
   showBilledBy: true,
+  showTotalQty: true,
+  showSettlement: true,
+  showDividers: true,
 };
 
 const STATUS_LABEL = {
@@ -89,12 +101,16 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
         {/* Printable Receipt Body (Fixed Owner Template) */}
         <div className="p-6 max-h-[78vh] overflow-y-auto bg-white">
           <div
-            className={`mx-auto rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-5 sm:p-6 font-mono text-xs space-y-4 ${
-              template.paperWidth === '58mm' ? 'max-w-[260px]' : 'w-full'
-            }`}
+            className={`mx-auto rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-5 sm:p-6 font-mono space-y-4 ${
+              template.fontSize === 'sm' ? 'text-[10px]' : template.fontSize === 'lg' ? 'text-sm' : 'text-xs'
+            } ${template.paperWidth === '58mm' ? 'max-w-[260px]' : 'w-full'}`}
           >
             {/* Shop Header */}
-            <div className="text-center border-b border-dashed border-gray-300 pb-4">
+            <div
+              className={`${template.align === 'left' ? 'text-left' : 'text-center'} ${
+                template.showDividers !== false ? 'border-b border-dashed border-gray-300 pb-4' : 'pb-2'
+              }`}
+            >
               <p className="text-base font-extrabold tracking-wide text-[#113819] font-sans">
                 {template.storeName === 'SNACK EXCHANGE' ? (
                   <>
@@ -129,14 +145,16 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
               </div>
               {template.showToken && (
                 <div className="text-right">
-                  <span className="text-[#6B7280]">TOKEN NO:</span>
+                  <span className="text-[#6B7280]">{template.tokenLabel || 'TOKEN NO'}:</span>
                   <p className="font-extrabold text-[#4CBB17] text-sm">#{order.collectionCode}</p>
                 </div>
               )}
-              <div>
-                <span className="text-[#6B7280]">DATE:</span>
-                <p className="text-[#113819]">{createdAt}</p>
-              </div>
+              {template.showDate !== false && (
+                <div>
+                  <span className="text-[#6B7280]">DATE:</span>
+                  <p className="text-[#113819]">{createdAt}</p>
+                </div>
+              )}
               <div className="text-right">
                 <span className="text-[#6B7280]">STATUS:</span>
                 <p className="text-[#4CBB17] font-semibold">
@@ -183,12 +201,16 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
             </div>
 
             {/* Itemized Lines */}
-            <div className="border-b border-dashed border-gray-300 pb-4">
+            <div
+              className={
+                template.showDividers !== false ? 'border-b border-dashed border-gray-300 pb-4' : 'pb-2'
+              }
+            >
               <div className="grid grid-cols-12 text-[10px] uppercase text-[#6B7280] pb-2">
-                <span className="col-span-6">Beverage</span>
-                <span className="col-span-2 text-center">Qty</span>
-                <span className="col-span-2 text-right">Rate</span>
-                <span className="col-span-2 text-right">Amt</span>
+                <span className="col-span-6">{template.itemLabel || 'Item'}</span>
+                <span className="col-span-2 text-center">{template.qtyLabel || 'Qty'}</span>
+                <span className="col-span-2 text-right">{template.rateLabel || 'Rate'}</span>
+                <span className="col-span-2 text-right">{template.amountLabel || 'Amt'}</span>
               </div>
 
               <div className="space-y-2">
@@ -211,18 +233,22 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
 
             {/* Totals */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[#6B7280]">
-                <span>Total Bottles</span>
-                <span>{order.totalQuantity}</span>
-              </div>
-              <div className="flex justify-between text-[#6B7280]">
-                <span>Settlement Mode</span>
-                <span>
-                  {order.paymentStatus === 'paid' ? 'Paid at Counter' : 'Pay at Shop Counter'}
-                </span>
-              </div>
+              {template.showTotalQty !== false && (
+                <div className="flex justify-between text-[#6B7280]">
+                  <span>Total Qty</span>
+                  <span>{order.totalQuantity}</span>
+                </div>
+              )}
+              {template.showSettlement !== false && (
+                <div className="flex justify-between text-[#6B7280]">
+                  <span>Settlement Mode</span>
+                  <span>
+                    {order.paymentStatus === 'paid' ? 'Paid at Counter' : 'Pay at Shop Counter'}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-base font-extrabold text-[#113819] pt-2 border-t border-gray-200">
-                <span>TOTAL BILL</span>
+                <span>{template.totalLabel || 'TOTAL BILL'}</span>
                 <span className="text-[#4CBB17]">{formatINR(order.totalAmount)}</span>
               </div>
             </div>

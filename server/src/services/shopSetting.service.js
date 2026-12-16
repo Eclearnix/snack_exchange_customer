@@ -157,6 +157,8 @@ export const updateSirenAlertDuration = async ({ sirenAlertDurationSec }, userId
   );
 
 export const DEFAULT_PRINTER_TEMPLATE = {
+  id: 'default',
+  name: 'Default Counter Receipt',
   storeName: 'SNACK EXCHANGE',
   address: 'Snack Exchange, Meena food court, Thudiyalur Main road, Saravanampatty',
   phone: '',
@@ -164,17 +166,31 @@ export const DEFAULT_PRINTER_TEMPLATE = {
   headerNote: '',
   footerNote: 'Thank you for buying from Snack Exchange!',
   paperWidth: '80mm',
+  align: 'center',
+  fontSize: 'md',
+  itemLabel: 'Item',
+  qtyLabel: 'Qty',
+  rateLabel: 'Rate',
+  amountLabel: 'Amt',
+  totalLabel: 'TOTAL BILL',
+  tokenLabel: 'TOKEN NO',
   showToken: true,
+  showDate: true,
   showMode: true,
   showPayment: true,
   showCustomer: true,
   showBilledBy: true,
+  showTotalQty: true,
+  showSettlement: true,
+  showDividers: true,
   printerDeviceName: '',
 };
 
 export const normalizePrinterTemplate = (raw = {}) => {
   const src = raw && typeof raw === 'object' ? raw : {};
   return {
+    id: String(src.id || 'default').trim() || 'default',
+    name: String(src.name || 'Default Counter Receipt').trim() || 'Default Counter Receipt',
     storeName: String(src.storeName ?? DEFAULT_PRINTER_TEMPLATE.storeName).trim() || DEFAULT_PRINTER_TEMPLATE.storeName,
     address: String(src.address ?? DEFAULT_PRINTER_TEMPLATE.address).trim(),
     phone: String(src.phone ?? '').trim(),
@@ -182,11 +198,23 @@ export const normalizePrinterTemplate = (raw = {}) => {
     headerNote: String(src.headerNote ?? '').trim(),
     footerNote: String(src.footerNote ?? DEFAULT_PRINTER_TEMPLATE.footerNote).trim(),
     paperWidth: src.paperWidth === '58mm' ? '58mm' : '80mm',
+    align: src.align === 'left' ? 'left' : 'center',
+    fontSize: ['sm', 'md', 'lg'].includes(src.fontSize) ? src.fontSize : 'md',
+    itemLabel: String(src.itemLabel || 'Item').trim() || 'Item',
+    qtyLabel: String(src.qtyLabel || 'Qty').trim() || 'Qty',
+    rateLabel: String(src.rateLabel || 'Rate').trim() || 'Rate',
+    amountLabel: String(src.amountLabel || 'Amt').trim() || 'Amt',
+    totalLabel: String(src.totalLabel || 'TOTAL BILL').trim() || 'TOTAL BILL',
+    tokenLabel: String(src.tokenLabel || 'TOKEN NO').trim() || 'TOKEN NO',
     showToken: src.showToken !== undefined ? Boolean(src.showToken) : true,
+    showDate: src.showDate !== undefined ? Boolean(src.showDate) : true,
     showMode: src.showMode !== undefined ? Boolean(src.showMode) : true,
     showPayment: src.showPayment !== undefined ? Boolean(src.showPayment) : true,
     showCustomer: src.showCustomer !== undefined ? Boolean(src.showCustomer) : true,
     showBilledBy: src.showBilledBy !== undefined ? Boolean(src.showBilledBy) : true,
+    showTotalQty: src.showTotalQty !== undefined ? Boolean(src.showTotalQty) : true,
+    showSettlement: src.showSettlement !== undefined ? Boolean(src.showSettlement) : true,
+    showDividers: src.showDividers !== undefined ? Boolean(src.showDividers) : true,
     printerDeviceName: String(src.printerDeviceName ?? '').trim(),
   };
 };
@@ -196,21 +224,39 @@ export const formatSafeShopSettings = (settings) => {
   const plain = typeof settings.toJSON === 'function' ? settings.toJSON() : { ...settings };
   const counterPinEnabled = Boolean(plain.counterAccessPinHash);
   delete plain.counterAccessPinHash;
+  const activeTemplate = normalizePrinterTemplate(plain.printerTemplate);
+  const rawList = Array.isArray(plain.printerTemplates) && plain.printerTemplates.length > 0
+    ? plain.printerTemplates.map((t) => normalizePrinterTemplate(t))
+    : [activeTemplate];
   return {
     ...plain,
     counterPinEnabled,
-    printerTemplate: normalizePrinterTemplate(plain.printerTemplate),
+    printerTemplate: activeTemplate,
+    printerTemplates: rawList,
+    activePrinterTemplateId: String(plain.activePrinterTemplateId || activeTemplate.id || 'default'),
   };
 };
 
 export const updatePrinterTemplateSettings = async (payload, userId) => {
-  const printerTemplate = normalizePrinterTemplate(payload);
+  const hasBatch = Array.isArray(payload?.printerTemplates);
+  const normalizedList = hasBatch
+    ? payload.printerTemplates.map((t) => normalizePrinterTemplate(t))
+    : null;
+  const activeId = String(
+    payload?.activePrinterTemplateId || payload?.printerTemplate?.id || payload?.id || 'default'
+  );
+  const activeCandidate = hasBatch
+    ? normalizedList.find((t) => t.id === activeId) || normalizedList[0] || DEFAULT_PRINTER_TEMPLATE
+    : normalizePrinterTemplate(payload?.printerTemplate || payload);
+
   const settings = await withDbRetry(() =>
     ShopSetting.findOneAndUpdate(
       { key: 'global' },
       {
         $set: {
-          printerTemplate,
+          printerTemplate: activeCandidate,
+          printerTemplates: hasBatch ? normalizedList : [activeCandidate],
+          activePrinterTemplateId: activeCandidate.id,
           updatedBy: userId || null,
         },
         $setOnInsert: {
