@@ -844,7 +844,7 @@ export default function CustomerDashboard() {
           <button
             type="button"
             onClick={() => setPosTab('recipes')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'recipes'
                 ? 'bg-[#4CBB17] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
@@ -856,7 +856,7 @@ export default function CustomerDashboard() {
           <button
             type="button"
             onClick={() => setPosTab('inventory')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'inventory'
                 ? 'bg-[#4CBB17] text-white shadow-sm'
                 : 'text-[#6B7280] hover:text-[#113819]'
@@ -1220,7 +1220,7 @@ export default function CustomerDashboard() {
         </div>
 
         {/* Right: Current Counter POS Bill */}
-        <div className="space-y-6 xl:sticky xl:top-4">
+        <div id="counter-pos-bill" className="space-y-6 xl:sticky xl:top-4 scroll-mt-4">
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
@@ -1584,6 +1584,37 @@ export default function CustomerDashboard() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Sticky Mobile Bill Bar (above bottom nav) */}
+      {posTab === 'pos' && selectedItems.length > 0 && (
+        <div className="xl:hidden fixed bottom-[4.75rem] inset-x-3 z-30">
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('counter-pos-bill');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#113819] text-white shadow-lg border border-[#4CBB17]/40 cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-8 w-8 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
+                <Receipt className="h-4 w-4" />
+              </div>
+              <div className="text-left min-w-0">
+                <p className="text-[11px] font-semibold text-white/80">
+                  {totalBottles} {totalBottles === 1 ? 'item' : 'items'} in bill
+                </p>
+                <p className="text-sm font-extrabold font-mono text-white">
+                  {formatINR(grandTotal)}
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold shrink-0">
+              View &amp; Bill
+            </span>
+          </button>
         </div>
       )}
     </DashboardShell>

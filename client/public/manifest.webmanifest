@@ -1,0 +1,25 @@
+{
+  "name": "Snack Exchange POS",
+  "short_name": "SE Counter",
+  "description": "Mobile Counter POS for Billing, Products, and Stock Management",
+  "start_url": "/customer/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4CBB17",
+  "background_color": "#F4FCF5",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

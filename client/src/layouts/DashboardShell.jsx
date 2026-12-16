@@ -1,17 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
   Boxes,
-  ChevronDown,
   ClipboardList,
+  Download,
   LogOut,
   Package,
   Receipt,
   Settings,
-  SlidersHorizontal,
   Tv,
-  User,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
@@ -37,6 +35,38 @@ export default function DashboardShell({ title, description, actions = null, chi
   } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const handleInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    setInstallPrompt(null);
+  };
+
+  const mobileEssentialTabs = [
+    { label: 'Billing', to: '/customer/dashboard', icon: Receipt },
+    ...(allowCounterProductManipulation
+      ? [
+          { label: 'Products', to: '/customer/manage-products', icon: Package },
+          { label: 'Stocks', to: '/customer/manage-stock', icon: Boxes },
+        ]
+      : []),
+  ];
 
   const visibleNavLinks = allowCounterProductManipulation
     ? [
@@ -196,6 +226,16 @@ export default function DashboardShell({ title, description, actions = null, chi
           </NavLink>
 
           <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallPwa}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#4CBB17] text-white text-xs font-bold shadow-sm cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Install</span>
+              </button>
+            )}
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isConnected
@@ -214,7 +254,7 @@ export default function DashboardShell({ title, description, actions = null, chi
                       : 'bg-amber-500'
                 }`}
               />
-              {isConnected ? 'Connected' : connectionStatus === 'offline' ? 'Offline' : 'Connecting...'}
+              {isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...'}
             </span>
 
             <button
@@ -227,32 +267,9 @@ export default function DashboardShell({ title, description, actions = null, chi
             </button>
           </div>
         </div>
-
-        <div className="border-t border-[#E5E7EB] px-2 py-1 flex items-center overflow-x-auto bg-white">
-          <JellyRadio
-            items={navItems}
-            value={activeNavValue}
-            onChange={handleNavChange}
-            chipColor="#EAFCE2"
-            activeColor="#4CBB17"
-            textColor="#4CBB17"
-            activeTextColor="#FFFFFF"
-            size="sm"
-            gap={6}
-            radius={12}
-            swell={0.12}
-            barge={4}
-            shrink={0.04}
-            jelly={1}
-            bounce={0.25}
-            stagger={22}
-            stiffness={580}
-            ariaLabel="Counter Mobile Navigation"
-          />
-        </div>
       </header>
 
-      <main className="flex-1 w-full lg:pl-20 px-4 sm:px-6 lg:pr-8 py-5">
+      <main className="flex-1 w-full lg:pl-20 px-3 sm:px-6 lg:pr-8 py-4 pb-24 lg:pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 print:hidden">
           <div className="flex items-start gap-3">
             <button
@@ -277,6 +294,42 @@ export default function DashboardShell({ title, description, actions = null, chi
 
         {children}
       </main>
+
+      {/* Mobile PWA Bottom Navigation (Only Essential Features: Billing, Products, Stocks) */}
+      <nav
+        aria-label="Mobile Counter Bottom Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E5E7EB] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] print:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div
+          className={`grid h-16 ${
+            mobileEssentialTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-1'
+          }`}
+        >
+          {mobileEssentialTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = location.pathname === tab.to;
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
+                  active ? 'text-[#4CBB17]' : 'text-[#64748B]'
+                }`}
+              >
+                <span
+                  className={`px-3.5 py-1 rounded-full transition-colors ${
+                    active ? 'bg-[#EAFCE2]' : ''
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span>{tab.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
