@@ -52,7 +52,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
   useEffect(() => {
     if (!isOpen) return;
     api
-      .get('/settings/public')
+      .get('/settings/public', { params: { t: Date.now() } })
       .then((res) => {
         if (res?.data?.printerTemplate) {
           setTemplate({ ...DEFAULT_RECEIPT_TEMPLATE, ...res.data.printerTemplate });

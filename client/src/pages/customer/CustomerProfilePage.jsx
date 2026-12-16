@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Clock, Eye, EyeOff, KeyRound, Mail, Phone, ShieldCheck, Tv, User } from 'lucide-react';
+import { BellRing, Clock, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, ShieldCheck, Tv, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import api from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
@@ -27,6 +28,18 @@ export default function CustomerProfilePage() {
   const [savingSync, setSavingSync] = useState(false);
   const [sirenSecondsInput, setSirenSecondsInput] = useState(String(sirenAlertDurationSec || 5));
   const [savingSirenTime, setSavingSirenTime] = useState(false);
+  const [activeTemplate, setActiveTemplate] = useState(null);
+
+  useEffect(() => {
+    api
+      .get('/settings/public', { params: { t: Date.now() } })
+      .then((res) => {
+        if (res?.data?.printerTemplate) {
+          setActiveTemplate(res.data.printerTemplate);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setName(user?.name || '');
@@ -398,6 +411,45 @@ export default function CustomerProfilePage() {
             </form>
           </div>
         </div>
+
+        {/* Active Printer Template (Read-Only, Fixed by Shop Owner) */}
+        {activeTemplate && (
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-center gap-2">
+                <Printer className="h-4 w-4 text-[#4CBB17]" />
+                <h3 className="text-base font-bold text-[#113819]">
+                  Active Receipt Printer Template
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/30 text-[11px] font-bold">
+                <Lock className="h-3 w-3" />
+                Fixed by Shop Owner
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Template Name</span>
+                <p className="font-bold text-[#113819] mt-0.5">{activeTemplate.name || 'Default Counter Receipt'}</p>
+              </div>
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Paper &amp; Alignment</span>
+                <p className="font-bold text-[#113819] mt-0.5">
+                  {activeTemplate.paperWidth || '80mm'} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Header Title</span>
+                <p className="font-bold text-[#113819] mt-0.5">{activeTemplate.storeName || 'SNACK EXCHANGE'}</p>
+              </div>
+            </div>
+            {activeTemplate.address && (
+              <p className="text-xs text-[#6B7280]">
+                <span className="font-semibold text-[#113819]">Receipt Address:</span> {activeTemplate.address}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </DashboardShell>
   );
