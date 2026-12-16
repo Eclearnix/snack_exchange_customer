@@ -27,7 +27,7 @@ import {
   updateCounterProductInventory,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
-import { isNonVegProduct } from '../../utils/diet';
+import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const SERVING_ML = 250;
@@ -115,6 +115,7 @@ export default function CounterStockPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
   const [loading, setLoading] = useState(() => !cachedStock);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -249,13 +250,22 @@ export default function CounterStockPage() {
 
   const filteredItems = useMemo(() => {
     if (selectedCategory === 'All') return items;
-    return items.filter(
-      (inv) =>
+    return items.filter((inv) => {
+      const catMatch =
         String(inv.productId?.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
         (selectedCategory.toLowerCase() === 'mrp items' &&
-          String(inv.productId?.parentCategory || '').toLowerCase() === 'mrp items')
-    );
-  }, [items, selectedCategory]);
+          String(inv.productId?.parentCategory || '').toLowerCase() === 'mrp items');
+      if (!catMatch) return false;
+      if (
+        selectedCategory.toLowerCase() === 'mrp items' &&
+        mrpSubcategory !== 'all' &&
+        getMrpSubcategory(inv.productId) !== mrpSubcategory
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [items, selectedCategory, mrpSubcategory]);
 
   const submitRefill = async (productId, productName, qtyAmount, typeOverride) => {
     const invItem = items.find((i) => i.productId?._id === productId);
@@ -592,6 +602,7 @@ export default function CounterStockPage() {
                       const hasVeg = catItems.some((inv) => !isNonVegProduct(inv.productId));
                       const hasNonVeg = catItems.some((inv) => isNonVegProduct(inv.productId));
                       setSelectedCategory(cat);
+                      setMrpSubcategory('all');
                       if (hasVeg && hasNonVeg) {
                         setMobileDietFilter('all');
                         setMobileStep('diet');
@@ -703,6 +714,36 @@ export default function CounterStockPage() {
                   {selectedCategory}
                 </span>
               </div>
+              {selectedCategory.toLowerCase() === 'mrp items' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMrpSubcategory('all')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                      mrpSubcategory === 'all'
+                        ? 'bg-[#113819] text-white border-[#113819]'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                    }`}
+                  >
+                    All
+                  </button>
+                  {MRP_SUBCATEGORIES.map((sub) => (
+                    <button
+                      key={sub.key}
+                      type="button"
+                      onClick={() => setMrpSubcategory(sub.key)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                        mrpSubcategory === sub.key
+                          ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
+                          : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"

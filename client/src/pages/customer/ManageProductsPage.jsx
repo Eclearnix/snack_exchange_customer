@@ -37,7 +37,7 @@ import {
   updatePosIngredient,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
-import { isNonVegProduct } from '../../utils/diet';
+import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function ManageProductsPage() {
@@ -52,6 +52,7 @@ export default function ManageProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
   const [mobileFeature, setMobileFeature] = useState(null); // null | 'inventory' | 'recipes'
   const [ingData, setIngData] = useState({ ingredients: [], products: [] });
   const [ingName, setIngName] = useState('');
@@ -358,9 +359,16 @@ export default function ManageProductsPage() {
         const hay = `${p.name} ${p.description} ${p.category} ${p.sku || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
+      if (
+        selectedCategory.toLowerCase() === 'mrp items' &&
+        mrpSubcategory !== 'all' &&
+        getMrpSubcategory(p) !== mrpSubcategory
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [products, search, statusFilter, selectedCategory]);
+  }, [products, search, statusFilter, selectedCategory, mrpSubcategory]);
 
   const handleSaveModal = async (payload) => {
     const { initialStock, lowStockThreshold, ...productPayload } = payload;
@@ -918,6 +926,7 @@ export default function ManageProductsPage() {
                           const hasVeg = catItems.some((p) => !isNonVegProduct(p));
                           const hasNonVeg = catItems.some((p) => isNonVegProduct(p));
                           setSelectedCategory(category);
+                          setMrpSubcategory('all');
                           setSearch('');
                           if (hasVeg && hasNonVeg) {
                             setMobileDietFilter('all');
@@ -1064,6 +1073,37 @@ export default function ManageProductsPage() {
                       className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
                     />
                   </div>
+
+                  {/* MRP Items Subcategories (Water Bottles, Sodas, Kulfi) */}
+                  {selectedCategory.toLowerCase() === 'mrp items' && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMrpSubcategory('all')}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                          mrpSubcategory === 'all'
+                            ? 'bg-[#113819] text-white border-[#113819]'
+                            : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                        }`}
+                      >
+                        All
+                      </button>
+                      {MRP_SUBCATEGORIES.map((sub) => (
+                        <button
+                          key={sub.key}
+                          type="button"
+                          onClick={() => setMrpSubcategory(sub.key)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                            mrpSubcategory === sub.key
+                              ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
+                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          }`}
+                        >
+                          {sub.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Veg / Non-Veg Filter Pills */}
                   <div className="grid grid-cols-3 gap-2">
