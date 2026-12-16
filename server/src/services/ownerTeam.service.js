@@ -9,6 +9,14 @@ import { emitOwnerTeamUpdated } from '../sockets/socket.js';
 import { isSmtpConfigured, sendOwnerInviteEmail } from './email.service.js';
 
 const INVITE_EXPIRY_DAYS = 7;
+const MAX_FULL_ACCESS_OWNERS = 3;
+
+const countFullAccessOwners = () =>
+  User.countDocuments({
+    role: 'owner',
+    status: 'active',
+    isPrimaryOwner: true,
+  });
 
 export const buildInviteLink = (token) => `${env.ownerPortalUrl}/accept-invite?token=${token}`;
 
@@ -189,7 +197,7 @@ export const deleteOwnerInvite = async (inviteId) => {
 };
 
 /**
- * Transfer / toggle Primary Owner status to another authorized Shop Owner.
+ * Toggle full manipulation access (max 3 Shop Owners) or View-Only access.
  */
 export const assignPrimaryOwner = async (targetOwnerId, actingUser) => {
   if (!mongoose.Types.ObjectId.isValid(targetOwnerId)) {
@@ -202,21 +210,30 @@ export const assignPrimaryOwner = async (targetOwnerId, actingUser) => {
   }
 
   if (targetOwner.status !== 'active') {
-    throw new ApiError(400, 'Cannot assign an inactive owner as Primary Owner.');
+    throw new ApiError(400, 'Cannot update access for an inactive owner.');
   }
 
   if (targetOwner.isPrimaryOwner) {
-    throw new ApiError(400, `${targetOwner.name} is already the Primary Owner.`);
+    if (targetOwner._id.equals(actingUser._id)) {
+      throw new ApiError(400, 'You cannot remove your own full access.');
+    }
+    if (targetOwner.email.toLowerCase() === env.primaryOwnerEmail) {
+      throw new ApiError(400, 'Cannot remove full access from the starting Shop Owner.');
+    }
+    targetOwner.isPrimaryOwner = false;
+    await targetOwner.save();
+  } else {
+    const fullAccessCount = await countFullAccessOwners();
+    if (fullAccessCount >= MAX_FULL_ACCESS_OWNERS) {
+      throw new ApiError(
+        400,
+        `Only ${MAX_FULL_ACCESS_OWNERS} Shop Owners can have full product manipulation access. Set one to View-Only first.`
+      );
+    }
+    targetOwner.isPrimaryOwner = true;
+    targetOwner.ownerInviteAccepted = true;
+    await targetOwner.save();
   }
-
-  await User.updateMany(
-    { role: 'owner', _id: { $ne: targetOwner._id } },
-    { $set: { isPrimaryOwner: false } }
-  );
-
-  targetOwner.isPrimaryOwner = true;
-  targetOwner.ownerInviteAccepted = true;
-  await targetOwner.save();
 
   const overview = await getOwnerTeamOverview();
   emitOwnerTeamUpdated({
@@ -351,9 +368,14 @@ export const acceptOwnerInvitation = async ({ token, name, phone, password }) =>
   }
 
   let user = await User.findOne({ email: invite.email }).select('+password');
+  const fullAccessCount = await countFullAccessOwners();
+  const grantFullAccess =
+    Boolean(user?.isPrimaryOwner) || fullAccessCount < MAX_FULL_ACCESS_OWNERS;
+
   if (user) {
     user.role = 'owner';
     user.status = 'active';
+    user.isPrimaryOwner = grantFullAccess;
     user.ownerInviteAccepted = true;
     user.invitedBy = invite.invitedBy;
     if (name?.trim()) user.name = name.trim();
@@ -371,7 +393,7 @@ export const acceptOwnerInvitation = async ({ token, name, phone, password }) =>
       password,
       role: 'owner',
       status: 'active',
-      isPrimaryOwner: false,
+      isPrimaryOwner: grantFullAccess,
       ownerInviteAccepted: true,
       invitedBy: invite.invitedBy,
     });
