@@ -44,7 +44,7 @@ import {
 } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
-import { isNonVegProduct } from '../../utils/diet';
+import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const isSodaAddonOrReorderVariant = (product) => {
@@ -74,6 +74,7 @@ export default function CustomerDashboard() {
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [desktopStep, setDesktopStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [desktopDietFilter, setDesktopDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
   const [quantities, setQuantities] = useState({});
   const [sodaVariants, setSodaVariants] = useState({});
   const [paymentMethod, setPaymentMethod] = useState('counter_cash');
@@ -821,9 +822,13 @@ export default function CustomerDashboard() {
         `${product.name || ''} ${product.description || ''} ${product.sku || ''} ${product.category || ''}`
           .toLowerCase()
           .includes(query);
-      return matchesCategory && matchesSearch;
+      const matchesMrpSub =
+        selectedCategory.toLowerCase() !== 'mrp items' ||
+        mrpSubcategory === 'all' ||
+        getMrpSubcategory(product) === mrpSubcategory;
+      return matchesCategory && matchesSearch && matchesMrpSub;
     });
-  }, [products, search, selectedCategory]);
+  }, [billingProducts, search, selectedCategory, mrpSubcategory]);
 
   return (
     <DashboardShell
@@ -1230,6 +1235,7 @@ export default function CustomerDashboard() {
                               const hasVeg = catItems.some((p) => !isNonVegProduct(p));
                               const hasNonVeg = catItems.some((p) => isNonVegProduct(p));
                               setSelectedCategory(category);
+                              setMrpSubcategory('all');
                               setSearch('');
                               if (hasVeg && hasNonVeg) {
                                 setMobileDietFilter('all');
@@ -1385,6 +1391,37 @@ export default function CustomerDashboard() {
                         />
                       </div>
 
+                      {/* MRP Items Subcategories (Water Bottles, Sodas, Kulfi) */}
+                      {selectedCategory.toLowerCase() === 'mrp items' && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setMrpSubcategory('all')}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                              mrpSubcategory === 'all'
+                                ? 'bg-[#113819] text-white border-[#113819]'
+                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                            }`}
+                          >
+                            All
+                          </button>
+                          {MRP_SUBCATEGORIES.map((sub) => (
+                            <button
+                              key={sub.key}
+                              type="button"
+                              onClick={() => setMrpSubcategory(sub.key)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                mrpSubcategory === sub.key
+                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
+                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              }`}
+                            >
+                              {sub.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Veg / Non-Veg Filter Pills */}
                       <div className="grid grid-cols-3 gap-2">
                         <button
@@ -1538,6 +1575,7 @@ export default function CustomerDashboard() {
                           const hasVeg = catItems.some((p) => !isNonVegProduct(p));
                           const hasNonVeg = catItems.some((p) => isNonVegProduct(p));
                           setSelectedCategory(category);
+                          setMrpSubcategory('all');
                           if (hasVeg && hasNonVeg) {
                             setDesktopDietFilter('all');
                             setDesktopStep('diet');
@@ -1641,65 +1679,97 @@ export default function CustomerDashboard() {
               return (
                 <div className="space-y-4">
                   {!search.trim() && (
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setDesktopStep('categories')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
-                        >
-                          <ArrowLeft className="h-3.5 w-3.5" />
-                          <span>Categories</span>
-                        </button>
-                        <span className="text-sm font-extrabold text-[#113819]">
-                          {selectedCategory}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setDesktopDietFilter('all')}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                            desktopDietFilter === 'all'
-                              ? 'bg-[#113819] text-white border-[#113819]'
-                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
-                          }`}
-                        >
-                          All ({filteredProducts.length})
-                        </button>
-                        {vegCount > 0 && (
+                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => setDesktopDietFilter('veg')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                              desktopDietFilter === 'veg'
-                                ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                            onClick={() => setDesktopStep('categories')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+                          >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            <span>Categories</span>
+                          </button>
+                          <span className="text-sm font-extrabold text-[#113819]">
+                            {selectedCategory}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDesktopDietFilter('all')}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                              desktopDietFilter === 'all'
+                                ? 'bg-[#113819] text-white border-[#113819]'
                                 : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
                             }`}
                           >
-                            <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                            </span>
-                            <span>Veg ({vegCount})</span>
+                            All ({filteredProducts.length})
                           </button>
-                        )}
-                        {nonVegCount > 0 && (
+                          {vegCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setDesktopDietFilter('veg')}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                desktopDietFilter === 'veg'
+                                  ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              }`}
+                            >
+                              <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                              </span>
+                              <span>Veg ({vegCount})</span>
+                            </button>
+                          )}
+                          {nonVegCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setDesktopDietFilter('non_veg')}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                desktopDietFilter === 'non_veg'
+                                  ? 'bg-red-600 text-white border-red-600'
+                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              }`}
+                            >
+                              <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                                <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                              </span>
+                              <span>Non-Veg ({nonVegCount})</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {selectedCategory.toLowerCase() === 'mrp items' && (
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F3F4F6]">
                           <button
                             type="button"
-                            onClick={() => setDesktopDietFilter('non_veg')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                              desktopDietFilter === 'non_veg'
-                                ? 'bg-red-600 text-white border-red-600'
-                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                            onClick={() => setMrpSubcategory('all')}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                              mrpSubcategory === 'all'
+                                ? 'bg-[#113819] text-white border-[#113819]'
+                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
                             }`}
                           >
-                            <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
-                              <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
-                            </span>
-                            <span>Non-Veg ({nonVegCount})</span>
+                            All MRP
                           </button>
-                        )}
-                      </div>
+                          {MRP_SUBCATEGORIES.map((sub) => (
+                            <button
+                              key={sub.key}
+                              type="button"
+                              onClick={() => setMrpSubcategory(sub.key)}
+                              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                                mrpSubcategory === sub.key
+                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
+                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                              }`}
+                            >
+                              {sub.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 

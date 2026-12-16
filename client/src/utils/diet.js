@@ -10,3 +10,17 @@ export const isNonVegProduct = (product) => {
   if (product?.isVeg === true || diet === 'veg') return false;
   return false;
 };
+
+export const MRP_SUBCATEGORIES = [
+  { key: 'water_bottles', label: 'Water Bottles' },
+  { key: 'sodas', label: 'Sodas' },
+  { key: 'kulfi', label: 'Kulfi' },
+];
+
+export const getMrpSubcategory = (product) => {
+  const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();
+  if (/kulfi/i.test(text)) return 'kulfi';
+  if (/water\s*bottle|\bwater\b/i.test(text)) return 'water_bottles';
+  if (/soda|goli\s*soda|campa|cola|fizz|drink/i.test(text)) return 'sodas';
+  return 'other';
+};
