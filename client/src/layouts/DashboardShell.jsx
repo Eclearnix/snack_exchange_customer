@@ -267,16 +267,19 @@ export default function DashboardShell({ title, description, actions = null, chi
                     : 'bg-amber-50 text-amber-700 border-amber-200'
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isConnected
-                    ? 'bg-market-green animate-pulse'
-                    : connectionStatus === 'offline'
-                      ? 'bg-market-red'
-                      : 'bg-amber-500'
-                }`}
-              />
-              {isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...'}
+              <span className="relative flex items-center justify-center shrink-0">
+                <User className="h-3.5 w-3.5" />
+                <span
+                  className={`absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full ring-1 ring-white ${
+                    isConnected
+                      ? 'bg-market-green animate-pulse'
+                      : connectionStatus === 'offline'
+                        ? 'bg-market-red'
+                        : 'bg-amber-500'
+                  }`}
+                />
+              </span>
+              <span>{isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...'}</span>
             </span>
 
             <button
