@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   Banknote,
   BellRing,
   ChefHat,
+  ChevronRight,
   Clock,
   CreditCard,
   Layers,
@@ -42,6 +44,16 @@ import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
+const isNonVegProduct = (product) => {
+  if (product?.isVeg === false) return true;
+  const diet = String(product?.dietType || '').trim().toLowerCase();
+  if (diet.includes('non')) return true;
+  const text = `${product?.name || ''} ${product?.description || ''}`.toLowerCase();
+  return /\b(chicken|egg|eggs|mutton|fish|prawn|prawns|shrimp|meat|beef|pork|bacon|salami|sausage|pepperoni|keema|omelette|omlet|non[- ]?veg)\b/i.test(
+    text
+  );
+};
+
 export default function CustomerDashboard() {
   const cachedDash = useMemo(() => getPageCache('counter_dashboard'), []);
   const navigate = useNavigate();
@@ -57,6 +69,8 @@ export default function CustomerDashboard() {
   const [loading, setLoading] = useState(() => !cachedDash);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products' | 'bill'
+  const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [quantities, setQuantities] = useState({});
   const [paymentMethod, setPaymentMethod] = useState('counter_cash');
   const [fulfillmentMode, setFulfillmentMode] = useState('walk_in');
@@ -610,6 +624,7 @@ export default function CustomerDashboard() {
       });
       setInstantOrder(response.data.order);
       setQuantities({});
+      setMobileStep('categories');
       setCustomerName('');
       setCustomerPhone('');
       setDiscountAmount('0');
@@ -1147,8 +1162,214 @@ export default function CustomerDashboard() {
       ) : (
       /* SE POS 2-Column Layout: Catalog Left (2 cols) + Current Bill Right (1 col) */
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        {/* Left: Search, Categories & Compact Split Product Cards */}
-        <div className="xl:col-span-2 space-y-4">
+        {/* Mobile PWA Flow (< xl): Categories -> Veg/Non-Veg Products -> Checkout Bill */}
+        {mobileStep !== 'bill' && (
+          <div className="xl:hidden space-y-4">
+            {mobileStep === 'categories' ? (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+                  <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
+                  <p className="text-xs text-[#6B7280] mt-0.5">
+                    Tap a category to browse Veg &amp; Non-Veg products.
+                  </p>
+                </div>
+
+                {loading ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    {[1, 2, 3, 4, 5, 6].map((sk) => (
+                      <div
+                        key={sk}
+                        className="h-24 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    {categories
+                      .filter((c) => c !== 'All')
+                      .map((category) => {
+                        const count = categoryCounts.get(category) ?? 0;
+                        return (
+                          <button
+                            key={category}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCategory(category);
+                              setMobileDietFilter('all');
+                              setSearch('');
+                              setMobileStep('products');
+                            }}
+                            className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                                {category}
+                              </span>
+                              <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                            </div>
+                            <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                              {count} {count === 1 ? 'item' : 'items'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              (() => {
+                const vegProducts = filteredProducts.filter((p) => !isNonVegProduct(p));
+                const nonVegProducts = filteredProducts.filter((p) => isNonVegProduct(p));
+                const renderMobileProductCard = (product) => (
+                  <ProductCard
+                    key={product._id}
+                    product={product}
+                    qty={quantities[product._id] || 0}
+                    onChangeQty={handleQtyChange}
+                    recipeStatus={
+                      ingData?.products?.find(
+                        (p) => String(p._id || p.productId) === String(product._id)
+                      )?.ingredientStockStatus || null
+                    }
+                    makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
+                  />
+                );
+
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileStep('categories');
+                            setSearch('');
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                          <span>Categories</span>
+                        </button>
+                        <span className="text-sm font-extrabold text-[#113819] truncate">
+                          {selectedCategory}
+                        </span>
+                      </div>
+
+                      <div className="relative">
+                        <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                          placeholder={`Search in ${selectedCategory}...`}
+                          className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819]"
+                        />
+                      </div>
+
+                      {/* Veg / Non-Veg Filter Pills */}
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setMobileDietFilter('all')}
+                          className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            mobileDietFilter === 'all'
+                              ? 'bg-[#113819] text-white border-[#113819]'
+                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          }`}
+                        >
+                          All ({filteredProducts.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMobileDietFilter('veg')}
+                          className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            mobileDietFilter === 'veg'
+                              ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          }`}
+                        >
+                          <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                          </span>
+                          <span>Veg ({vegProducts.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMobileDietFilter('non_veg')}
+                          className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            mobileDietFilter === 'non_veg'
+                              ? 'bg-red-600 text-white border-red-600'
+                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          }`}
+                        >
+                          <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                            <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                          </span>
+                          <span>Non-Veg ({nonVegProducts.length})</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {filteredProducts.length === 0 ? (
+                      <div className="rounded-2xl bg-white border border-[#E5E7EB] p-8 text-center shadow-sm">
+                        <p className="text-sm font-bold text-[#113819]">No products found</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-5">
+                        {(mobileDietFilter === 'all' || mobileDietFilter === 'veg') && (
+                          <div className="space-y-2.5">
+                            <div className="flex items-center gap-2 px-1">
+                              <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
+                                <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+                              </span>
+                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                                Veg ({vegProducts.length})
+                              </h3>
+                            </div>
+                            {vegProducts.length === 0 ? (
+                              <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                                No Veg items in this category.
+                              </p>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {vegProducts.map(renderMobileProductCard)}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {(mobileDietFilter === 'all' || mobileDietFilter === 'non_veg') && (
+                          <div className="space-y-2.5">
+                            <div className="flex items-center gap-2 px-1">
+                              <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
+                                <span className="h-2 w-2 rounded-full bg-red-600" />
+                              </span>
+                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                                Non-Veg ({nonVegProducts.length})
+                              </h3>
+                            </div>
+                            {nonVegProducts.length === 0 ? (
+                              <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                                No Non-Veg items in this category.
+                              </p>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {nonVegProducts.map(renderMobileProductCard)}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
+            )}
+          </div>
+        )}
+
+        {/* Desktop Left: Search, Categories & Compact Split Product Cards */}
+        <div className="hidden xl:block xl:col-span-2 space-y-4">
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3 shadow-sm">
             <div className="relative">
               <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1220,7 +1441,29 @@ export default function CustomerDashboard() {
         </div>
 
         {/* Right: Current Counter POS Bill */}
-        <div id="counter-pos-bill" className="space-y-6 xl:sticky xl:top-4 scroll-mt-4">
+        <div
+          id="counter-pos-bill"
+          className={`space-y-6 xl:sticky xl:top-4 scroll-mt-4 ${
+            mobileStep === 'bill' ? 'block' : 'hidden xl:block'
+          }`}
+        >
+          <div className="xl:hidden flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileStep('products')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] shadow-sm cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Add More Items</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileStep('categories')}
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#6B7280] shadow-sm cursor-pointer"
+            >
+              All Categories
+            </button>
+          </div>
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
               <div className="flex items-center gap-2">
@@ -1588,13 +1831,13 @@ export default function CustomerDashboard() {
       )}
 
       {/* Sticky Mobile Bill Bar (above bottom nav) */}
-      {posTab === 'pos' && selectedItems.length > 0 && (
+      {posTab === 'billing' && selectedItems.length > 0 && mobileStep !== 'bill' && (
         <div className="xl:hidden fixed bottom-[4.75rem] inset-x-3 z-30">
           <button
             type="button"
             onClick={() => {
-              const el = document.getElementById('counter-pos-bill');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              setMobileStep('bill');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#113819] text-white shadow-lg border border-[#4CBB17]/40 cursor-pointer"
           >
@@ -1612,7 +1855,7 @@ export default function CustomerDashboard() {
               </div>
             </div>
             <span className="px-3 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold shrink-0">
-              View &amp; Bill
+              View &amp; Checkout
             </span>
           </button>
         </div>

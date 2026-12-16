@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Clock, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, ShieldCheck, Tv, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BellRing, Clock, ExternalLink, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, ShieldCheck, Tv, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import api from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
@@ -382,7 +383,7 @@ export default function CustomerProfilePage() {
                     htmlFor="settings-alert-seconds"
                     className="block text-sm font-bold text-[#113819]"
                   >
-                    Alert Time (sec)
+                    Siren / Alert Time (sec)
                   </label>
                   <p className="text-xs text-[#6B7280]">
                     How long the Live TV price-break siren spotlight stays visible (2–120 sec).
@@ -405,10 +406,31 @@ export default function CustomerProfilePage() {
                   disabled={savingSirenTime}
                   className="rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-60"
                 >
-                  {savingSirenTime ? 'Saving...' : 'Save Alert Time'}
+                  {savingSirenTime ? 'Saving...' : 'Save Siren Time'}
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-[#4CBB17]/15 text-[#4CBB17] flex items-center justify-center shrink-0">
+                <Tv className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#113819]">Public Display TV</p>
+                <p className="text-xs text-[#6B7280]">
+                  Launch the live customer-facing price board &amp; siren display screen.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/tv"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors shrink-0"
+            >
+              <span>Open Public Display TV</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
 

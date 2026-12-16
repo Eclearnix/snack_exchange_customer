@@ -66,6 +66,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           { label: 'Stocks', to: '/customer/manage-stock', icon: Boxes },
         ]
       : []),
+    { label: 'Settings', to: '/customer/profile', icon: Settings },
   ];
 
   const visibleNavLinks = allowCounterProductManipulation
