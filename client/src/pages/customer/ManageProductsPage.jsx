@@ -391,10 +391,23 @@ export default function ManageProductsPage() {
                         key={category}
                         type="button"
                         onClick={() => {
+                          const catItems = products.filter(
+                            (p) =>
+                              String(p.category || '').toLowerCase() === category.toLowerCase() ||
+                              (category.toLowerCase() === 'mrp items' &&
+                                String(p.parentCategory || '').toLowerCase() === 'mrp items')
+                          );
+                          const hasVeg = catItems.some((p) => !isNonVegProduct(p));
+                          const hasNonVeg = catItems.some((p) => isNonVegProduct(p));
                           setSelectedCategory(category);
-                          setMobileDietFilter('all');
                           setSearch('');
-                          setMobileStep('products');
+                          if (hasVeg && hasNonVeg) {
+                            setMobileDietFilter('all');
+                            setMobileStep('diet');
+                          } else {
+                            setMobileDietFilter(hasNonVeg ? 'non_veg' : 'veg');
+                            setMobileStep('products');
+                          }
                         }}
                         className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
                       >
@@ -413,6 +426,81 @@ export default function ManageProductsPage() {
               </div>
             )}
           </div>
+        ) : mobileStep === 'diet' ? (
+          (() => {
+            const vegCount = filteredProducts.filter((p) => !isNonVegProduct(p)).length;
+            const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
+            return (
+              <div className="space-y-4">
+                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileStep('categories')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Categories</span>
+                  </button>
+                  <span className="text-sm font-extrabold text-[#113819] truncate">
+                    {selectedCategory}
+                  </span>
+                </div>
+
+                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+                  <h2 className="text-base font-extrabold text-[#113819]">Select Type</h2>
+                  <p className="text-xs text-[#6B7280] mt-0.5">
+                    Choose Veg or Non-Veg in {selectedCategory}.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileDietFilter('veg');
+                      setMobileStep('products');
+                    }}
+                    className="rounded-2xl bg-white border-2 border-[#16A34A]/30 hover:border-[#16A34A] active:scale-[0.98] p-5 text-left shadow-sm flex flex-col justify-between min-h-[120px] cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="h-6 w-6 rounded-md border-2 border-[#16A34A] flex items-center justify-center bg-white">
+                        <span className="h-3 w-3 rounded-full bg-[#16A34A]" />
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-[#16A34A]" />
+                    </div>
+                    <div>
+                      <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                      <p className="text-xs font-bold text-[#16A34A] mt-0.5">
+                        {vegCount} {vegCount === 1 ? 'item' : 'items'}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileDietFilter('non_veg');
+                      setMobileStep('products');
+                    }}
+                    className="rounded-2xl bg-white border-2 border-red-500/30 hover:border-red-600 active:scale-[0.98] p-5 text-left shadow-sm flex flex-col justify-between min-h-[120px] cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="h-6 w-6 rounded-md border-2 border-red-600 flex items-center justify-center bg-white">
+                        <span className="h-3 w-3 rounded-full bg-red-600" />
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-red-600" />
+                    </div>
+                    <div>
+                      <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                      <p className="text-xs font-bold text-red-600 mt-0.5">
+                        {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            );
+          })()
         ) : (
           (() => {
             const vegProducts = filteredProducts.filter((p) => !isNonVegProduct(p));
