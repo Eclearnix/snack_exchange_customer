@@ -156,6 +156,41 @@ export const updateSirenAlertDuration = async ({ sirenAlertDurationSec }, userId
     userId
   );
 
+export const DEFAULT_PRINTER_TEMPLATE = {
+  storeName: 'SNACK EXCHANGE',
+  address: 'Snack Exchange, Meena food court, Thudiyalur Main road, Saravanampatty',
+  phone: '',
+  gstin: '',
+  headerNote: '',
+  footerNote: 'Thank you for buying from Snack Exchange!',
+  paperWidth: '80mm',
+  showToken: true,
+  showMode: true,
+  showPayment: true,
+  showCustomer: true,
+  showBilledBy: true,
+  printerDeviceName: '',
+};
+
+export const normalizePrinterTemplate = (raw = {}) => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    storeName: String(src.storeName ?? DEFAULT_PRINTER_TEMPLATE.storeName).trim() || DEFAULT_PRINTER_TEMPLATE.storeName,
+    address: String(src.address ?? DEFAULT_PRINTER_TEMPLATE.address).trim(),
+    phone: String(src.phone ?? '').trim(),
+    gstin: String(src.gstin ?? '').trim(),
+    headerNote: String(src.headerNote ?? '').trim(),
+    footerNote: String(src.footerNote ?? DEFAULT_PRINTER_TEMPLATE.footerNote).trim(),
+    paperWidth: src.paperWidth === '58mm' ? '58mm' : '80mm',
+    showToken: src.showToken !== undefined ? Boolean(src.showToken) : true,
+    showMode: src.showMode !== undefined ? Boolean(src.showMode) : true,
+    showPayment: src.showPayment !== undefined ? Boolean(src.showPayment) : true,
+    showCustomer: src.showCustomer !== undefined ? Boolean(src.showCustomer) : true,
+    showBilledBy: src.showBilledBy !== undefined ? Boolean(src.showBilledBy) : true,
+    printerDeviceName: String(src.printerDeviceName ?? '').trim(),
+  };
+};
+
 export const formatSafeShopSettings = (settings) => {
   if (!settings) return null;
   const plain = typeof settings.toJSON === 'function' ? settings.toJSON() : { ...settings };
@@ -164,7 +199,33 @@ export const formatSafeShopSettings = (settings) => {
   return {
     ...plain,
     counterPinEnabled,
+    printerTemplate: normalizePrinterTemplate(plain.printerTemplate),
   };
+};
+
+export const updatePrinterTemplateSettings = async (payload, userId) => {
+  const printerTemplate = normalizePrinterTemplate(payload);
+  const settings = await withDbRetry(() =>
+    ShopSetting.findOneAndUpdate(
+      { key: 'global' },
+      {
+        $set: {
+          printerTemplate,
+          updatedBy: userId || null,
+        },
+        $setOnInsert: {
+          key: 'global',
+          allowCounterProductManipulation: false,
+          tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC,
+          sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    )
+  );
+
+  emitSettingsPayload(settings);
+  return formatSafeShopSettings(settings);
 };
 
 export const updateCounterAccessPin = async (pin, userId) => {

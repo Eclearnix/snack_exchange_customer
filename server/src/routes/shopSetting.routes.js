@@ -13,9 +13,11 @@ import {
   MAX_TV_SYNC_INTERVAL_SEC,
   MIN_SIREN_ALERT_DURATION_SEC,
   MIN_TV_SYNC_INTERVAL_SEC,
+  normalizePrinterTemplate,
   normalizeSirenAlertDurationSec,
   normalizeSyncIntervalSec,
   updateCounterAccessPin,
+  updatePrinterTemplateSettings,
   updateShopSettings,
   updateSirenAlertDuration,
   updateTvSyncInterval,
@@ -76,6 +78,7 @@ router.get('/public', async (_req, res, next) => {
       data: {
         tvSyncIntervalSec: normalizeSyncIntervalSec(settings?.tvSyncIntervalSec),
         sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings?.sirenAlertDurationSec),
+        printerTemplate: normalizePrinterTemplate(settings?.printerTemplate),
       },
     });
   } catch (error) {
@@ -145,6 +148,24 @@ router.patch(
       return sendSuccess(res, {
         statusCode: 200,
         message: `Siren price-break display time updated to ${settings.sirenAlertDurationSec} seconds.`,
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+router.put(
+  '/printer-template',
+  authorizeRoles('owner', 'admin'),
+  requirePrimaryOwner,
+  async (req, res, next) => {
+    try {
+      const settings = await updatePrinterTemplateSettings(req.body, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'Printer template and device settings saved.',
         data: { settings },
       });
     } catch (error) {
