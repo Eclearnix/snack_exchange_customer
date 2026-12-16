@@ -62,8 +62,10 @@ export default function CustomerDashboard() {
   const [loading, setLoading] = useState(() => !cachedDash);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products' | 'bill'
+  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'diet' | 'products' | 'bill'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [desktopStep, setDesktopStep] = useState('categories'); // 'categories' | 'diet' | 'products'
+  const [desktopDietFilter, setDesktopDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [quantities, setQuantities] = useState({});
   const [paymentMethod, setPaymentMethod] = useState('counter_cash');
   const [fulfillmentMode, setFulfillmentMode] = useState('walk_in');
@@ -1525,9 +1527,9 @@ export default function CustomerDashboard() {
           </div>
         )}
 
-        {/* Desktop Left: Search, Categories & Compact Split Product Cards */}
+        {/* Desktop Left: Search, Category -> Veg/Non-Veg -> Products */}
         <div className="hidden xl:block xl:col-span-2 space-y-4">
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3 shadow-sm">
+          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
             <div className="relative">
               <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -1537,27 +1539,6 @@ export default function CustomerDashboard() {
                 placeholder="Search item name, SKU, or category..."
                 className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819] placeholder:text-gray-400"
               />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.map((category) => {
-                const count =
-                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setSelectedCategory(category)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
-                      selectedCategory === category
-                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
-                    }`}
-                  >
-                    {category} ({count})
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -1570,30 +1551,226 @@ export default function CustomerDashboard() {
                 />
               ))}
             </div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
-              <p className="text-base font-bold text-[#113819]">No products found</p>
-              <p className="text-sm text-[#6B7280] mt-1">
-                Try clearing your search filter or check back once stock is active.
-              </p>
+          ) : !search.trim() && desktopStep === 'categories' ? (
+            <div className="space-y-3">
+              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+                <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  Choose a category first, then Veg or Non-Veg to add items to the bill.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                {categories
+                  .filter((c) => c !== 'All')
+                  .map((category) => {
+                    const count = categoryCounts.get(category) ?? 0;
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        onClick={() => {
+                          const catItems = products.filter(
+                            (p) =>
+                              String(p.category || '').toLowerCase() === category.toLowerCase() ||
+                              (category.toLowerCase() === 'mrp items' &&
+                                String(p.parentCategory || '').toLowerCase() === 'mrp items')
+                          );
+                          const hasVeg = catItems.some((p) => !isNonVegProduct(p));
+                          const hasNonVeg = catItems.some((p) => isNonVegProduct(p));
+                          setSelectedCategory(category);
+                          if (hasVeg && hasNonVeg) {
+                            setDesktopDietFilter('all');
+                            setDesktopStep('diet');
+                          } else {
+                            setDesktopDietFilter(hasNonVeg ? 'non_veg' : 'veg');
+                            setDesktopStep('products');
+                          }
+                        }}
+                        className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[100px] cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                            {category}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                        </div>
+                        <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                          {count} {count === 1 ? 'item' : 'items'}
+                        </span>
+                      </button>
+                    );
+                  })}
+              </div>
             </div>
+          ) : !search.trim() && desktopStep === 'diet' ? (
+            (() => {
+              const vegCount = filteredProducts.filter((p) => !isNonVegProduct(p)).length;
+              const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
+              return (
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDesktopStep('categories')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Categories</span>
+                    </button>
+                    <span className="text-sm font-extrabold text-[#113819]">{selectedCategory}</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopDietFilter('veg');
+                        setDesktopStep('products');
+                      }}
+                      className="rounded-2xl bg-white border-2 border-[#16A34A]/30 hover:border-[#16A34A] active:scale-[0.98] p-6 text-left shadow-sm flex flex-col justify-between min-h-[130px] cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="h-6 w-6 rounded-md border-2 border-[#16A34A] flex items-center justify-center bg-white">
+                          <span className="h-3 w-3 rounded-full bg-[#16A34A]" />
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-[#16A34A]" />
+                      </div>
+                      <div>
+                        <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                        <p className="text-xs font-bold text-[#16A34A] mt-0.5">
+                          {vegCount} {vegCount === 1 ? 'item' : 'items'}
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopDietFilter('non_veg');
+                        setDesktopStep('products');
+                      }}
+                      className="rounded-2xl bg-white border-2 border-red-500/30 hover:border-red-600 active:scale-[0.98] p-6 text-left shadow-sm flex flex-col justify-between min-h-[130px] cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="h-6 w-6 rounded-md border-2 border-red-600 flex items-center justify-center bg-white">
+                          <span className="h-3 w-3 rounded-full bg-red-600" />
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-red-600" />
+                      </div>
+                      <div>
+                        <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                        <p className="text-xs font-bold text-red-600 mt-0.5">
+                          {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product._id}
-                  product={product}
-                  qty={quantities[product._id] || 0}
-                  onChangeQty={handleQtyChange}
-                  recipeStatus={
-                    ingData?.products?.find(
-                      (p) => String(p._id || p.productId) === String(product._id)
-                    )?.ingredientStockStatus || null
-                  }
-                  makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
-                />
-              ))}
-            </div>
+            (() => {
+              const vegCount = filteredProducts.filter((p) => !isNonVegProduct(p)).length;
+              const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
+              const desktopProducts = filteredProducts.filter((p) => {
+                if (search.trim()) return true;
+                if (desktopDietFilter === 'veg') return !isNonVegProduct(p);
+                if (desktopDietFilter === 'non_veg') return isNonVegProduct(p);
+                return true;
+              });
+              return (
+                <div className="space-y-4">
+                  {!search.trim() && (
+                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDesktopStep('categories')}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                          <span>Categories</span>
+                        </button>
+                        <span className="text-sm font-extrabold text-[#113819]">
+                          {selectedCategory}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDesktopDietFilter('all')}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                            desktopDietFilter === 'all'
+                              ? 'bg-[#113819] text-white border-[#113819]'
+                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          }`}
+                        >
+                          All ({filteredProducts.length})
+                        </button>
+                        {vegCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setDesktopDietFilter('veg')}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                              desktopDietFilter === 'veg'
+                                ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                            }`}
+                          >
+                            <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                            </span>
+                            <span>Veg ({vegCount})</span>
+                          </button>
+                        )}
+                        {nonVegCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setDesktopDietFilter('non_veg')}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                              desktopDietFilter === 'non_veg'
+                                ? 'bg-red-600 text-white border-red-600'
+                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                            }`}
+                          >
+                            <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                              <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                            </span>
+                            <span>Non-Veg ({nonVegCount})</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {desktopProducts.length === 0 ? (
+                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
+                      <p className="text-base font-bold text-[#113819]">No products found</p>
+                      <p className="text-sm text-[#6B7280] mt-1">
+                        Try clearing your search filter or check back once stock is active.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {desktopProducts.map((product) => (
+                        <ProductCard
+                          key={product._id}
+                          product={product}
+                          qty={quantities[product._id] || 0}
+                          onChangeQty={handleQtyChange}
+                          recipeStatus={
+                            ingData?.products?.find(
+                              (p) => String(p._id || p.productId) === String(product._id)
+                            )?.ingredientStockStatus || null
+                          }
+                          makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           )}
         </div>
 
