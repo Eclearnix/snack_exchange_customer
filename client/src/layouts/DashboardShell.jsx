@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Settings,
   Tv,
+  User,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
@@ -195,15 +196,18 @@ export default function DashboardShell({ title, description, actions = null, chi
                   : 'Connecting to live stream...'
             }
           >
-            <span
-              className={`h-2 w-2 rounded-full shrink-0 ${
-                isConnected
-                  ? 'bg-market-green animate-pulse'
-                  : connectionStatus === 'offline'
-                    ? 'bg-market-red'
-                    : 'bg-amber-500'
-              }`}
-            />
+            <div className="relative shrink-0 flex items-center justify-center">
+              <User className="h-4 w-4 shrink-0" />
+              <span
+                className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${
+                  isConnected
+                    ? 'bg-market-green animate-pulse'
+                    : connectionStatus === 'offline'
+                      ? 'bg-market-red'
+                      : 'bg-amber-500'
+                }`}
+              />
+            </div>
             <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 truncate">
               {isConnected
                 ? `Connected${user?.name ? ` • ${user.name}` : ''}`
