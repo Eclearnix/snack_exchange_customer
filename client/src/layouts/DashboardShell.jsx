@@ -60,6 +60,27 @@ export default function DashboardShell({ title, description, actions = null, chi
     };
   }, []);
 
+  const userInitial = (user?.name || 'C').trim().slice(0, 1).toUpperCase();
+  const [avatarErr, setAvatarErr] = useState(false);
+
+  const renderUserAvatar = (sizeClass = 'h-6 w-6 text-[11px]') => (
+    <span
+      className={`relative inline-flex items-center justify-center rounded-lg bg-[#4CBB17] text-[#113819] font-extrabold overflow-hidden shrink-0 shadow-xs ${sizeClass}`}
+    >
+      {user?.avatar && !avatarErr ? (
+        <img
+          src={user.avatar}
+          alt={user?.name || 'Profile'}
+          referrerPolicy="no-referrer"
+          onError={() => setAvatarErr(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span>{userInitial}</span>
+      )}
+    </span>
+  );
+
   const handleInstallPwa = async () => {
     if (!installPrompt) return;
     await installPrompt.prompt();
@@ -197,7 +218,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             }
           >
             <div className="relative shrink-0 flex items-center justify-center">
-              <User className="h-4 w-4 shrink-0" />
+              {renderUserAvatar('h-6 w-6 text-[11px]')}
               <span
                 className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${
                   isConnected
@@ -268,7 +289,7 @@ export default function DashboardShell({ title, description, actions = null, chi
               }`}
             >
               <span className="relative flex items-center justify-center shrink-0">
-                <User className="h-3.5 w-3.5" />
+                {renderUserAvatar('h-5 w-5 text-[10px]')}
                 <span
                   className={`absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full ring-1 ring-white ${
                     isConnected
@@ -279,7 +300,9 @@ export default function DashboardShell({ title, description, actions = null, chi
                   }`}
                 />
               </span>
-              <span>{isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...'}</span>
+              <span className="max-w-[72px] truncate">
+                {user?.name || (isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...')}
+              </span>
             </span>
 
             <button
