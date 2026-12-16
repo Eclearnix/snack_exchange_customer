@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, Clock, ExternalLink, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, ShieldCheck, Tv, User } from 'lucide-react';
+import { BellRing, Clock, ExternalLink, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, QrCode, ShieldCheck, Trash2, Tv, User } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
+import NewDayResetModal from '../../components/analytics/NewDayResetModal';
+import LiveTvQrModal from '../../components/common/LiveTvQrModal';
 import api from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
@@ -30,6 +32,8 @@ export default function CustomerProfilePage() {
   const [sirenSecondsInput, setSirenSecondsInput] = useState(String(sirenAlertDurationSec || 5));
   const [savingSirenTime, setSavingSirenTime] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState(null);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -424,13 +428,31 @@ export default function CustomerProfilePage() {
                 </p>
               </div>
             </div>
-            <Link
-              to="/tv"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors shrink-0"
-            >
-              <span>Open Public Display TV</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                to="/tv"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors"
+              >
+                <span>Open Public Display TV</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setQrModalOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] border border-[#4CBB17]/25 px-3.5 py-2.5 text-xs font-bold text-[#4CBB17] shadow-sm cursor-pointer"
+              >
+                <QrCode className="h-3.5 w-3.5" />
+                <span>Live TV QR</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-600 shadow-sm cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>New Day Reset</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -473,6 +495,13 @@ export default function CustomerProfilePage() {
           </div>
         )}
       </div>
+
+      <LiveTvQrModal open={qrModalOpen} onClose={() => setQrModalOpen(false)} />
+      <NewDayResetModal
+        open={resetModalOpen}
+        onClose={() => setResetModalOpen(false)}
+        onCompleted={() => refreshShopSettings()}
+      />
     </DashboardShell>
   );
 }

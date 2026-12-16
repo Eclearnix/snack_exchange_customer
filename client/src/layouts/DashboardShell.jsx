@@ -302,11 +302,7 @@ export default function DashboardShell({ title, description, actions = null, chi
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E5E7EB] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] print:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div
-          className={`grid h-16 ${
-            mobileEssentialTabs.length === 3 ? 'grid-cols-3' : 'grid-cols-1'
-          }`}
-        >
+        <div className="flex flex-row items-center justify-around h-16">
           {mobileEssentialTabs.map((tab) => {
             const Icon = tab.icon;
             const active = location.pathname === tab.to;
@@ -314,7 +310,7 @@ export default function DashboardShell({ title, description, actions = null, chi
               <NavLink
                 key={tab.to}
                 to={tab.to}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
+                className={`flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
                   active ? 'text-[#4CBB17]' : 'text-[#64748B]'
                 }`}
               >

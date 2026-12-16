@@ -741,7 +741,7 @@ export default function CustomerDashboard() {
       title="Counter Billing"
       description="Select a category, increase product quantities requested by the customer, and click BUY NOW once to generate the bill."
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden lg:flex flex-wrap items-center gap-2">
           <form
             onSubmit={handleSaveSyncTime}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shadow-sm"
@@ -841,8 +841,8 @@ export default function CustomerDashboard() {
         </div>
       }
     >
-      {/* Top Tab Switcher (Identical to Shop Owner Snack Exchange POS) */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      {/* Top Tab Switcher (Desktop only; mobile PWA is Billing-only) */}
+      <div className="hidden lg:flex mb-5 flex-wrap items-center gap-2">
         <div className="inline-flex rounded-2xl bg-white border border-[#E5E7EB] p-1 shadow-sm">
           <button
             type="button"
