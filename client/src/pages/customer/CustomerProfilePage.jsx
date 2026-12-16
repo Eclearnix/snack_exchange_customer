@@ -191,7 +191,7 @@ export default function CustomerProfilePage() {
         <div
           className={`${
             mobileSection === null ? 'flex' : 'hidden'
-          } lg:flex rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}
+          } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}
         >
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#4CBB17] to-[#4CBB17] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm overflow-hidden shrink-0">
@@ -226,9 +226,9 @@ export default function CustomerProfilePage() {
           </div>
         </div>
 
-        {/* Mobile Settings Menu Cards (< lg) */}
+        {/* Settings Menu Cards (Desktop & Mobile) */}
         {mobileSection === null ? (
-          <div className="lg:hidden grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               {
                 key: 'profile',
@@ -288,7 +288,7 @@ export default function CustomerProfilePage() {
             })}
           </div>
         ) : (
-          <div className="lg:hidden flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setMobileSection(null)}
@@ -300,14 +300,14 @@ export default function CustomerProfilePage() {
           </div>
         )}
 
-        {/* Forms Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Selected Setting Panel */}
+        <div className="grid grid-cols-1 gap-6">
           {/* Edit Profile Form */}
           <form
             onSubmit={handleSaveProfile}
             className={`${
               mobileSection === 'profile' ? 'block' : 'hidden'
-            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
+            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4 max-w-2xl`}
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <User className="h-4 w-4 text-[#4CBB17]" />
@@ -370,7 +370,7 @@ export default function CustomerProfilePage() {
             onSubmit={handleChangePassword}
             className={`${
               mobileSection === 'password' ? 'block' : 'hidden'
-            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
+            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4 max-w-2xl`}
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <ShieldCheck className="h-4 w-4 text-[#4CBB17]" />
@@ -452,7 +452,7 @@ export default function CustomerProfilePage() {
         <div
           className={`${
             mobileSection === 'livetv' ? 'block' : 'hidden'
-          } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
+          } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
         >
           <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
             <Tv className="h-4 w-4 text-[#4CBB17]" />
@@ -584,7 +584,7 @@ export default function CustomerProfilePage() {
           <div
             className={`${
               mobileSection === 'printer' ? 'block' : 'hidden'
-            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3`}
+            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
               <div className="flex items-center gap-2">
