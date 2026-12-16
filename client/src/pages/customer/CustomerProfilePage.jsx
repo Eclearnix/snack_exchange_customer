@@ -1,6 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, Clock, ExternalLink, Eye, EyeOff, KeyRound, Lock, Mail, Phone, Printer, QrCode, ShieldCheck, Trash2, Tv, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  BellRing,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  Phone,
+  Printer,
+  QrCode,
+  ShieldCheck,
+  Trash2,
+  Tv,
+  User,
+} from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import LiveTvQrModal from '../../components/common/LiveTvQrModal';
@@ -34,6 +52,7 @@ export default function CustomerProfilePage() {
   const [activeTemplate, setActiveTemplate] = useState(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'password' | 'livetv' | 'printer'
 
   useEffect(() => {
     api
@@ -160,7 +179,11 @@ export default function CustomerProfilePage() {
     >
       <div className="space-y-6">
         {/* Account Overview Banner */}
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          className={`${
+            mobileSection === null ? 'flex' : 'hidden'
+          } lg:flex rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}
+        >
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#4CBB17] to-[#4CBB17] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm">
               {(user?.name || 'C').slice(0, 1).toUpperCase()}
@@ -185,12 +208,88 @@ export default function CustomerProfilePage() {
           </div>
         </div>
 
+        {/* Mobile Settings Menu Cards (< lg) */}
+        {mobileSection === null ? (
+          <div className="lg:hidden grid grid-cols-1 gap-3">
+            {[
+              {
+                key: 'profile',
+                title: 'Personal Details',
+                subtitle: 'Update counter staff name and phone number',
+                icon: User,
+                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+              },
+              {
+                key: 'password',
+                title: 'Update Password',
+                subtitle: 'Change your Snack Exchange login password',
+                icon: ShieldCheck,
+                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+              },
+              {
+                key: 'livetv',
+                title: 'Live TV & Display Settings',
+                subtitle: 'Sync time, siren time, Public Display TV, QR & reset',
+                icon: Tv,
+                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+              },
+              ...(activeTemplate
+                ? [
+                    {
+                      key: 'printer',
+                      title: 'Receipt Printer Template',
+                      subtitle: 'View active receipt layout fixed by Shop Owner',
+                      icon: Printer,
+                      iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+                    },
+                  ]
+                : []),
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setMobileSection(item.key)}
+                  className="w-full rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 text-left transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div
+                      className={`h-11 w-11 rounded-xl ${item.iconBg} flex items-center justify-center shrink-0`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-[#113819]">{item.title}</p>
+                      <p className="text-xs text-[#6B7280] truncate mt-0.5">{item.subtitle}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="lg:hidden flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileSection(null)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] shadow-sm cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#4CBB17]" />
+              <span>All Settings</span>
+            </button>
+          </div>
+        )}
+
         {/* Forms Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Edit Profile Form */}
           <form
             onSubmit={handleSaveProfile}
-            className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4"
+            className={`${
+              mobileSection === 'profile' ? 'block' : 'hidden'
+            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <User className="h-4 w-4 text-[#4CBB17]" />
@@ -251,7 +350,9 @@ export default function CustomerProfilePage() {
           {/* Change Password Form */}
           <form
             onSubmit={handleChangePassword}
-            className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4"
+            className={`${
+              mobileSection === 'password' ? 'block' : 'hidden'
+            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
           >
             <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
               <ShieldCheck className="h-4 w-4 text-[#4CBB17]" />
@@ -330,7 +431,11 @@ export default function CustomerProfilePage() {
         </div>
 
         {/* Live TV Dashboard Settings */}
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4">
+        <div
+          className={`${
+            mobileSection === 'livetv' ? 'block' : 'hidden'
+          } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
+        >
           <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
             <Tv className="h-4 w-4 text-[#4CBB17]" />
             <h3 className="text-base font-bold text-[#113819]">Live TV Dashboard Settings</h3>
@@ -458,7 +563,11 @@ export default function CustomerProfilePage() {
 
         {/* Active Printer Template (Read-Only, Fixed by Shop Owner) */}
         {activeTemplate && (
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3">
+          <div
+            className={`${
+              mobileSection === 'printer' ? 'block' : 'hidden'
+            } lg:block rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
               <div className="flex items-center gap-2">
                 <Printer className="h-4 w-4 text-[#4CBB17]" />
