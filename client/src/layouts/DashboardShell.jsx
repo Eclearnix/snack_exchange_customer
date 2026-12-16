@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   Receipt,
+  RefreshCw,
   Settings,
   Tv,
 } from 'lucide-react';
@@ -36,6 +37,13 @@ export default function DashboardShell({ title, description, actions = null, chi
   const navigate = useNavigate();
   const location = useLocation();
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [pwaRefreshing, setPwaRefreshing] = useState(false);
+
+  const handleMobileRefresh = () => {
+    setPwaRefreshing(true);
+    window.dispatchEvent(new CustomEvent('se:pwa-refresh'));
+    setTimeout(() => setPwaRefreshing(false), 650);
+  };
 
   useEffect(() => {
     const handleBeforeInstall = (e) => {
@@ -227,6 +235,15 @@ export default function DashboardShell({ title, description, actions = null, chi
           </NavLink>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleMobileRefresh}
+              aria-label="Refresh data"
+              title="Refresh"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-[#EAFCE2] border border-[#4CBB17]/30 text-[#4CBB17] active:scale-95 transition-transform cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${pwaRefreshing ? 'animate-spin' : ''}`} />
+            </button>
             {installPrompt && (
               <button
                 type="button"

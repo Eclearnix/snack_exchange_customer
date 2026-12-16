@@ -55,15 +55,24 @@ export default function CustomerProfilePage() {
   const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'password' | 'livetv' | 'printer'
 
   useEffect(() => {
-    api
-      .get('/settings/public', { params: { t: Date.now() } })
-      .then((res) => {
-        if (res?.data?.printerTemplate) {
-          setActiveTemplate(res.data.printerTemplate);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    const loadPublicSettings = () => {
+      api
+        .get('/settings/public', { params: { t: Date.now() } })
+        .then((res) => {
+          if (res?.data?.printerTemplate) {
+            setActiveTemplate(res.data.printerTemplate);
+          }
+        })
+        .catch(() => {});
+    };
+    loadPublicSettings();
+    const onPwaRefresh = () => {
+      loadPublicSettings();
+      refreshShopSettings();
+    };
+    window.addEventListener('se:pwa-refresh', onPwaRefresh);
+    return () => window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+  }, [refreshShopSettings]);
 
   useEffect(() => {
     setName(user?.name || '');

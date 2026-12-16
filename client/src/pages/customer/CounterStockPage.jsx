@@ -125,6 +125,7 @@ export default function CounterStockPage() {
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [loading, setLoading] = useState(() => !cachedStock);
+  const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [refillLitres, setRefillLitres] = useState({});
@@ -173,6 +174,16 @@ export default function CounterStockPage() {
   useEffect(() => {
     loadInventory({ silent: Boolean(cachedStock) });
   }, [loadInventory, cachedStock]);
+
+  useEffect(() => {
+    const onPwaRefresh = async () => {
+      setRefreshing(true);
+      await loadInventory({ silent: true });
+      setRefreshing(false);
+    };
+    window.addEventListener('se:pwa-refresh', onPwaRefresh);
+    return () => window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+  }, [loadInventory]);
 
   useEffect(() => {
     if (!socket || !allowCounterProductManipulation) return undefined;
@@ -517,11 +528,15 @@ export default function CounterStockPage() {
       actions={
         <button
           type="button"
-          onClick={() => loadInventory({ silent: true })}
+          onClick={async () => {
+            setRefreshing(true);
+            await loadInventory({ silent: true });
+            setRefreshing(false);
+          }}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
         >
-          <RefreshCw className="h-3.5 w-3.5 text-[#4CBB17]" />
-          <span>Refresh Stock</span>
+          <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${refreshing ? 'animate-spin' : ''}`} />
+          <span>{refreshing ? 'Refreshing...' : 'Refresh Stock'}</span>
         </button>
       }
     >

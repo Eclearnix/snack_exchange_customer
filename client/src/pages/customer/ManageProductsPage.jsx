@@ -116,6 +116,15 @@ export default function ManageProductsPage() {
   }, [loadProducts, loadIngredients, cachedManage]);
 
   useEffect(() => {
+    const onPwaRefresh = () => {
+      loadProducts({ silent: true });
+      loadIngredients();
+    };
+    window.addEventListener('se:pwa-refresh', onPwaRefresh);
+    return () => window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+  }, [loadProducts, loadIngredients]);
+
+  useEffect(() => {
     if (!socket) return undefined;
     const handleSync = () => loadProducts({ silent: true });
     const handleIngSync = () => loadIngredients();
@@ -568,7 +577,10 @@ export default function ManageProductsPage() {
           </button>
           <button
             type="button"
-            onClick={() => loadProducts({ silent: true })}
+            onClick={() => {
+              loadProducts({ silent: true });
+              loadIngredients();
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5 text-[#4CBB17]" />

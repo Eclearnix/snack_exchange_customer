@@ -168,6 +168,16 @@ export default function CustomerDashboard() {
     return () => clearInterval(fallbackPoll);
   }, [fetchCatalogue, socketConnected, cachedDash]);
 
+  useEffect(() => {
+    const onPwaRefresh = () => {
+      fetchCatalogue({ silent: true });
+      loadIngredients();
+      refreshShopSettings();
+    };
+    window.addEventListener('se:pwa-refresh', onPwaRefresh);
+    return () => window.removeEventListener('se:pwa-refresh', onPwaRefresh);
+  }, [fetchCatalogue, loadIngredients, refreshShopSettings]);
+
   // Real-time Socket.IO market listeners
   useEffect(() => {
     if (!socket) return undefined;
