@@ -412,3 +412,51 @@ export const updateOwnerOrderStatus = async (
   emitOrderStatusUpdated(updatedOrder);
   return updatedOrder;
 };
+
+/**
+ * Delete a single bill from a customer's billing history.
+ */
+export const deleteCustomerOrder = async (customerId, orderId) => {
+  ensureValidObjectId(orderId);
+  const deleted = await Order.findOneAndDelete({ _id: orderId, customerId });
+  if (!deleted) {
+    throw new ApiError(404, 'Order bill not found.');
+  }
+  await Transaction.deleteMany({ orderId: deleted._id });
+  return deleted;
+};
+
+/**
+ * Delete all bills from a customer's billing history.
+ */
+export const deleteAllCustomerOrders = async (customerId) => {
+  const orders = await Order.find({ customerId }, { _id: 1 }).lean();
+  const ids = orders.map((o) => o._id);
+  const result = await Order.deleteMany({ customerId });
+  if (ids.length > 0) {
+    await Transaction.deleteMany({ orderId: { $in: ids } });
+  }
+  return { deletedCount: result.deletedCount || 0 };
+};
+
+/**
+ * Delete any single bill from shop owner billing history.
+ */
+export const deleteOwnerOrder = async (orderId) => {
+  ensureValidObjectId(orderId);
+  const deleted = await Order.findByIdAndDelete(orderId);
+  if (!deleted) {
+    throw new ApiError(404, 'Order bill not found.');
+  }
+  await Transaction.deleteMany({ orderId: deleted._id });
+  return deleted;
+};
+
+/**
+ * Delete all bills across the shop from shop owner billing history.
+ */
+export const deleteAllOwnerOrders = async () => {
+  const result = await Order.deleteMany({});
+  await Transaction.deleteMany({});
+  return { deletedCount: result.deletedCount || 0 };
+};

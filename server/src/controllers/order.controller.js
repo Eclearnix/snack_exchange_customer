@@ -112,3 +112,67 @@ export const changeOwnerOrderStatus = async (req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * DELETE /api/orders/:id
+ */
+export const deleteMyOrder = async (req, res, next) => {
+  try {
+    const order = await orderService.deleteCustomerOrder(req.user._id, req.params.id);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Bill deleted from billing history',
+      data: { orderId: order._id },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * DELETE /api/orders
+ */
+export const deleteAllMyOrders = async (req, res, next) => {
+  try {
+    const result = await orderService.deleteAllCustomerOrders(req.user._id);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'All bills deleted from billing history',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * DELETE /api/owner/orders/:id
+ */
+export const removeOwnerOrder = async (req, res, next) => {
+  try {
+    const order = await orderService.deleteOwnerOrder(req.params.id);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Bill deleted from shop billing history',
+      data: { orderId: order._id },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * DELETE /api/owner/orders
+ */
+export const removeAllOwnerOrders = async (req, res, next) => {
+  try {
+    const result = await orderService.deleteAllOwnerOrders();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'All shop bills deleted from billing history',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

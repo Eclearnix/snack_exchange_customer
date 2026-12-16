@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   changeOwnerOrderStatus,
   listOwnerOrders,
+  removeAllOwnerOrders,
+  removeOwnerOrder,
 } from '../controllers/order.controller.js';
 import {
   authenticate,
@@ -16,6 +18,8 @@ const router = Router();
 router.use(authenticate, authorizeRoles('owner', 'admin'));
 
 router.get('/', listOwnerOrders);
+router.delete('/', requirePrimaryOwner, removeAllOwnerOrders);
+router.delete('/:id', requirePrimaryOwner, removeOwnerOrder);
 router.patch('/:id/status', requirePrimaryOwner, validateBody(updateOrderStatusSchema), changeOwnerOrderStatus);
 
 export default router;

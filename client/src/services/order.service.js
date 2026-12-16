@@ -15,3 +15,11 @@ export const getMyOrderById = (orderId) => {
 export const cancelMyOrder = (orderId, reason = '') => {
   return api.patch(`/orders/${orderId}/cancel`, { reason });
 };
+
+export const deleteMyOrder = (orderId) => {
+  return api.delete(`/orders/${orderId}`);
+};
+
+export const deleteAllMyOrders = () => {
+  return api.delete('/orders');
+};
