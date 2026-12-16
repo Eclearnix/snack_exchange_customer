@@ -1,5 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, ArrowLeft, Boxes, ChevronRight, Edit3, Lock, Plus, Power, RefreshCw, Search } from 'lucide-react';
+import {
+  Archive,
+  ArrowLeft,
+  Boxes,
+  ChefHat,
+  ChevronRight,
+  Edit3,
+  Layers,
+  Lock,
+  Plus,
+  Power,
+  RefreshCw,
+  Search,
+  Snowflake,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductImage from '../../components/products/ProductImage';
@@ -9,11 +25,16 @@ import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
   createCounterProduct,
+  createPosIngredient,
   deactivateCounterProduct,
+  deletePosIngredient,
   getManageableProducts,
+  getPosIngredientsOverview,
+  savePosProductRecipe,
   stockInCounterProduct,
   updateCounterProduct,
   updateCounterProductInventory,
+  updatePosIngredient,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
@@ -38,8 +59,20 @@ export default function ManageProductsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
+  const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [mobileFeature, setMobileFeature] = useState(null); // null | 'inventory' | 'recipes'
+  const [ingData, setIngData] = useState({ ingredients: [], products: [] });
+  const [ingName, setIngName] = useState('');
+  const [ingUnit, setIngUnit] = useState('g');
+  const [ingStock, setIngStock] = useState('');
+  const [ingThreshold, setIngThreshold] = useState('100');
+  const [ingBusy, setIngBusy] = useState('');
+  const [restockDrafts, setRestockDrafts] = useState({});
+  const [recipeCategory, setRecipeCategory] = useState('All');
+  const [recipeSearch, setRecipeSearch] = useState('');
+  const [recipeModal, setRecipeModal] = useState(null); // { product, mode: 'ingredients'|'frozen', lines, frozenCount }
+  const [recipeSaving, setRecipeSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [busyId, setBusyId] = useState('');
@@ -67,22 +100,219 @@ export default function ManageProductsPage() {
     [allowCounterProductManipulation, showError]
   );
 
+  const loadIngredients = useCallback(async () => {
+    try {
+      const res = await getPosIngredientsOverview();
+      const next = res?.data || { ingredients: [], products: [] };
+      setIngData(next);
+    } catch {
+      // Keep existing state on transient error
+    }
+  }, []);
+
   useEffect(() => {
     loadProducts({ silent: Boolean(cachedManage) });
-  }, [loadProducts, cachedManage]);
+    loadIngredients();
+  }, [loadProducts, loadIngredients, cachedManage]);
 
   useEffect(() => {
     if (!socket) return undefined;
     const handleSync = () => loadProducts({ silent: true });
+    const handleIngSync = () => loadIngredients();
     socket.on('productsUpdated', handleSync);
     socket.on('inventoryUpdated', handleSync);
     socket.on('priceUpdated', handleSync);
+    socket.on('localInventoryUpdated', handleIngSync);
+    socket.on('localInventoryAlert', handleIngSync);
+    socket.on('newOrder', handleIngSync);
+    socket.on('orderStatusUpdated', handleIngSync);
+    socket.on('shopDataReset', handleIngSync);
     return () => {
       socket.off('productsUpdated', handleSync);
       socket.off('inventoryUpdated', handleSync);
       socket.off('priceUpdated', handleSync);
+      socket.off('localInventoryUpdated', handleIngSync);
+      socket.off('localInventoryAlert', handleIngSync);
+      socket.off('newOrder', handleIngSync);
+      socket.off('orderStatusUpdated', handleIngSync);
+      socket.off('shopDataReset', handleIngSync);
     };
-  }, [socket, loadProducts]);
+  }, [socket, loadProducts, loadIngredients]);
+
+  const ingredients = ingData?.ingredients || [];
+
+  const recipeProducts = useMemo(() => {
+    const byId = new Map((ingData?.products || []).map((rp) => [String(rp.productId), rp]));
+    return products.map((p) => {
+      const existing = byId.get(String(p._id));
+      if (existing) return existing;
+      return {
+        productId: p._id,
+        name: p.name,
+        category: p.category,
+        parentCategory: p.parentCategory,
+        sku: p.sku || '',
+        hasRecipe: false,
+        recipe: null,
+        maxMakeableUnits: null,
+      };
+    });
+  }, [products, ingData?.products]);
+
+  const filteredRecipeProducts = useMemo(() => {
+    const q = recipeSearch.trim().toLowerCase();
+    return recipeProducts.filter((rp) => {
+      if (recipeCategory !== 'All') {
+        const direct = String(rp.category || '').toLowerCase() === recipeCategory.toLowerCase();
+        const mrp =
+          recipeCategory.toLowerCase() === 'mrp items' &&
+          String(rp.parentCategory || '').toLowerCase() === 'mrp items';
+        if (!direct && !mrp) return false;
+      }
+      if (q) {
+        const hay = `${rp.name} ${rp.category || ''} ${rp.sku || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [recipeProducts, recipeCategory, recipeSearch]);
+
+  const handleCreateIngredient = async (e) => {
+    e.preventDefault();
+    if (!ingName.trim()) return;
+    setIngBusy('create');
+    try {
+      await createPosIngredient({
+        name: ingName.trim(),
+        unit: ingUnit,
+        currentStock: Number(ingStock || 0),
+        lowStockThreshold: Number(ingThreshold || 100),
+      });
+      setIngName('');
+      setIngStock('');
+      showSuccess('Ingredient added & synced with Shop Owner & Counter Billing.');
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Ingredient Error');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleRestockIngredient = async (ing) => {
+    const amount = Number(restockDrafts[ing._id] || 0);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    setIngBusy(`restock:${ing._id}`);
+    try {
+      await updatePosIngredient(ing._id, {
+        restockAmount: amount,
+        note: 'PWA Inventory restock',
+      });
+      setRestockDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      showSuccess(`Restocked ${ing.name} (+${amount} ${ing.unit}).`);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Restock Failed');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const handleDeleteIngredient = async (ing) => {
+    setIngBusy(`delete:${ing._id}`);
+    try {
+      await deletePosIngredient(ing._id);
+      showSuccess(`Removed ${ing.name}.`);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message, 'Delete Failed');
+    } finally {
+      setIngBusy('');
+    }
+  };
+
+  const openRecipeEditor = (rp) => {
+    const existing = rp.recipe?.ingredients || [];
+    const isFrozenExisting =
+      existing.length === 1 &&
+      existing[0].unit === 'pcs' &&
+      Number(existing[0].quantityPerUnit) === 1 &&
+      String(existing[0].ingredientName || '').trim().toLowerCase() ===
+        String(rp.name || '').trim().toLowerCase();
+
+    setRecipeModal({
+      product: rp,
+      mode: isFrozenExisting ? 'frozen' : 'ingredients',
+      lines: existing.map((r) => ({
+        ingredientId: String(r.ingredientId),
+        quantityPerUnit: String(r.quantityPerUnit),
+        unit: r.unit || 'g',
+      })),
+      frozenCount: isFrozenExisting && rp.maxMakeableUnits != null ? String(rp.maxMakeableUnits) : '',
+    });
+  };
+
+  const handleSaveRecipeModal = async (e) => {
+    e.preventDefault();
+    if (!recipeModal) return;
+    setRecipeSaving(true);
+    try {
+      if (recipeModal.mode === 'frozen') {
+        const count = Number(recipeModal.frozenCount || 0);
+        if (!Number.isFinite(count) || count < 0) {
+          showError('Please enter a valid stock count (0 or more).', 'Invalid Count');
+          setRecipeSaving(false);
+          return;
+        }
+        const targetName = String(recipeModal.product.name || '').trim();
+        const existingIng = ingredients.find(
+          (i) => String(i.name || '').trim().toLowerCase() === targetName.toLowerCase()
+        );
+        let ingredientId = existingIng?._id;
+        if (existingIng) {
+          if (count > 0) {
+            await updatePosIngredient(existingIng._id, {
+              restockAmount: count,
+              note: 'Frozen product stock added (PWA)',
+            });
+          }
+        } else {
+          const createdRes = await createPosIngredient({
+            name: targetName,
+            unit: 'pcs',
+            currentStock: count,
+            lowStockThreshold: 5,
+          });
+          ingredientId = createdRes?.data?.ingredient?._id;
+        }
+        if (!ingredientId) {
+          throw new Error('Could not link frozen product in inventory.');
+        }
+        await savePosProductRecipe(recipeModal.product.productId, {
+          ingredients: [{ ingredientId: String(ingredientId), quantityPerUnit: 1, unit: 'pcs' }],
+        });
+        showSuccess(
+          `Frozen product "${targetName}" stock (${count} pcs) added to Inventory & linked!`
+        );
+      } else {
+        const validLines = recipeModal.lines
+          .filter((l) => l.ingredientId && Number(l.quantityPerUnit) > 0)
+          .map((l) => ({
+            ingredientId: l.ingredientId,
+            quantityPerUnit: Number(l.quantityPerUnit),
+            unit: l.unit || 'g',
+          }));
+        await savePosProductRecipe(recipeModal.product.productId, { ingredients: validLines });
+        showSuccess(`Saved recipe for ${recipeModal.product.name}.`);
+      }
+      setRecipeModal(null);
+      await loadIngredients();
+    } catch (err) {
+      showError(err.message || 'Unable to save recipe.', 'Save Failed');
+    } finally {
+      setRecipeSaving(false);
+    }
+  };
 
   const categoryCounts = useMemo(() => {
     const counts = new Map();
@@ -347,10 +577,286 @@ export default function ManageProductsPage() {
         </div>
       }
     >
-      {/* Mobile PWA Flow (< lg): Categories -> Veg/Non-Veg -> Products */}
+      {/* Mobile PWA Flow (< lg): Feature Cards (Inventory & Set Recipes) + Categories -> Veg/Non-Veg -> Products */}
       <div className="lg:hidden space-y-4">
-        {mobileStep === 'categories' ? (
+        {mobileFeature === 'inventory' ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileFeature(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back</span>
+              </button>
+              <span className="text-sm font-extrabold text-[#113819]">
+                Inventory ({ingredients.length})
+              </span>
+            </div>
+
+            <form
+              onSubmit={handleCreateIngredient}
+              className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-3"
+            >
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                Add Kitchen Ingredient (Synced)
+              </p>
+              <input
+                type="text"
+                required
+                value={ingName}
+                onChange={(e) => setIngName(e.target.value)}
+                placeholder="Ingredient name (e.g. Chicken, Cheese)"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  value={ingUnit}
+                  onChange={(e) => setIngUnit(e.target.value)}
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                >
+                  {['g', 'kg', 'ml', 'l', 'pcs'].map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  required
+                  value={ingStock}
+                  onChange={(e) => setIngStock(e.target.value)}
+                  placeholder="Stock"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={ingThreshold}
+                  onChange={(e) => setIngThreshold(e.target.value)}
+                  placeholder="Alert"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={ingBusy === 'create'}
+                className="w-full h-9 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+              >
+                {ingBusy === 'create' ? 'Adding...' : '+ Add Ingredient to Inventory'}
+              </button>
+            </form>
+
+            {ingredients.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-8 text-center text-xs text-[#6B7280]">
+                No ingredients in inventory yet. Add your first ingredient above.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {ingredients.map((ing) => {
+                  const isLow = Number(ing.currentStock || 0) <= Number(ing.lowStockThreshold || 0);
+                  return (
+                    <div
+                      key={ing._id}
+                      className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-extrabold text-[#113819]">{ing.name}</p>
+                          <p className="text-xs font-mono font-bold text-[#4CBB17]">
+                            {Number(ing.currentStock || 0)} {ing.unit}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            isLow
+                              ? 'bg-red-50 text-red-600 border-red-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {isLow ? 'LOW' : 'IN STOCK'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder={`+ ${ing.unit}`}
+                          value={restockDrafts[ing._id] ?? ''}
+                          onChange={(e) =>
+                            setRestockDrafts((prev) => ({ ...prev, [ing._id]: e.target.value }))
+                          }
+                          className="flex-1 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono"
+                        />
+                        <button
+                          type="button"
+                          disabled={ingBusy === `restock:${ing._id}`}
+                          onClick={() => handleRestockIngredient(ing)}
+                          className="h-8 px-3 rounded-lg bg-[#113819] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          + Add
+                        </button>
+                        <button
+                          type="button"
+                          disabled={ingBusy === `delete:${ing._id}`}
+                          onClick={() => handleDeleteIngredient(ing)}
+                          className="h-8 w-8 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : mobileFeature === 'recipes' ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileFeature(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back</span>
+                </button>
+                <span className="text-sm font-extrabold text-[#113819]">Set Recipes</span>
+              </div>
+
+              <div className="relative">
+                <Search className="h-3.5 w-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={recipeSearch}
+                  onChange={(e) => setRecipeSearch(e.target.value)}
+                  placeholder="Search product to set recipe or frozen stock..."
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-8 pr-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setRecipeCategory(cat)}
+                    className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer ${
+                      recipeCategory === cat
+                        ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
+                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {filteredRecipeProducts.map((rp) => {
+                const isFrozen =
+                  rp.recipe?.ingredients?.length === 1 &&
+                  rp.recipe.ingredients[0].unit === 'pcs' &&
+                  Number(rp.recipe.ingredients[0].quantityPerUnit) === 1 &&
+                  String(rp.recipe.ingredients[0].ingredientName || '').trim().toLowerCase() ===
+                    String(rp.name || '').trim().toLowerCase();
+                return (
+                  <div
+                    key={rp.productId}
+                    className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
+                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
+                      </div>
+                      {rp.hasRecipe && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#EAFCE2] text-[#113819] border-[#4CBB17]/30">
+                          {isFrozen ? `Frozen: ${rp.maxMakeableUnits} pcs` : `Makeable: ${rp.maxMakeableUnits}`}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs space-y-1">
+                      {!rp.recipe?.ingredients?.length ? (
+                        <p className="text-[11px] text-[#6B7280]">No recipe / frozen stock set yet.</p>
+                      ) : isFrozen ? (
+                        <p className="text-[11px] font-semibold text-[#113819] flex items-center gap-1">
+                          <Snowflake className="h-3.5 w-3.5 text-sky-500" />
+                          <span>Frozen Product • Deducts 1 pcs from Inventory per sale</span>
+                        </p>
+                      ) : (
+                        rp.recipe.ingredients.map((line) => (
+                          <div key={line.ingredientId} className="flex justify-between">
+                            <span>{line.ingredientName}</span>
+                            <span className="font-mono font-bold text-[#4CBB17]">
+                              {line.quantityPerUnit} {line.unit}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openRecipeEditor(rp)}
+                      className="w-full h-8 rounded-xl bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold cursor-pointer"
+                    >
+                      {rp.hasRecipe ? 'Edit Recipe / Frozen Stock' : '+ Set Recipe / Frozen Stock'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : mobileStep === 'categories' ? (
           <div className="space-y-3">
+            {/* Feature Cards: Inventory & Set Recipes */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileFeature('inventory')}
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-9 w-9 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
+                    <Layers className="h-4 w-4" />
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#4CBB17]" />
+                </div>
+                <div className="mt-2">
+                  <p className="text-sm font-extrabold text-[#113819]">Inventory</p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    {ingredients.length} synced ingredients
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileFeature('recipes')}
+                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-9 w-9 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
+                    <ChefHat className="h-4 w-4" />
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#4CBB17]" />
+                </div>
+                <div className="mt-2">
+                  <p className="text-sm font-extrabold text-[#113819]">Set Recipes</p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    Ingredients or Frozen stock
+                  </p>
+                </div>
+              </button>
+            </div>
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
@@ -736,6 +1242,217 @@ export default function ManageProductsPage() {
         onClose={() => setModalOpen(false)}
         onSave={handleSaveModal}
       />
+
+      {/* Set Recipes Modal: 1. Set Ingredients OR 2. Frozen Product */}
+      {recipeModal && (
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+              <div>
+                <h3 className="text-sm font-extrabold text-[#113819]">{recipeModal.product.name}</h3>
+                <p className="text-[11px] text-[#6B7280]">
+                  Choose Set Ingredients or Frozen Product direct stock.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRecipeModal(null)}
+                className="h-8 w-8 rounded-lg hover:bg-gray-200/70 flex items-center justify-center text-[#6B7280] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveRecipeModal} className="p-5 space-y-4">
+              {/* 2 Type Switcher */}
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB]">
+                <button
+                  type="button"
+                  onClick={() => setRecipeModal((prev) => (prev ? { ...prev, mode: 'ingredients' } : null))}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    recipeModal.mode === 'ingredients'
+                      ? 'bg-[#4CBB17] text-white shadow-sm'
+                      : 'text-[#6B7280] hover:text-[#113819]'
+                  }`}
+                >
+                  <ChefHat className="h-3.5 w-3.5" />
+                  <span>1. Set Ingredients</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRecipeModal((prev) => (prev ? { ...prev, mode: 'frozen' } : null))}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    recipeModal.mode === 'frozen'
+                      ? 'bg-[#113819] text-white shadow-sm'
+                      : 'text-[#6B7280] hover:text-[#113819]'
+                  }`}
+                >
+                  <Snowflake className="h-3.5 w-3.5" />
+                  <span>2. Frozen Product</span>
+                </button>
+              </div>
+
+              {recipeModal.mode === 'frozen' ? (
+                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-4 space-y-3">
+                  <p className="text-xs text-[#113819] leading-relaxed">
+                    Enter the stock count for <strong>{recipeModal.product.name}</strong>. It will be
+                    added directly to your synced <strong>Inventory</strong> and reduced automatically
+                    each time the product is billed.
+                  </p>
+                  <div>
+                    <label className="block text-xs font-bold text-[#113819] mb-1">
+                      Stock Count to Store in Inventory (pcs)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                      value={recipeModal.frozenCount}
+                      onChange={(e) =>
+                        setRecipeModal((prev) =>
+                          prev ? { ...prev, frozenCount: e.target.value } : null
+                        )
+                      }
+                      placeholder="e.g. 25"
+                      className="w-full h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-sm font-mono font-bold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {ingredients.length === 0 ? (
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+                      No ingredients in Inventory yet. Please add ingredients in Inventory first.
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {recipeModal.lines.map((line, idx) => (
+                        <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                          <select
+                            value={line.ingredientId}
+                            onChange={(e) => {
+                              const picked = ingredients.find(
+                                (i) => String(i._id) === e.target.value
+                              );
+                              setRecipeModal((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      lines: prev.lines.map((l, i) =>
+                                        i === idx
+                                          ? {
+                                              ...l,
+                                              ingredientId: e.target.value,
+                                              unit: picked?.unit || l.unit,
+                                            }
+                                          : l
+                                      ),
+                                    }
+                                  : null
+                              );
+                            }}
+                            className="col-span-6 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819]"
+                          >
+                            {ingredients.map((ing) => (
+                              <option key={ing._id} value={ing._id}>
+                                {ing.name} ({ing.unit})
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="any"
+                            required
+                            placeholder="Qty"
+                            value={line.quantityPerUnit}
+                            onChange={(e) =>
+                              setRecipeModal((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      lines: prev.lines.map((l, i) =>
+                                        i === idx ? { ...l, quantityPerUnit: e.target.value } : l
+                                      ),
+                                    }
+                                  : null
+                              )
+                            }
+                            className="col-span-3 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
+                          />
+                          <span className="col-span-2 text-xs font-bold text-[#6B7280] text-center">
+                            {line.unit}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRecipeModal((prev) =>
+                                prev
+                                  ? { ...prev, lines: prev.lines.filter((_, i) => i !== idx) }
+                                  : null
+                              )
+                            }
+                            className="col-span-1 h-9 rounded-lg bg-white border border-red-200 text-[#EF4444] flex items-center justify-center cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={ingredients.length === 0}
+                    onClick={() =>
+                      setRecipeModal((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              lines: [
+                                ...prev.lines,
+                                {
+                                  ingredientId: ingredients[0]?._id || '',
+                                  quantityPerUnit: '',
+                                  unit: ingredients[0]?.unit || 'g',
+                                },
+                              ],
+                            }
+                          : null
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Ingredient Row</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+                <button
+                  type="button"
+                  onClick={() => setRecipeModal(null)}
+                  className="px-4 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={recipeSaving}
+                  className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  {recipeSaving
+                    ? 'Saving...'
+                    : recipeModal.mode === 'frozen'
+                      ? 'Save Frozen Stock'
+                      : 'Save Recipe'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
