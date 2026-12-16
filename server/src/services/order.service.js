@@ -70,21 +70,26 @@ export const createCustomerOrder = async (
     discountAmount = 0,
   }
 ) => {
-  // Merge duplicate product lines if any
+  // Merge duplicate product lines (preserving sodaVariant: regular | add_on | reorder)
   const mergedMap = new Map();
   for (const item of items) {
     ensureValidObjectId(item.productId, 'Product ID');
-    const existing = mergedMap.get(item.productId);
+    const variant = ['regular', 'add_on', 'reorder'].includes(item.sodaVariant)
+      ? item.sodaVariant
+      : 'regular';
+    const mergeKey = `${item.productId}::${variant}`;
+    const existing = mergedMap.get(mergeKey);
     if (existing) {
       existing.quantity += item.quantity;
       if (item.expectedUnitPrice !== undefined) {
         existing.expectedUnitPrice = item.expectedUnitPrice;
       }
     } else {
-      mergedMap.set(item.productId, {
+      mergedMap.set(mergeKey, {
         productId: item.productId,
         quantity: item.quantity,
         expectedUnitPrice: item.expectedUnitPrice,
+        sodaVariant: variant,
       });
     }
   }
@@ -104,32 +109,49 @@ export const createCustomerOrder = async (
       throw new ApiError(404, 'One or more selected beverages are unavailable.');
     }
 
+    const isSodaTank =
+      product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
+    const variant = isSodaTank ? input.sodaVariant || 'regular' : 'regular';
+    const baseName = String(product.name || '')
+      .replace(/\s*[-\u2013\u2014]?\s*regular\s*$/i, '')
+      .trim();
+    const displayName =
+      variant === 'add_on'
+        ? `${baseName} - Add-on`
+        : variant === 'reorder'
+          ? `${baseName} - Re-order`
+          : product.name;
+    const effectiveUnitPrice =
+      variant === 'add_on'
+        ? 20
+        : variant === 'reorder'
+          ? 10
+          : product.currentPrice;
+
     if (
       input.expectedUnitPrice !== undefined &&
-      Math.abs(product.currentPrice - input.expectedUnitPrice) > 0.01
+      Math.abs(effectiveUnitPrice - input.expectedUnitPrice) > 0.01
     ) {
       priceChanges.push({
         productId: product._id,
-        name: product.name,
+        name: displayName,
         expectedUnitPrice: input.expectedUnitPrice,
-        currentPrice: product.currentPrice,
+        currentPrice: effectiveUnitPrice,
       });
     }
 
-    const lineTotal = roundCurrency(product.currentPrice * input.quantity);
-    const isSodaTank =
-      product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
+    const lineTotal = roundCurrency(effectiveUnitPrice * input.quantity);
     snapshotItems.push({
       productId: product._id,
-      productName: product.name,
+      productName: displayName,
       category: product.category,
       quantity: input.quantity,
-      unitPrice: product.currentPrice,
+      unitPrice: effectiveUnitPrice,
       lineTotal,
     });
     stockSaleItems.push({
       productId: product._id,
-      productName: product.name,
+      productName: displayName,
       quantity: input.quantity,
       isSodaTank,
     });

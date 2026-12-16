@@ -47,6 +47,14 @@ import { formatINR } from '../../utils/currency';
 import { isNonVegProduct } from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
+const isSodaAddonOrReorderVariant = (product) => {
+  const isSoda =
+    product?.inventoryMode === 'soda_tank' ||
+    String(product?.category || '').trim().toLowerCase() === 'planet sodas';
+  if (!isSoda) return false;
+  return /[-\s]*(add[-\s]*on|re[-\s]*order|reorder)\s*$/i.test(String(product?.name || ''));
+};
+
 export default function CustomerDashboard() {
   const cachedDash = useMemo(() => getPageCache('counter_dashboard'), []);
   const navigate = useNavigate();
@@ -67,6 +75,7 @@ export default function CustomerDashboard() {
   const [desktopStep, setDesktopStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [desktopDietFilter, setDesktopDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [quantities, setQuantities] = useState({});
+  const [sodaVariants, setSodaVariants] = useState({});
   const [paymentMethod, setPaymentMethod] = useState('counter_cash');
   const [fulfillmentMode, setFulfillmentMode] = useState('walk_in');
   const [customerName, setCustomerName] = useState('');
@@ -637,14 +646,29 @@ export default function CustomerDashboard() {
         const rawQty = quantities[product._id] || 0;
         const quantity = isPlanetSoda ? Math.min(rawQty, available) : Math.min(rawQty, maxSolid);
         if (quantity <= 0) return null;
+        const variant = isPlanetSoda ? sodaVariants[product._id] || 'regular' : 'regular';
+        const unitPrice =
+          variant === 'add_on' ? 20 : variant === 'reorder' ? 10 : product.currentPrice;
+        const baseName = String(product.name || '')
+          .replace(/\s*[-\u2013\u2014]?\s*regular\s*$/i, '')
+          .trim();
+        const displayName =
+          variant === 'add_on'
+            ? `${baseName} - Add-on`
+            : variant === 'reorder'
+              ? `${baseName} - Re-order`
+              : product.name;
         return {
           product,
           quantity,
-          lineTotal: Math.round(product.currentPrice * quantity * 100) / 100,
+          variant,
+          unitPrice,
+          displayName,
+          lineTotal: Math.round(unitPrice * quantity * 100) / 100,
         };
       })
       .filter(Boolean);
-  }, [products, quantities]);
+  }, [products, quantities, sodaVariants, makeableUnitsByProductId]);
 
   const totalBottles = useMemo(
     () => selectedItems.reduce((sum, entry) => sum + entry.quantity, 0),
@@ -664,10 +688,11 @@ export default function CustomerDashboard() {
     setSubmittingBill(true);
     try {
       const response = await createCustomerOrder({
-        items: selectedItems.map(({ product, quantity }) => ({
+        items: selectedItems.map(({ product, quantity, variant, unitPrice }) => ({
           productId: product._id,
           quantity,
-          expectedUnitPrice: product.currentPrice,
+          sodaVariant: variant,
+          expectedUnitPrice: unitPrice,
         })),
         paymentMethod,
         fulfillmentMode,
@@ -679,6 +704,7 @@ export default function CustomerDashboard() {
       });
       setInstantOrder(response.data.order);
       setQuantities({});
+      setSodaVariants({});
       setMobileStep('categories');
       setCustomerName('');
       setCustomerPhone('');
@@ -746,9 +772,14 @@ export default function CustomerDashboard() {
     }
   };
 
+  const billingProducts = useMemo(
+    () => products.filter((p) => !isSodaAddonOrReorderVariant(p)),
+    [products]
+  );
+
   const categoryCounts = useMemo(() => {
     const counts = new Map();
-    for (const p of products) {
+    for (const p of billingProducts) {
       if (p.category) {
         counts.set(p.category, (counts.get(p.category) || 0) + 1);
       }
@@ -757,11 +788,14 @@ export default function CustomerDashboard() {
       }
     }
     return counts;
-  }, [products]);
+  }, [billingProducts]);
 
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
-    if (products.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') && !unique.some((c) => c.toLowerCase() === 'mrp items')) {
+    const unique = Array.from(new Set(billingProducts.map((p) => p.category).filter(Boolean)));
+    if (
+      billingProducts.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') &&
+      !unique.some((c) => c.toLowerCase() === 'mrp items')
+    ) {
       unique.push('MRP Items');
     }
     const sorted = unique.sort((a, b) => {
@@ -772,11 +806,11 @@ export default function CustomerDashboard() {
       return a.localeCompare(b);
     });
     return ['All', ...sorted];
-  }, [products]);
+  }, [billingProducts]);
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return products.filter((product) => {
+    return billingProducts.filter((product) => {
       const matchesCategory =
         selectedCategory === 'All' ||
         String(product.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
@@ -1819,6 +1853,7 @@ export default function CustomerDashboard() {
                   disabled={submittingBill}
                   onClick={() => {
                     setQuantities({});
+                    setSodaVariants({});
                     setDiscountAmount('0');
                   }}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-45"
@@ -1858,7 +1893,7 @@ export default function CustomerDashboard() {
               </div>
             ) : (
               <div className="max-h-64 overflow-y-auto divide-y divide-[#F3F4F6] pr-1">
-                {selectedItems.map(({ product, quantity, lineTotal }) => {
+                {selectedItems.map(({ product, quantity, variant, unitPrice, displayName, lineTotal }) => {
                   const isPlanetSoda =
                     product.inventoryMode === 'soda_tank' ||
                     String(product.category || '').trim().toLowerCase() === 'planet sodas';
@@ -1869,39 +1904,69 @@ export default function CustomerDashboard() {
                   return (
                     <div
                       key={product._id}
-                      className="py-2.5 flex items-center justify-between gap-2"
+                      className="py-2.5 space-y-2"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-[#113819] truncate">{product.name}</p>
-                        <p className="text-[11px] font-mono text-[#6B7280]">
-                          {formatINR(product.currentPrice)} × {quantity}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
-                          <button
-                            type="button"
-                            onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
-                          >
-                            -
-                          </button>
-                          <span className="w-6 text-center text-[11px] font-bold font-mono">
-                            {quantity}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={isPlanetSoda && quantity >= avail}
-                            onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
-                          >
-                            +
-                          </button>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#113819] truncate">{displayName}</p>
+                          <p className="text-[11px] font-mono text-[#6B7280]">
+                            {formatINR(unitPrice)} × {quantity}
+                          </p>
                         </div>
-                        <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
-                          {formatINR(lineTotal)}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+                            <button
+                              type="button"
+                              onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
+                              className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="w-6 text-center text-[11px] font-bold font-mono">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isPlanetSoda && quantity >= avail}
+                              onClick={() => handleQtyChange(product._id, quantity + 1)}
+                              className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
+                            {formatINR(lineTotal)}
+                          </span>
+                        </div>
                       </div>
+
+                      {isPlanetSoda && (
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { key: 'regular', label: `Regular (${formatINR(product.currentPrice)})` },
+                            { key: 'add_on', label: 'Add-on (₹20)' },
+                            { key: 'reorder', label: 'Re-order (₹10)' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() =>
+                                setSodaVariants((prev) => ({
+                                  ...prev,
+                                  [product._id]: opt.key,
+                                }))
+                              }
+                              className={`py-1 px-1.5 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                                variant === opt.key
+                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
+                                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

@@ -11,6 +11,7 @@ const orderItemInputSchema = z.object({
     .min(1, 'Quantity must be at least 1')
     .max(50, 'Maximum 50 bottles per item per order'),
   expectedUnitPrice: z.coerce.number().finite().positive().optional(),
+  sodaVariant: z.enum(['regular', 'add_on', 'reorder']).optional().default('regular'),
 });
 
 export const createOrderSchema = z.object({
