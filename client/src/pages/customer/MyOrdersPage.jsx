@@ -37,6 +37,7 @@ export default function MyOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [deletingAll, setDeletingAll] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(null); // { kind: 'single', order } | { kind: 'all' }
   const [selectedBill, setSelectedBill] = useState(null);
 
   const loadOrders = useCallback(async ({ silent = false } = {}) => {
@@ -121,32 +122,33 @@ export default function MyOrdersPage() {
     }
   };
 
-  const handleDeleteBill = async (order) => {
-    if (!window.confirm(`Delete bill ${order.billNumber || ''}?`)) return;
-    setBusyId(order._id);
-    try {
-      await deleteMyOrder(order._id);
-      setOrders((prev) => prev.filter((o) => o._id !== order._id));
-      showSuccess(`Deleted bill ${order.billNumber || ''}.`, 'Bill Deleted');
-    } catch (err) {
-      showError(err.message || 'Unable to delete bill.', 'Delete Failed');
-    } finally {
-      setBusyId('');
-    }
-  };
-
-  const handleDeleteAllBills = async () => {
-    if (!orders.length) return;
-    if (!window.confirm(`Delete all ${orders.length} bills from billing history?`)) return;
-    setDeletingAll(true);
-    try {
-      await deleteAllMyOrders();
-      setOrders([]);
-      showSuccess('All bills deleted from billing history.', 'Bills Cleared');
-    } catch (err) {
-      showError(err.message || 'Unable to delete all bills.', 'Delete Failed');
-    } finally {
-      setDeletingAll(false);
+  const handleConfirmDelete = async () => {
+    if (!deleteDialog) return;
+    if (deleteDialog.kind === 'single') {
+      const order = deleteDialog.order;
+      setBusyId(order._id);
+      try {
+        await deleteMyOrder(order._id);
+        setOrders((prev) => prev.filter((o) => o._id !== order._id));
+        showSuccess(`Deleted bill ${order.billNumber || ''}.`, 'Bill Deleted');
+        setDeleteDialog(null);
+      } catch (err) {
+        showError(err.message || 'Unable to delete bill.', 'Delete Failed');
+      } finally {
+        setBusyId('');
+      }
+    } else {
+      setDeletingAll(true);
+      try {
+        await deleteAllMyOrders();
+        setOrders([]);
+        showSuccess('All bills deleted from billing history.', 'Bills Cleared');
+        setDeleteDialog(null);
+      } catch (err) {
+        showError(err.message || 'Unable to delete all bills.', 'Delete Failed');
+      } finally {
+        setDeletingAll(false);
+      }
     }
   };
 
@@ -160,7 +162,7 @@ export default function MyOrdersPage() {
             <button
               type="button"
               disabled={deletingAll}
-              onClick={handleDeleteAllBills}
+              onClick={() => setDeleteDialog({ kind: 'all' })}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-bold text-red-600 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -299,7 +301,7 @@ export default function MyOrdersPage() {
                   <button
                     type="button"
                     disabled={busyId === order._id}
-                    onClick={() => handleDeleteBill(order)}
+                    onClick={() => setDeleteDialog({ kind: 'single', order })}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-xs font-semibold text-red-600 cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -317,6 +319,57 @@ export default function MyOrdersPage() {
         order={selectedBill}
         onClose={() => setSelectedBill(null)}
       />
+
+      {deleteDialog && (
+        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
+            <div className="p-6 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#113819]">
+                    {deleteDialog.kind === 'all'
+                      ? 'Delete All Bills?'
+                      : `Delete Bill ${deleteDialog.order?.billNumber || ''}?`}
+                  </h3>
+                  <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                    {deleteDialog.kind === 'all'
+                      ? `This will permanently remove all ${orders.length} bills from Counter Billing History.`
+                      : 'This will permanently remove this bill from Counter Billing History.'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+                <button
+                  type="button"
+                  disabled={Boolean(busyId) || deletingAll}
+                  onClick={() => setDeleteDialog(null)}
+                  className="px-4 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:bg-gray-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(busyId) || deletingAll}
+                  onClick={handleConfirmDelete}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>
+                    {Boolean(busyId) || deletingAll
+                      ? 'Deleting...'
+                      : deleteDialog.kind === 'all'
+                        ? 'Yes, Delete All'
+                        : 'Yes, Delete Bill'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
