@@ -37,7 +37,12 @@ import {
   updatePosIngredient,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
-import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
+import {
+  getMrpSubcategory,
+  isNonVegProduct,
+  isSodaAddonOrReorderVariant,
+  MRP_SUBCATEGORIES,
+} from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 export default function ManageProductsPage() {
@@ -317,19 +322,24 @@ export default function ManageProductsPage() {
     }
   };
 
+  const visibleProducts = useMemo(
+    () => products.filter((p) => !isSodaAddonOrReorderVariant(p)),
+    [products]
+  );
+
   const categoryCounts = useMemo(() => {
     const counts = new Map();
-    for (const p of products) {
+    for (const p of visibleProducts) {
       if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1);
       if (p.parentCategory) counts.set(p.parentCategory, (counts.get(p.parentCategory) || 0) + 1);
     }
     return counts;
-  }, [products]);
+  }, [visibleProducts]);
 
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    const unique = Array.from(new Set(visibleProducts.map((p) => p.category).filter(Boolean)));
     if (
-      products.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') &&
+      visibleProducts.some((p) => String(p.parentCategory || '').toLowerCase() === 'mrp items') &&
       !unique.some((c) => c.toLowerCase() === 'mrp items')
     ) {
       unique.push('MRP Items');
@@ -342,11 +352,11 @@ export default function ManageProductsPage() {
       return a.localeCompare(b);
     });
     return ['All', ...sorted];
-  }, [products]);
+  }, [visibleProducts]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
+    return visibleProducts.filter((p) => {
       if (statusFilter !== 'all' && p.status !== statusFilter) return false;
       if (selectedCategory !== 'All') {
         const direct = String(p.category || '').toLowerCase() === selectedCategory.toLowerCase();
@@ -368,7 +378,7 @@ export default function ManageProductsPage() {
       }
       return true;
     });
-  }, [products, search, statusFilter, selectedCategory, mrpSubcategory]);
+  }, [visibleProducts, search, statusFilter, selectedCategory, mrpSubcategory]);
 
   const handleSaveModal = async (payload) => {
     const { initialStock, lowStockThreshold, ...productPayload } = payload;

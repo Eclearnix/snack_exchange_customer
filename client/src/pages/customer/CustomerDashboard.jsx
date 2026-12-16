@@ -44,16 +44,13 @@ import {
 } from '../../services/product.service';
 import { createCustomerOrder } from '../../services/order.service';
 import { formatINR } from '../../utils/currency';
-import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
+import {
+  getMrpSubcategory,
+  isNonVegProduct,
+  isSodaAddonOrReorderVariant,
+  MRP_SUBCATEGORIES,
+} from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
-
-const isSodaAddonOrReorderVariant = (product) => {
-  const isSoda =
-    product?.inventoryMode === 'soda_tank' ||
-    String(product?.category || '').trim().toLowerCase() === 'planet sodas';
-  if (!isSoda) return false;
-  return /[-\s]*(add[-\s]*on|re[-\s]*order|reorder)\s*$/i.test(String(product?.name || ''));
-};
 
 export default function CustomerDashboard() {
   const cachedDash = useMemo(() => getPageCache('counter_dashboard'), []);

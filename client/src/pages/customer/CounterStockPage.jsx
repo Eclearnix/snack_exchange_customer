@@ -27,7 +27,12 @@ import {
   updateCounterProductInventory,
 } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
-import { getMrpSubcategory, isNonVegProduct, MRP_SUBCATEGORIES } from '../../utils/diet';
+import {
+  getMrpSubcategory,
+  isNonVegProduct,
+  isSodaAddonOrReorderVariant,
+  MRP_SUBCATEGORIES,
+} from '../../utils/diet';
 import { getPageCache, setPageCache } from '../../utils/pageCache';
 
 const SERVING_ML = 250;
@@ -234,9 +239,14 @@ export default function CounterStockPage() {
     };
   }, [items]);
 
+  const visibleItems = useMemo(
+    () => items.filter((inv) => !isSodaAddonOrReorderVariant(inv.productId)),
+    [items]
+  );
+
   const categories = useMemo(() => {
     const unique = Array.from(
-      new Set(items.map((inv) => inv.productId?.category).filter(Boolean))
+      new Set(visibleItems.map((inv) => inv.productId?.category).filter(Boolean))
     );
     const sorted = unique.sort((a, b) => {
       const aSoda = a.trim().toLowerCase() === 'planet sodas';
@@ -246,11 +256,11 @@ export default function CounterStockPage() {
       return a.localeCompare(b);
     });
     return ['All', ...sorted];
-  }, [items]);
+  }, [visibleItems]);
 
   const filteredItems = useMemo(() => {
-    if (selectedCategory === 'All') return items;
-    return items.filter((inv) => {
+    if (selectedCategory === 'All') return visibleItems;
+    return visibleItems.filter((inv) => {
       const catMatch =
         String(inv.productId?.category || '').toLowerCase() === selectedCategory.toLowerCase() ||
         (selectedCategory.toLowerCase() === 'mrp items' &&
@@ -265,7 +275,7 @@ export default function CounterStockPage() {
       }
       return true;
     });
-  }, [items, selectedCategory, mrpSubcategory]);
+  }, [visibleItems, selectedCategory, mrpSubcategory]);
 
   const submitRefill = async (productId, productName, qtyAmount, typeOverride) => {
     const invItem = items.find((i) => i.productId?._id === productId);
@@ -582,7 +592,7 @@ export default function CounterStockPage() {
             {categories
               .filter((c) => c !== 'All')
               .map((cat) => {
-                const count = items.filter(
+                const count = visibleItems.filter(
                   (inv) =>
                     String(inv.productId?.category || '').toLowerCase() === cat.toLowerCase() ||
                     (cat.toLowerCase() === 'mrp items' &&

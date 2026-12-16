@@ -24,3 +24,11 @@ export const getMrpSubcategory = (product) => {
   if (/soda|goli\s*soda|campa|cola|fizz|drink/i.test(text)) return 'sodas';
   return 'other';
 };
+
+export const isSodaAddonOrReorderVariant = (product) => {
+  const isSoda =
+    product?.inventoryMode === 'soda_tank' ||
+    String(product?.category || '').trim().toLowerCase() === 'planet sodas';
+  if (!isSoda) return false;
+  return /[-\s]*(add[-\s]*on|re[-\s]*order|reorder)\s*$/i.test(String(product?.name || ''));
+};
