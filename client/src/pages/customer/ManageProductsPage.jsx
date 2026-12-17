@@ -149,7 +149,14 @@ export default function ManageProductsPage() {
 
   const recipeProducts = useMemo(() => {
     const byId = new Map((ingData?.products || []).map((rp) => [String(rp.productId), rp]));
-    return products.map((p) => {
+    return products
+      .filter(
+        (p) =>
+          !isSodaAddonOrReorderVariant(p) &&
+          p.inventoryMode !== 'soda_tank' &&
+          String(p.category || '').trim().toLowerCase() !== 'planet sodas'
+      )
+      .map((p) => {
       const existing = byId.get(String(p._id));
       if (existing) return existing;
       return {
@@ -766,7 +773,9 @@ export default function ManageProductsPage() {
               </div>
 
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {categories.map((cat) => (
+                {categories
+                  .filter((cat) => cat.trim().toLowerCase() !== 'planet sodas')
+                  .map((cat) => (
                   <button
                     key={cat}
                     type="button"

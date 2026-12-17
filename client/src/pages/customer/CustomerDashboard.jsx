@@ -319,7 +319,12 @@ export default function CustomerDashboard() {
       (ingData?.products || []).map((p) => [String(p._id || p.productId), p])
     );
     return products
-      .filter((p) => !isSodaAddonOrReorderVariant(p))
+      .filter(
+        (p) =>
+          !isSodaAddonOrReorderVariant(p) &&
+          p.inventoryMode !== 'soda_tank' &&
+          String(p.category || '').trim().toLowerCase() !== 'planet sodas'
+      )
       .map((p) => {
       const matched = ingProdMap.get(String(p._id));
       return {
@@ -1126,12 +1131,12 @@ export default function CustomerDashboard() {
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#047857]/30 text-[11px] font-bold text-[#0F172A]">
-                    {categories.filter((c) => c !== 'All').length} Categories
+                    {categories.filter((c) => c !== 'All' && c.trim().toLowerCase() !== 'planet sodas').length} Categories
                   </span>
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   {categories
-                    .filter((c) => c !== 'All')
+                    .filter((c) => c !== 'All' && c.trim().toLowerCase() !== 'planet sodas')
                     .map((category) => {
                       const count = categoryCounts.get(category) ?? 0;
                       return (
