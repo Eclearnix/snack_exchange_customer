@@ -215,10 +215,7 @@ export const assignPrimaryOwner = async (targetOwnerId, actingUser) => {
 
   if (targetOwner.isPrimaryOwner) {
     if (targetOwner._id.equals(actingUser._id)) {
-      throw new ApiError(400, 'You cannot remove your own full access.');
-    }
-    if (targetOwner.email.toLowerCase() === env.primaryOwnerEmail) {
-      throw new ApiError(400, 'Cannot remove full access from the starting Shop Owner.');
+      throw new ApiError(400, 'You cannot remove your own Main Owner access.');
     }
     targetOwner.isPrimaryOwner = false;
     await targetOwner.save();
