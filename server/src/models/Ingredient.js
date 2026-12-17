@@ -107,6 +107,15 @@ const ingredientSchema = new mongoose.Schema(
       min: [0, 'Low stock alert threshold cannot be negative'],
       default: 100,
     },
+    purchaseCost: {
+      type: Number,
+      default: 0,
+      min: [0, 'Purchase cost cannot be negative'],
+    },
+    expiryDate: {
+      type: Date,
+      default: null,
+    },
     notes: {
       type: String,
       trim: true,

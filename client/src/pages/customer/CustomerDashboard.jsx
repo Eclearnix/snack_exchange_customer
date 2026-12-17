@@ -100,8 +100,12 @@ export default function CustomerDashboard() {
   const [ingUnit, setIngUnit] = useState('g');
   const [ingStock, setIngStock] = useState('');
   const [ingThreshold, setIngThreshold] = useState('100');
+  const [ingCost, setIngCost] = useState('');
+  const [ingExpiry, setIngExpiry] = useState('');
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
+  const [restockCostDrafts, setRestockCostDrafts] = useState({});
+  const [restockExpiryDrafts, setRestockExpiryDrafts] = useState({});
   const [recipeModal, setRecipeModal] = useState(null); // { product, lines }
   const [recipeStep, setRecipeStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [recipeCategory, setRecipeCategory] = useState('All');
@@ -409,9 +413,13 @@ export default function CustomerDashboard() {
         unit: ingUnit,
         currentStock: Number(ingStock || 0),
         lowStockThreshold: Number(ingThreshold || 100),
+        purchaseCost: Number(ingCost || 0),
+        expiryDate: ingExpiry || null,
       });
       setIngName('');
       setIngStock('');
+      setIngCost('');
+      setIngExpiry('');
       showSuccess('Ingredient added & synced with Shop Owner POS.');
       await loadIngredients();
     } catch (err) {
@@ -426,11 +434,20 @@ export default function CustomerDashboard() {
     if (!Number.isFinite(amount) || amount <= 0) return;
     setIngBusy(`restock:${ing._id}`);
     try {
-      await updatePosIngredient(ing._id, {
+      const payload = {
         restockAmount: amount,
         note: 'Counter POS restock',
-      });
+      };
+      if (restockCostDrafts[ing._id] !== undefined && restockCostDrafts[ing._id] !== '') {
+        payload.purchaseCost = Math.max(0, Number(restockCostDrafts[ing._id] || 0));
+      }
+      if (restockExpiryDrafts[ing._id]) {
+        payload.expiryDate = restockExpiryDrafts[ing._id];
+      }
+      await updatePosIngredient(ing._id, payload);
       setRestockDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      setRestockCostDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      setRestockExpiryDrafts((prev) => ({ ...prev, [ing._id]: '' }));
       showSuccess(`Restocked ${ing.name} (+${amount} ${ing.unit}).`);
       await loadIngredients();
     } catch (err) {
@@ -575,6 +592,10 @@ export default function CustomerDashboard() {
       }
 
       const targetProduct = products.find((p) => String(p._id) === pid);
+      if (targetProduct?.stock?.isExpired) {
+        showError('This product is expired and removed from sellable inventory.', 'Product Expired');
+        return;
+      }
       const isPlanetSoda =
         targetProduct?.inventoryMode === 'soda_tank' ||
         String(targetProduct?.category || '').trim().toLowerCase() === 'planet sodas';
@@ -595,6 +616,13 @@ export default function CustomerDashboard() {
       const ingProd = (ingData?.products || []).find(
         (p) => String(p._id || p.productId) === pid
       );
+      if (ingProd?.hasExpiredIngredient) {
+        showError(
+          'An ingredient in this product recipe is expired. Remove the expired ingredient from Inventory first.',
+          'Product Expired'
+        );
+        return;
+      }
       if (!ingProd?.hasRecipe || !ingProd?.recipe?.ingredients?.length) {
         showError(
           'Set a recipe with ingredients in Inventory & Set Recipes before selling this product.',
@@ -922,9 +950,9 @@ export default function CustomerDashboard() {
           {/* Add Kitchen Ingredient Form */}
           <form
             onSubmit={handleCreateIngredient}
-            className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+            className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end"
           >
-            <div className="sm:col-span-2">
+            <div className="lg:col-span-2">
               <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                 Ingredient Name
               </label>
@@ -965,6 +993,31 @@ export default function CustomerDashboard() {
                 className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
             </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
+                Purchase Cost (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={ingCost}
+                onChange={(e) => setIngCost(e.target.value)}
+                placeholder="e.g. 250"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
+                Expiry Date
+              </label>
+              <input
+                type="date"
+                value={ingExpiry}
+                onChange={(e) => setIngExpiry(e.target.value)}
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
+              />
+            </div>
             <div className="flex gap-2 items-end">
               <div className="flex-1">
                 <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
@@ -985,18 +1038,37 @@ export default function CustomerDashboard() {
                 disabled={ingBusy === 'create'}
                 className="h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
-                + Add Ingredient
+                + Add
               </button>
             </div>
           </form>
 
           {/* Raw Ingredients Stockroom */}
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm overflow-x-auto">
-            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#047857]" />
-              <h2 className="text-base font-bold text-[#0F172A]">
-                Raw Ingredients Stockroom ({ingredients.length})
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 mb-3">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-base font-bold text-[#0F172A]">
+                  Raw Ingredients Stockroom ({ingredients.length})
+                </h2>
+              </div>
+              {ingredients.some((i) => i.isExpired) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const expiredList = ingredients.filter((i) => i.isExpired);
+                    for (const expIng of expiredList) {
+                      await deletePosIngredient(expIng._id).catch(() => {});
+                    }
+                    showSuccess(`Removed ${expiredList.length} expired ingredient(s) from inventory.`);
+                    await loadIngredients();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Remove All Expired ({ingredients.filter((i) => i.isExpired).length})</span>
+                </button>
+              )}
             </div>
             {ingredients.length === 0 ? (
               <p className="py-6 text-center text-xs text-[#475569]">No ingredients added yet.</p>
@@ -1006,41 +1078,58 @@ export default function CustomerDashboard() {
                   <tr className="border-b border-[#E2E8F0] text-[10px] font-bold uppercase text-[#475569]">
                     <th className="py-2 pr-3">Ingredient</th>
                     <th className="py-2 px-3">Available</th>
+                    <th className="py-2 px-3">Purchase Cost</th>
+                    <th className="py-2 px-3">Expiry Date</th>
                     <th className="py-2 px-3">Status</th>
-                    <th className="py-2 px-3">Restock</th>
+                    <th className="py-2 px-3">Restock (Qty / ₹ / Expiry)</th>
                     <th className="py-2 pl-3 text-right">Remove</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]/70">
                   {ingredients.map((ing) => {
-                    const status =
-                      ing.stockStatus ||
-                      (ing.currentStock <= 0
-                        ? 'out_of_stock'
-                        : ing.currentStock <= ing.lowStockThreshold
-                          ? 'low_stock'
-                          : 'in_stock');
+                    const status = ing.isExpired
+                      ? 'expired'
+                      : ing.stockStatus ||
+                        (ing.currentStock <= 0
+                          ? 'out_of_stock'
+                          : ing.currentStock <= ing.lowStockThreshold
+                            ? 'low_stock'
+                            : 'in_stock');
                     return (
-                      <tr key={ing._id}>
+                      <tr key={ing._id} className={ing.isExpired ? 'bg-red-50/60' : ''}>
                         <td className="py-2.5 pr-3 font-bold text-[#0F172A]">{ing.name}</td>
                         <td className="py-2.5 px-3 font-mono font-bold">
-                          {ing.currentStock} {ing.unit}
+                          {ing.isExpired ? '0' : ing.currentStock} {ing.unit}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono font-semibold text-[#0F172A]">
+                          {formatINR(ing.purchaseCost || 0)}
+                        </td>
+                        <td className="py-2.5 px-3 text-[11px]">
+                          {ing.expiryDate ? (
+                            <span className={ing.isExpired ? 'font-bold text-red-600' : 'text-[#475569]'}>
+                              {new Date(ing.expiryDate).toLocaleDateString('en-IN')}
+                            </span>
+                          ) : (
+                            <span className="text-gray-400">—</span>
+                          )}
                         </td>
                         <td className="py-2.5 px-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
-                              status === 'out_of_stock'
-                                ? 'bg-red-50 text-[#EF4444] border-red-200'
-                                : status === 'low_stock'
-                                  ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              status === 'expired'
+                                ? 'bg-red-600 text-white border-red-700'
+                                : status === 'out_of_stock'
+                                  ? 'bg-red-50 text-[#EF4444] border-red-200'
+                                  : status === 'low_stock'
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             }`}
                           >
-                            {status.replace(/_/g, ' ')}
+                            {status === 'expired' ? 'Expired' : status.replace(/_/g, ' ')}
                           </span>
                         </td>
                         <td className="py-2.5 px-3">
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-wrap items-center gap-1.5">
                             <input
                               type="number"
                               min="0.01"
@@ -1053,7 +1142,32 @@ export default function CustomerDashboard() {
                                 }))
                               }
                               placeholder={`+ ${ing.unit}`}
-                              className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-mono text-xs"
+                              className="w-20 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-mono text-xs"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={restockCostDrafts[ing._id] ?? ''}
+                              onChange={(e) =>
+                                setRestockCostDrafts((prev) => ({
+                                  ...prev,
+                                  [ing._id]: e.target.value,
+                                }))
+                              }
+                              placeholder="₹ Cost"
+                              className="w-20 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-mono text-xs"
+                            />
+                            <input
+                              type="date"
+                              value={restockExpiryDrafts[ing._id] ?? ''}
+                              onChange={(e) =>
+                                setRestockExpiryDrafts((prev) => ({
+                                  ...prev,
+                                  [ing._id]: e.target.value,
+                                }))
+                              }
+                              className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-[11px]"
                             />
                             <button
                               type="button"
@@ -1605,6 +1719,11 @@ export default function CustomerDashboard() {
                       )?.ingredientStockStatus || null
                     }
                     makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
+                    hasExpiredIngredient={Boolean(
+                      ingData?.products?.find(
+                        (p) => String(p._id || p.productId) === String(product._id)
+                      )?.hasExpiredIngredient
+                    )}
                   />
                 );
 
@@ -2046,6 +2165,11 @@ export default function CustomerDashboard() {
                             )?.ingredientStockStatus || null
                           }
                           makeableUnits={makeableUnitsByProductId.get(String(product._id)) ?? null}
+                          hasExpiredIngredient={Boolean(
+                            ingData?.products?.find(
+                              (p) => String(p._id || p.productId) === String(product._id)
+                            )?.hasExpiredIngredient
+                          )}
                         />
                       ))}
                     </div>

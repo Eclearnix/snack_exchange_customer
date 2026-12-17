@@ -184,6 +184,7 @@ export const addStock = async ({
   productId,
   quantity,
   type = 'STOCK_IN',
+  expiryDate = undefined,
   reason = 'Incoming stock replenishment',
   userId = null,
 }) => {
@@ -219,9 +220,23 @@ export const addStock = async ({
     ? { productId, availableStock: { $lte: maxServings - quantity } }
     : { productId };
 
+  const parsedExpiry =
+    expiryDate === undefined
+      ? undefined
+      : expiryDate
+        ? new Date(expiryDate)
+        : null;
+
+  const updateSet = {};
+  if (parsedExpiry !== undefined) {
+    updateSet.expiryDate =
+      parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null;
+  }
+
   const updated = await Inventory.findOneAndUpdate(
     filterQuery,
     {
+      ...(Object.keys(updateSet).length > 0 ? { $set: updateSet } : {}),
       $inc: {
         totalStock: quantity,
         availableStock: quantity,
@@ -356,6 +371,15 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
   const setFields = {};
   const historyEntries = [];
+
+  if (payload.expiryDate !== undefined) {
+    if (!payload.expiryDate) {
+      setFields.expiryDate = null;
+    } else {
+      const parsed = new Date(payload.expiryDate);
+      setFields.expiryDate = Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+  }
 
   if (payload.availableStock !== undefined) {
     const newAvailable = payload.availableStock;
@@ -679,6 +703,18 @@ export const deductWholeStockForPosSale = async (
   const updatedList = [];
 
   for (const item of items) {
+    const existingInv = await Inventory.findOne({ productId: item.productId }).select('expiryDate').lean();
+    if (existingInv?.expiryDate) {
+      const exp = new Date(existingInv.expiryDate);
+      exp.setUTCHours(23, 59, 59, 999);
+      if (Date.now() > exp.getTime()) {
+        throw new ApiError(
+          400,
+          `${item.productName} is expired and cannot be sold. Remove expired stock from Inventory.`
+        );
+      }
+    }
+
     const isSodaTank = Boolean(item.isSodaTank);
     const filter = isSodaTank
       ? { productId: item.productId, availableStock: { $gte: item.quantity } }

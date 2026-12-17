@@ -40,7 +40,17 @@ export const convertIngredientUnits = (qty, fromUnit, toUnit) => {
   return roundQty(baseQty / UNIT_FAMILY[toUnit].factor);
 };
 
+const isDateExpired = (expiryDate) => {
+  if (!expiryDate) return false;
+  const d = new Date(expiryDate);
+  if (Number.isNaN(d.getTime())) return false;
+  const endOfDay = new Date(d);
+  endOfDay.setUTCHours(23, 59, 59, 999);
+  return Date.now() > endOfDay.getTime();
+};
+
 const getIngredientStockStatus = (ing) => {
+  if (isDateExpired(ing.expiryDate)) return 'expired';
   if (Number(ing.currentStock || 0) <= 0) return 'out_of_stock';
   if (Number(ing.currentStock || 0) <= Number(ing.lowStockThreshold || 0)) return 'low_stock';
   return 'in_stock';
@@ -52,6 +62,7 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
       hasRecipe: false,
       maxMakeableUnits: null,
       ingredientStockStatus: 'no_recipe',
+      hasExpiredIngredient: false,
       shortageIngredients: [],
       lowIngredients: [],
     };
@@ -59,6 +70,7 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
 
   let minMakeable = Infinity;
   let requiredCount = 0;
+  let hasExpiredIngredient = false;
   const shortageIngredients = [];
   const lowIngredients = [];
 
@@ -81,7 +93,10 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
       continue;
     }
 
-    const availableInRecipeUnit = convertIngredientUnits(ing.currentStock, ing.unit, line.unit);
+    const expired = isDateExpired(ing.expiryDate);
+    if (expired) hasExpiredIngredient = true;
+    const usableStock = expired ? 0 : ing.currentStock;
+    const availableInRecipeUnit = convertIngredientUnits(usableStock, ing.unit, line.unit);
     const possibleUnits =
       line.quantityPerUnit > 0
         ? Math.floor(availableInRecipeUnit / line.quantityPerUnit)
@@ -91,14 +106,15 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
     }
 
     const ingStatus = getIngredientStockStatus(ing);
-    if (possibleUnits <= 0 || ing.currentStock <= 0) {
+    if (expired || possibleUnits <= 0 || ing.currentStock <= 0) {
       shortageIngredients.push({
         ingredientId: String(ing._id),
         ingredientName: ing.name,
         requiredPerUnit: line.quantityPerUnit,
         requiredUnit: line.unit,
-        available: ing.currentStock,
+        available: usableStock,
         availableUnit: ing.unit,
+        isExpired: expired,
       });
     } else if (ingStatus === 'low_stock' || possibleUnits <= 3) {
       lowIngredients.push({
@@ -128,6 +144,7 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
     hasRecipe: true,
     maxMakeableUnits,
     ingredientStockStatus,
+    hasExpiredIngredient,
     shortageIngredients,
     lowIngredients,
   };
@@ -157,6 +174,7 @@ export const listLocalInventoryOverview = async () => {
 
   const enrichedIngredients = ingredients.map((ing) => ({
     ...ing,
+    isExpired: isDateExpired(ing.expiryDate),
     stockStatus: getIngredientStockStatus(ing),
     usedInProductsCount: usageCountMap.get(String(ing._id)) || 0,
   }));
@@ -281,6 +299,8 @@ export const createIngredient = async (payload, actingUser = null) => {
 
   const initialStock = roundQty(Math.max(0, Number(payload.currentStock || 0)));
   const lowStockThreshold = roundQty(Math.max(0, Number(payload.lowStockThreshold ?? 100)));
+  const purchaseCost = Math.max(0, Number(payload.purchaseCost || 0));
+  const expiryDate = payload.expiryDate ? new Date(payload.expiryDate) : null;
   const unit = INGREDIENT_UNITS.includes(payload.unit) ? payload.unit : 'g';
 
   const ingredient = await Ingredient.create({
@@ -289,6 +309,8 @@ export const createIngredient = async (payload, actingUser = null) => {
     unit,
     currentStock: initialStock,
     lowStockThreshold,
+    purchaseCost,
+    expiryDate: expiryDate && !Number.isNaN(expiryDate.getTime()) ? expiryDate : null,
     notes: String(payload.notes || '').trim(),
     history: [
       {
@@ -339,6 +361,24 @@ export const updateIngredient = async (ingredientId, payload, actingUser = null)
 
   if (payload.notes !== undefined) {
     ingredient.notes = String(payload.notes || '').trim();
+  }
+
+  if (payload.expiryDate !== undefined) {
+    if (!payload.expiryDate) {
+      ingredient.expiryDate = null;
+    } else {
+      const parsed = new Date(payload.expiryDate);
+      ingredient.expiryDate = Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+  }
+
+  if (payload.purchaseCost !== undefined) {
+    const costVal = Math.max(0, Number(payload.purchaseCost || 0));
+    if (payload.restockAmount !== undefined) {
+      ingredient.purchaseCost = Math.round(((ingredient.purchaseCost || 0) + costVal) * 100) / 100;
+    } else {
+      ingredient.purchaseCost = Math.round(costVal * 100) / 100;
+    }
   }
 
   if (payload.unit !== undefined && payload.unit !== ingredient.unit) {
@@ -647,6 +687,12 @@ export const validateLocalIngredientsForOrder = async (items = []) => {
   }
 
   for (const { ingredient, requiredQty } of requiredMap.values()) {
+    if (isDateExpired(ingredient.expiryDate)) {
+      throw new ApiError(
+        400,
+        `"${ingredient.name}" is expired. Remove it from Inventory before selling.`
+      );
+    }
     const available = roundQty(ingredient.currentStock || 0);
     if (available + 1e-6 < requiredQty) {
       throw new ApiError(

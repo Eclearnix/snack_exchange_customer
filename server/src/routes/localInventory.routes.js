@@ -27,6 +27,8 @@ const createIngredientSchema = z.object({
   unit: unitEnum.optional().default('g'),
   currentStock: z.number().min(0).optional().default(0),
   lowStockThreshold: z.number().min(0).optional().default(100),
+  purchaseCost: z.coerce.number().min(0).optional().default(0),
+  expiryDate: z.string().trim().nullable().optional(),
   notes: z.string().trim().max(250).optional().default(''),
 });
 
@@ -37,6 +39,8 @@ const updateIngredientSchema = z.object({
   restockAmount: z.number().positive().optional(),
   adjustAmount: z.number().refine((v) => v !== 0, 'Adjustment cannot be 0').optional(),
   lowStockThreshold: z.number().min(0).optional(),
+  purchaseCost: z.coerce.number().min(0).optional(),
+  expiryDate: z.string().trim().nullable().optional(),
   notes: z.string().trim().max(250).optional(),
   note: z.string().trim().max(250).optional(),
 });

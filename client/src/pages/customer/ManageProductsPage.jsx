@@ -64,8 +64,12 @@ export default function ManageProductsPage() {
   const [ingUnit, setIngUnit] = useState('g');
   const [ingStock, setIngStock] = useState('');
   const [ingThreshold, setIngThreshold] = useState('100');
+  const [ingCost, setIngCost] = useState('');
+  const [ingExpiry, setIngExpiry] = useState('');
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
+  const [restockCostDrafts, setRestockCostDrafts] = useState({});
+  const [restockExpiryDrafts, setRestockExpiryDrafts] = useState({});
   const [recipeCategory, setRecipeCategory] = useState('All');
   const [recipeSearch, setRecipeSearch] = useState('');
   const [recipeModal, setRecipeModal] = useState(null); // { product, mode: 'ingredients'|'frozen', lines, frozenCount }
@@ -200,9 +204,13 @@ export default function ManageProductsPage() {
         unit: ingUnit,
         currentStock: Number(ingStock || 0),
         lowStockThreshold: Number(ingThreshold || 100),
+        purchaseCost: Number(ingCost || 0),
+        expiryDate: ingExpiry || null,
       });
       setIngName('');
       setIngStock('');
+      setIngCost('');
+      setIngExpiry('');
       showSuccess('Ingredient added & synced with Shop Owner & Counter Billing.');
       await loadIngredients();
     } catch (err) {
@@ -217,11 +225,20 @@ export default function ManageProductsPage() {
     if (!Number.isFinite(amount) || amount <= 0) return;
     setIngBusy(`restock:${ing._id}`);
     try {
-      await updatePosIngredient(ing._id, {
+      const payload = {
         restockAmount: amount,
         note: 'PWA Inventory restock',
-      });
+      };
+      if (restockCostDrafts[ing._id] !== undefined && restockCostDrafts[ing._id] !== '') {
+        payload.purchaseCost = Math.max(0, Number(restockCostDrafts[ing._id] || 0));
+      }
+      if (restockExpiryDrafts[ing._id]) {
+        payload.expiryDate = restockExpiryDrafts[ing._id];
+      }
+      await updatePosIngredient(ing._id, payload);
       setRestockDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      setRestockCostDrafts((prev) => ({ ...prev, [ing._id]: '' }));
+      setRestockExpiryDrafts((prev) => ({ ...prev, [ing._id]: '' }));
       showSuccess(`Restocked ${ing.name} (+${amount} ${ing.unit}).`);
       await loadIngredients();
     } catch (err) {
@@ -672,6 +689,33 @@ export default function ManageProductsPage() {
                   className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-[#475569] mb-1">
+                    Purchase Cost (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={ingCost}
+                    onChange={(e) => setIngCost(e.target.value)}
+                    placeholder="e.g. 250"
+                    className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-[#475569] mb-1">
+                    Expiry Date
+                  </label>
+                  <input
+                    type="date"
+                    value={ingExpiry}
+                    onChange={(e) => setIngExpiry(e.target.value)}
+                    className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
+                  />
+                </div>
+              </div>
               <button
                 type="submit"
                 disabled={ingBusy === 'create'}
@@ -681,6 +725,24 @@ export default function ManageProductsPage() {
               </button>
             </form>
 
+            {ingredients.some((i) => i.isExpired) && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const expiredList = ingredients.filter((i) => i.isExpired);
+                  for (const expIng of expiredList) {
+                    await deletePosIngredient(expIng._id).catch(() => {});
+                  }
+                  showSuccess(`Removed ${expiredList.length} expired ingredient(s) from inventory.`);
+                  await loadIngredients();
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>Remove All Expired ({ingredients.filter((i) => i.isExpired).length})</span>
+              </button>
+            )}
+
             {ingredients.length === 0 ? (
               <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center text-xs text-[#475569]">
                 No ingredients in inventory yet. Add your first ingredient above.
@@ -688,30 +750,43 @@ export default function ManageProductsPage() {
             ) : (
               <div className="space-y-2.5">
                 {ingredients.map((ing) => {
-                  const isLow = Number(ing.currentStock || 0) <= Number(ing.lowStockThreshold || 0);
+                  const isExpired = Boolean(ing.isExpired);
+                  const isLow = !isExpired && Number(ing.currentStock || 0) <= Number(ing.lowStockThreshold || 0);
                   return (
                     <div
                       key={ing._id}
-                      className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-2.5"
+                      className={`rounded-2xl bg-white border p-3.5 shadow-sm space-y-2.5 ${
+                        isExpired ? 'border-red-300 bg-red-50/40' : 'border-[#E2E8F0]'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <p className="text-sm font-extrabold text-[#0F172A]">{ing.name}</p>
                           <p className="text-xs font-mono font-bold text-[#047857]">
-                            {Number(ing.currentStock || 0)} {ing.unit}
+                            {isExpired ? '0' : Number(ing.currentStock || 0)} {ing.unit}
+                            {Number(ing.purchaseCost || 0) > 0 && (
+                              <span className="ml-2 text-[#475569]">• ₹{Number(ing.purchaseCost)}</span>
+                            )}
                           </p>
+                          {ing.expiryDate && (
+                            <p className={`text-[11px] mt-0.5 ${isExpired ? 'font-bold text-red-600' : 'text-[#475569]'}`}>
+                              Exp: {new Date(ing.expiryDate).toLocaleDateString('en-IN')}
+                            </p>
+                          )}
                         </div>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            isLow
-                              ? 'bg-red-50 text-red-600 border-red-200'
-                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            isExpired
+                              ? 'bg-red-600 text-white border-red-700'
+                              : isLow
+                                ? 'bg-red-50 text-red-600 border-red-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           }`}
                         >
-                          {isLow ? 'LOW' : 'IN STOCK'}
+                          {isExpired ? 'EXPIRED' : isLow ? 'LOW' : 'IN STOCK'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="grid grid-cols-3 gap-1.5">
                         <input
                           type="number"
                           min="0"
@@ -721,15 +796,36 @@ export default function ManageProductsPage() {
                           onChange={(e) =>
                             setRestockDrafts((prev) => ({ ...prev, [ing._id]: e.target.value }))
                           }
-                          className="flex-1 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono"
+                          className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-mono"
                         />
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder="₹ Cost"
+                          value={restockCostDrafts[ing._id] ?? ''}
+                          onChange={(e) =>
+                            setRestockCostDrafts((prev) => ({ ...prev, [ing._id]: e.target.value }))
+                          }
+                          className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-mono"
+                        />
+                        <input
+                          type="date"
+                          value={restockExpiryDrafts[ing._id] ?? ''}
+                          onChange={(e) =>
+                            setRestockExpiryDrafts((prev) => ({ ...prev, [ing._id]: e.target.value }))
+                          }
+                          className="h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-1.5 text-[11px]"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           disabled={ingBusy === `restock:${ing._id}`}
                           onClick={() => handleRestockIngredient(ing)}
-                          className="h-8 px-3 rounded-lg bg-[#0F172A] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                          className="flex-1 h-8 px-3 rounded-lg bg-[#0F172A] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
-                          + Add
+                          + Restock
                         </button>
                         <button
                           type="button"

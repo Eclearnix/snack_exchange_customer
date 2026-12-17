@@ -117,6 +117,58 @@ export default function CounterStockPage() {
   const [recipeByProductId, setRecipeByProductId] = useState(
     () => new Map(cachedStock?.recipeEntries ?? [])
   );
+
+  const isDateExpired = (expiryDate) => {
+    if (!expiryDate) return false;
+    const d = new Date(expiryDate);
+    if (Number.isNaN(d.getTime())) return false;
+    const endOfDay = new Date(d);
+    endOfDay.setUTCHours(23, 59, 59, 999);
+    return Date.now() > endOfDay.getTime();
+  };
+
+  const handleSaveProductExpiry = async (pid, nextDate) => {
+    setSubmitting(true);
+    try {
+      await updateCounterProductInventory(pid, {
+        expiryDate: nextDate || null,
+        reason: nextDate ? 'Updated product expiry date' : 'Cleared product expiry date',
+      });
+      showSuccess(nextDate ? 'Product expiry date saved.' : 'Expiry date cleared.');
+      await loadInventory({ silent: true });
+    } catch (err) {
+      showError(err.message, 'Expiry Update Failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRemoveExpiredProduct = async (inv) => {
+    const pid = inv.productId?._id;
+    const curAvail = Math.max(0, Number(inv.availableStock || 0));
+    setSubmitting(true);
+    try {
+      if (curAvail > 0) {
+        await updateCounterProductInventory(pid, {
+          action: 'expired',
+          quantity: curAvail,
+          expiryDate: null,
+          reason: 'Expired stock removed from inventory',
+        });
+      } else {
+        await updateCounterProductInventory(pid, {
+          expiryDate: null,
+          reason: 'Cleared expired product status',
+        });
+      }
+      showSuccess(`Removed expired stock for ${inv.productId?.name || 'product'}.`);
+      await loadInventory({ silent: true });
+    } catch (err) {
+      showError(err.message, 'Remove Expired Failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
@@ -847,11 +899,17 @@ export default function CounterStockPage() {
             const fullTankServings = getFullTankServings(tankLitres, servingMl);
             const recipeInfo = recipeByProductId.get(String(pid));
             const hasRecipe = Boolean(recipeInfo?.hasRecipe);
+            const isProductExpired =
+              isDateExpired(inv.expiryDate) || Boolean(recipeInfo?.hasExpiredIngredient);
             const calcMakeable = hasRecipe ? Number(recipeInfo?.maxMakeableUnits ?? 0) : null;
-            const available = isSodaTank ? inv.availableStock || 0 : (calcMakeable ?? 0);
+            const available = isProductExpired
+              ? 0
+              : isSodaTank
+                ? inv.availableStock || 0
+                : (calcMakeable ?? 0);
             const threshold = inv.lowStockThreshold ?? 10;
-            const isOut = isSodaTank ? available === 0 : hasRecipe && available === 0;
-            const isLow = isSodaTank ? available <= threshold : hasRecipe && available <= threshold;
+            const isOut = isProductExpired || (isSodaTank ? available === 0 : hasRecipe && available === 0);
+            const isLow = !isProductExpired && (isSodaTank ? available <= threshold : hasRecipe && available <= threshold);
             const fillRatio = Math.min(100, Math.round((available / fullTankServings) * 100));
             const topUpServings = Math.max(0, fullTankServings - available);
             const oneLitreServings = litresToServings(1, servingMl);
@@ -878,6 +936,27 @@ export default function CounterStockPage() {
                         {formatINR(product.currentPrice)}
                         {isSodaTank ? ` / ${servingMl} ml` : ''}
                       </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <label className="text-[10px] font-bold text-[#475569]">Exp:</label>
+                        <input
+                          type="date"
+                          value={inv.expiryDate ? new Date(inv.expiryDate).toISOString().slice(0, 10) : ''}
+                          onChange={(e) => handleSaveProductExpiry(pid, e.target.value)}
+                          className={`h-6 rounded-md border px-1.5 text-[10px] bg-white ${
+                            isProductExpired ? 'border-red-400 text-red-600 font-bold' : 'border-[#E2E8F0] text-[#475569]'
+                          }`}
+                        />
+                        {isDateExpired(inv.expiryDate) && (
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => handleRemoveExpiredProduct(inv)}
+                            className="px-2 py-0.5 rounded-md bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold cursor-pointer"
+                          >
+                            Remove Expired
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -892,22 +971,26 @@ export default function CounterStockPage() {
                     </button>
                     <span
                       className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${
-                        !isSodaTank && !hasRecipe
-                          ? 'bg-slate-50 text-slate-600 border-slate-200'
-                          : isOut
-                            ? 'bg-red-50 text-[#EF4444] border-red-200'
-                            : isLow
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
-                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        isProductExpired
+                          ? 'bg-red-600 text-white border-red-700'
+                          : !isSodaTank && !hasRecipe
+                            ? 'bg-slate-50 text-slate-600 border-slate-200'
+                            : isOut
+                              ? 'bg-red-50 text-[#EF4444] border-red-200'
+                              : isLow
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       }`}
                     >
                       {isLow && <AlertTriangle className="h-3 w-3" />}
                       <span>
-                        {isSodaTank
-                          ? isOut
-                            ? 'Tank Empty'
-                            : isLow
-                              ? `Low (${formatVolume(available, servingMl)})`
+                        {isProductExpired
+                          ? 'Product Expired'
+                          : isSodaTank
+                            ? isOut
+                              ? 'Tank Empty'
+                              : isLow
+                                ? `Low (${formatVolume(available, servingMl)})`
                               : `${formatVolume(available, servingMl)} Left`
                           : !hasRecipe
                             ? 'No Recipe Set'

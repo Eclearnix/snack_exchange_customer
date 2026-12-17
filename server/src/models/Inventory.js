@@ -97,6 +97,10 @@ const inventorySchema = new mongoose.Schema(
       min: [0, 'Expired stock cannot be negative'],
       default: 0,
     },
+    expiryDate: {
+      type: Date,
+      default: null,
+    },
     lowStockThreshold: {
       type: Number,
       required: true,

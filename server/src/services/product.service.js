@@ -18,12 +18,24 @@ const ensureValidObjectId = (id) => {
   }
 };
 
+const isDateExpired = (expiryDate) => {
+  if (!expiryDate) return false;
+  const d = new Date(expiryDate);
+  if (Number.isNaN(d.getTime())) return false;
+  const endOfDay = new Date(d);
+  endOfDay.setUTCHours(23, 59, 59, 999);
+  return Date.now() > endOfDay.getTime();
+};
+
 const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistoryDoc) => {
   const productObj = productDoc.toJSON ? productDoc.toJSON() : { ...productDoc };
-  const availableStock = inventoryDoc?.availableStock ?? 0;
+  const expiryDate = inventoryDoc?.expiryDate || null;
+  const isExpired = isDateExpired(expiryDate);
+  const rawAvailable = inventoryDoc?.availableStock ?? 0;
+  const availableStock = isExpired ? 0 : rawAvailable;
   const lowStockThreshold = inventoryDoc?.lowStockThreshold ?? 10;
   const piecesSold = (inventoryDoc?.soldStock ?? 0) + (inventoryDoc?.reservedStock ?? 0);
-  const isLowStock = availableStock > 0 && availableStock <= lowStockThreshold;
+  const isLowStock = !isExpired && availableStock > 0 && availableStock <= lowStockThreshold;
   const demandState = availableStock <= lowStockThreshold ? 'HIGH' : configDoc?.currentDemandState || 'NORMAL';
 
   const delta = latestHistoryDoc
@@ -34,11 +46,14 @@ const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistory
     ...productObj,
     stock: {
       availableStock,
+      rawAvailableStock: rawAvailable,
       lowStockThreshold,
       piecesSold,
-      inStock: availableStock > 0,
+      expiryDate,
+      isExpired,
+      inStock: !isExpired && availableStock > 0,
       isLowStock,
-      isOutOfStock: availableStock === 0,
+      isOutOfStock: isExpired || availableStock === 0,
     },
     pricing: {
       demandState,

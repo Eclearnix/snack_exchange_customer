@@ -10,6 +10,7 @@ export default function ProductCard({
   onChangeSodaVariant,
   recipeStatus = null,
   makeableUnits = null,
+  hasExpiredIngredient = false,
 }) {
   const pid = product._id || product.id;
   const isPlanetSoda =
@@ -26,13 +27,16 @@ export default function ProductCard({
     0,
     Number(product.stock?.availableStock ?? product.availableStock ?? 0)
   );
+  const isExpired = Boolean(product.stock?.isExpired || hasExpiredIngredient);
   const hasRecipe = makeableUnits !== null && makeableUnits !== undefined;
-  const availableStock = isPlanetSoda
-    ? rawStock
-    : hasRecipe
-      ? Math.max(0, Number(makeableUnits))
-      : 0;
-  const isOutOfStock = isPlanetSoda ? availableStock <= 0 : !hasRecipe || availableStock <= 0;
+  const availableStock = isExpired
+    ? 0
+    : isPlanetSoda
+      ? rawStock
+      : hasRecipe
+        ? Math.max(0, Number(makeableUnits))
+        : 0;
+  const isOutOfStock = isExpired || (isPlanetSoda ? availableStock <= 0 : !hasRecipe || availableStock <= 0);
   const maxAllowed = availableStock;
 
   return (
@@ -102,6 +106,10 @@ export default function ProductCard({
           {qty > 0 ? (
             <span className="text-[11px] font-bold text-[#0F172A] font-mono tabular-nums">
               {formatINR(qty * Number(effectivePrice || 0))}
+            </span>
+          ) : isExpired ? (
+            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-extrabold">
+              Product Expired
             </span>
           ) : !isPlanetSoda && !hasRecipe ? (
             <span className="px-1.5 py-0.5 rounded bg-red-50 text-[#EF4444] text-[9px] font-bold">

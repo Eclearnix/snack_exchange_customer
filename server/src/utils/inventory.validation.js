@@ -17,6 +17,7 @@ export const stockInSchema = z.object({
     .min(1, 'Product ID is required'),
   quantity: positiveInt,
   type: z.enum(['INITIAL_STOCK', 'STOCK_IN']).optional().default('STOCK_IN'),
+  expiryDate: z.string().trim().nullable().optional(),
   reason: z.string().trim().max(250).optional().default('Incoming stock replenishment'),
 });
 
@@ -26,6 +27,7 @@ export const updateInventorySchema = z
     quantity: positiveInt.optional(),
     availableStock: nonNegativeInt.optional(),
     lowStockThreshold: nonNegativeInt.optional(),
+    expiryDate: z.string().trim().nullable().optional(),
     tankCapacityLitres: z.coerce
       .number({ invalid_type_error: 'Tank capacity must be a number' })
       .min(0.25, 'Tank capacity must be at least 0.25 L')
@@ -43,7 +45,8 @@ export const updateInventorySchema = z
       data.lowStockThreshold === undefined &&
       data.availableStock === undefined &&
       data.tankCapacityLitres === undefined &&
-      data.servingSizeMl === undefined
+      data.servingSizeMl === undefined &&
+      data.expiryDate === undefined
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
