@@ -102,7 +102,10 @@ export default function CustomerDashboard() {
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
   const [recipeModal, setRecipeModal] = useState(null); // { product, lines }
+  const [recipeStep, setRecipeStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [recipeCategory, setRecipeCategory] = useState('All');
+  const [recipeDietFilter, setRecipeDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [recipeMrpSubcategory, setRecipeMrpSubcategory] = useState('all');
   const [recipeSearch, setRecipeSearch] = useState('');
   const [recipeSaving, setRecipeSaving] = useState(false);
   const [inlineIngForm, setInlineIngForm] = useState({
@@ -321,6 +324,8 @@ export default function CustomerDashboard() {
         name: p.name,
         category: p.category,
         parentCategory: p.parentCategory,
+        dietaryType: p.dietaryType,
+        isNonVeg: p.isNonVeg,
         sku: p.sku,
         hasRecipe: Boolean(matched?.hasRecipe),
         maxMakeableUnits: matched?.maxMakeableUnits ?? null,
@@ -329,15 +334,22 @@ export default function CustomerDashboard() {
     });
   }, [products, ingData]);
 
-  const filteredRecipeProducts = useMemo(() => {
+  const recipeCategoryProducts = useMemo(() => {
     const q = recipeSearch.trim().toLowerCase();
     return recipeProducts.filter((rp) => {
-      if (recipeCategory !== 'All') {
+      if (!q && recipeCategory !== 'All') {
         const direct = String(rp.category || '').toLowerCase() === recipeCategory.toLowerCase();
         const parent =
           recipeCategory.toLowerCase() === 'mrp items' &&
           String(rp.parentCategory || '').toLowerCase() === 'mrp items';
         if (!direct && !parent) return false;
+      }
+      if (
+        !q &&
+        recipeCategory.toLowerCase() === 'mrp items' &&
+        recipeMrpSubcategory !== 'all'
+      ) {
+        if (getMrpSubcategory(rp) !== recipeMrpSubcategory) return false;
       }
       if (q) {
         const hay = `${rp.name} ${rp.category || ''} ${rp.sku || ''}`.toLowerCase();
@@ -345,7 +357,16 @@ export default function CustomerDashboard() {
       }
       return true;
     });
-  }, [recipeProducts, recipeCategory, recipeSearch]);
+  }, [recipeProducts, recipeCategory, recipeMrpSubcategory, recipeSearch]);
+
+  const filteredRecipeProducts = useMemo(() => {
+    if (recipeSearch.trim()) return recipeCategoryProducts;
+    return recipeCategoryProducts.filter((rp) => {
+      if (recipeDietFilter === 'veg') return !isNonVegProduct(rp);
+      if (recipeDietFilter === 'non_veg') return isNonVegProduct(rp);
+      return true;
+    });
+  }, [recipeCategoryProducts, recipeDietFilter, recipeSearch]);
 
   const openRecipeEditor = (rp) => {
     const existing = rp.recipe?.ingredients || [];
@@ -1076,27 +1097,6 @@ export default function CustomerDashboard() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {categories.map((category) => {
-                const count =
-                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setRecipeCategory(category)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
-                      recipeCategory === category
-                        ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
-                    }`}
-                  >
-                    {category} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
             {ingredients.length === 0 && (
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800 flex flex-wrap items-center justify-between gap-2">
                 <span>
@@ -1112,62 +1112,290 @@ export default function CustomerDashboard() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredRecipeProducts.map((rp) => (
-                <div
-                  key={rp.productId}
-                  className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3"
-                >
+            {!recipeSearch.trim() && recipeStep === 'categories' ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
-                        <p className="text-[11px] text-[#475569]">{rp.category}</p>
-                      </div>
-                      {rp.hasRecipe && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0]">
-                          Makeable: {rp.maxMakeableUnits}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2.5 space-y-1 text-xs">
-                      {!rp.recipe?.ingredients?.length ? (
-                        <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
-                      ) : (
-                        rp.recipe.ingredients.map((line) => (
-                          <div key={line.ingredientId} className="flex justify-between gap-2">
-                            <span className="truncate">
-                              {line.ingredientName}
-                              {line.isOptional && (
-                                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
-                                  Optional
-                                </span>
-                              )}
+                    <h3 className="text-sm font-extrabold text-[#0F172A]">Select Category</h3>
+                    <p className="text-xs text-[#475569]">
+                      Choose a category first, then Veg or Non-Veg to set recipes
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#047857]/30 text-[11px] font-bold text-[#0F172A]">
+                    {categories.filter((c) => c !== 'All').length} Categories
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                  {categories
+                    .filter((c) => c !== 'All')
+                    .map((category) => {
+                      const count = categoryCounts.get(category) ?? 0;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          onClick={() => {
+                            const catItems = recipeProducts.filter(
+                              (rp) =>
+                                String(rp.category || '').toLowerCase() === category.toLowerCase() ||
+                                (category.toLowerCase() === 'mrp items' &&
+                                  String(rp.parentCategory || '').toLowerCase() === 'mrp items')
+                            );
+                            const hasVeg = catItems.some((rp) => !isNonVegProduct(rp));
+                            const hasNonVeg = catItems.some((rp) => isNonVegProduct(rp));
+                            setRecipeCategory(category);
+                            setRecipeMrpSubcategory('all');
+                            if (hasVeg && hasNonVeg) {
+                              setRecipeDietFilter('all');
+                              setRecipeStep('diet');
+                            } else {
+                              setRecipeDietFilter(hasNonVeg ? 'non_veg' : 'veg');
+                              setRecipeStep('products');
+                            }
+                          }}
+                          className="rounded-2xl bg-[#FAFAFC] border border-[#E2E8F0] hover:border-[#047857] hover:bg-white active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
+                              {category}
                             </span>
-                            <span className="font-mono font-bold text-[#047857] shrink-0">
-                              {line.quantityPerUnit} {line.unit}
-                            </span>
+                            <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                           </div>
-                        ))
-                      )}
+                          <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
+                            {count} {count === 1 ? 'item' : 'items'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            ) : !recipeSearch.trim() && recipeStep === 'diet' ? (
+              (() => {
+                const vegCount = recipeCategoryProducts.filter((rp) => !isNonVegProduct(rp)).length;
+                const nonVegCount = recipeCategoryProducts.filter((rp) => isNonVegProduct(rp)).length;
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-[#FAFAFC] border border-[#E2E8F0] p-3.5 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setRecipeStep('categories')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Categories</span>
+                      </button>
+                      <span className="text-sm font-extrabold text-[#0F172A]">{recipeCategory}</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecipeDietFilter('veg');
+                          setRecipeStep('products');
+                        }}
+                        className="rounded-2xl bg-white border-2 border-[#16A34A]/30 hover:border-[#16A34A] active:scale-[0.98] p-6 text-left shadow-sm flex flex-col justify-between min-h-[120px] cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="h-6 w-6 rounded-md border-2 border-[#16A34A] flex items-center justify-center bg-white">
+                            <span className="h-3 w-3 rounded-full bg-[#16A34A]" />
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-[#16A34A]" />
+                        </div>
+                        <div>
+                          <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
+                          <p className="text-xs font-bold text-[#16A34A] mt-0.5">
+                            {vegCount} {vegCount === 1 ? 'item' : 'items'}
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecipeDietFilter('non_veg');
+                          setRecipeStep('products');
+                        }}
+                        className="rounded-2xl bg-white border-2 border-red-500/30 hover:border-red-600 active:scale-[0.98] p-6 text-left shadow-sm flex flex-col justify-between min-h-[120px] cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="h-6 w-6 rounded-md border-2 border-red-600 flex items-center justify-center bg-white">
+                            <span className="h-3 w-3 rounded-full bg-red-600" />
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-red-600" />
+                        </div>
+                        <div>
+                          <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
+                          <p className="text-xs font-bold text-red-600 mt-0.5">
+                            {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
+                          </p>
+                        </div>
+                      </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={ingredients.length === 0 && !rp.hasRecipe}
-                    title={
-                      ingredients.length === 0 && !rp.hasRecipe
-                        ? 'Add ingredients to inventory first'
-                        : 'Set recipe from inventory ingredients'
-                    }
-                    onClick={() => openRecipeEditor(rp)}
-                    className="h-8 rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
-                  </button>
-                </div>
-              ))}
-            </div>
+                );
+              })()
+            ) : (
+              (() => {
+                const vegCount = recipeCategoryProducts.filter((rp) => !isNonVegProduct(rp)).length;
+                const nonVegCount = recipeCategoryProducts.filter((rp) => isNonVegProduct(rp)).length;
+                return (
+                  <div className="space-y-4">
+                    {!recipeSearch.trim() && (
+                      <div className="rounded-2xl bg-[#FAFAFC] border border-[#E2E8F0] p-3.5 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setRecipeStep('categories')}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5" />
+                              <span>Categories</span>
+                            </button>
+                            <span className="text-sm font-extrabold text-[#0F172A]">
+                              {recipeCategory}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setRecipeDietFilter('all')}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                recipeDietFilter === 'all'
+                                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                              }`}
+                            >
+                              All ({recipeCategoryProducts.length})
+                            </button>
+                            {vegCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setRecipeDietFilter('veg')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                  recipeDietFilter === 'veg'
+                                    ? 'bg-[#047857] text-white border-[#047857]'
+                                    : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                                }`}
+                              >
+                                <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                                </span>
+                                <span>Veg ({vegCount})</span>
+                              </button>
+                            )}
+                            {nonVegCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setRecipeDietFilter('non_veg')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                                  recipeDietFilter === 'non_veg'
+                                    ? 'bg-red-600 text-white border-red-600'
+                                    : 'bg-white text-[#0F172A] border-[#E2E8F0]'
+                                }`}
+                              >
+                                <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                                </span>
+                                <span>Non-Veg ({nonVegCount})</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {recipeCategory.toLowerCase() === 'mrp items' && (
+                          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0]">
+                            <button
+                              type="button"
+                              onClick={() => setRecipeMrpSubcategory('all')}
+                              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                                recipeMrpSubcategory === 'all'
+                                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                  : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
+                              }`}
+                            >
+                              All MRP
+                            </button>
+                            {MRP_SUBCATEGORIES.map((sub) => (
+                              <button
+                                key={sub.key}
+                                type="button"
+                                onClick={() => setRecipeMrpSubcategory(sub.key)}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                                  recipeMrpSubcategory === sub.key
+                                    ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
+                                    : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
+                                }`}
+                              >
+                                {sub.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {filteredRecipeProducts.map((rp) => (
+                        <div
+                          key={rp.productId}
+                          className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
+                                <p className="text-[11px] text-[#475569]">{rp.category}</p>
+                              </div>
+                              {rp.hasRecipe && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0]">
+                                  Makeable: {rp.maxMakeableUnits}
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-2.5 space-y-1 text-xs">
+                              {!rp.recipe?.ingredients?.length ? (
+                                <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
+                              ) : (
+                                rp.recipe.ingredients.map((line) => (
+                                  <div key={line.ingredientId} className="flex justify-between gap-2">
+                                    <span className="truncate">
+                                      {line.ingredientName}
+                                      {line.isOptional && (
+                                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                                          Optional
+                                        </span>
+                                      )}
+                                    </span>
+                                    <span className="font-mono font-bold text-[#047857] shrink-0">
+                                      {line.quantityPerUnit} {line.unit}
+                                    </span>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={ingredients.length === 0 && !rp.hasRecipe}
+                            title={
+                              ingredients.length === 0 && !rp.hasRecipe
+                                ? 'Add ingredients to inventory first'
+                                : 'Set recipe from inventory ingredients'
+                            }
+                            onClick={() => openRecipeEditor(rp)}
+                            className="h-8 rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                          >
+                            {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()
+            )}
           </div>
         </div>
       ) : (
