@@ -318,7 +318,9 @@ export default function CustomerDashboard() {
     const ingProdMap = new Map(
       (ingData?.products || []).map((p) => [String(p._id || p.productId), p])
     );
-    return products.map((p) => {
+    return products
+      .filter((p) => !isSodaAddonOrReorderVariant(p))
+      .map((p) => {
       const matched = ingProdMap.get(String(p._id));
       return {
         productId: p._id,
