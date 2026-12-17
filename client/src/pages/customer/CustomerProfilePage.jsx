@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BellRing,
+  Bluetooth,
   ChevronRight,
   Clock,
   ExternalLink,
@@ -28,6 +29,14 @@ import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import { changePassword, updateProfile } from '../../services/auth.service';
 import { updateSirenAlertDuration, updateTvSyncInterval } from '../../services/product.service';
+import {
+  connectBluetoothPrinter,
+  disconnectBluetoothPrinter,
+  formatReceiptForEscPos,
+  getConnectedBluetoothPrinter,
+  isBluetoothSupported,
+  printEscPosText,
+} from '../../utils/bluetoothPrinter';
 
 export default function CustomerProfilePage() {
   const { user, updateLocalUser } = useAuth();
@@ -53,6 +62,56 @@ export default function CustomerProfilePage() {
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'password' | 'livetv' | 'printer'
+  const btSupported = isBluetoothSupported();
+  const [btDevice, setBtDevice] = useState(() => getConnectedBluetoothPrinter());
+  const [btConnecting, setBtConnecting] = useState(false);
+  const [btTesting, setBtTesting] = useState(false);
+
+  const handleConnectBluetooth = async () => {
+    setBtConnecting(true);
+    try {
+      const name = await connectBluetoothPrinter();
+      setBtDevice(name);
+      showSuccess(`Bluetooth printer connected: ${name}`);
+    } catch (err) {
+      if (err?.name !== 'NotFoundError') {
+        showError(err?.message || 'Could not connect Bluetooth printer');
+      }
+    } finally {
+      setBtConnecting(false);
+    }
+  };
+
+  const handleDisconnectBluetooth = () => {
+    disconnectBluetoothPrinter();
+    setBtDevice(null);
+    showSuccess('Bluetooth printer disconnected');
+  };
+
+  const handleTestBluetoothPrint = async () => {
+    setBtTesting(true);
+    try {
+      const sampleOrder = {
+        billNumber: 'TEST-001',
+        tokenNumber: 1,
+        createdAt: new Date().toISOString(),
+        customerName: 'Test Print',
+        paymentMethod: 'cash',
+        items: [{ name: 'Sample Item', quantity: 1, price: 25 }],
+        totalAmount: 25,
+      };
+      const text = formatReceiptForEscPos(sampleOrder, activeTemplate || {});
+      await printEscPosText(text);
+      setBtDevice(getConnectedBluetoothPrinter());
+      showSuccess('Test receipt sent to Bluetooth printer!');
+    } catch (err) {
+      if (err?.name !== 'NotFoundError') {
+        showError(err?.message || 'Bluetooth test print failed');
+      }
+    } finally {
+      setBtTesting(false);
+    }
+  };
 
   useEffect(() => {
     const loadPublicSettings = () => {
@@ -251,17 +310,15 @@ export default function CustomerProfilePage() {
                 icon: Tv,
                 iconBg: 'bg-[#ECFDF5] text-[#047857]',
               },
-              ...(activeTemplate
-                ? [
-                    {
-                      key: 'printer',
-                      title: 'Receipt Printer Template',
-                      subtitle: 'View active receipt layout fixed by Shop Owner',
-                      icon: Printer,
-                      iconBg: 'bg-[#ECFDF5] text-[#047857]',
-                    },
-                  ]
-                : []),
+              {
+                key: 'printer',
+                title: 'Bluetooth & Receipt Printer',
+                subtitle: btDevice
+                  ? `Connected: ${btDevice}`
+                  : 'Connect Bluetooth thermal printer & view layout',
+                icon: Printer,
+                iconBg: 'bg-[#ECFDF5] text-[#047857]',
+              },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -579,48 +636,115 @@ export default function CustomerProfilePage() {
           </div>
         </div>
 
-        {/* Active Printer Template (Read-Only, Fixed by Shop Owner) */}
-        {activeTemplate && (
-          <div
-            className={`${
-              mobileSection === 'printer' ? 'block' : 'hidden'
-            } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-3`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-              <div className="flex items-center gap-2">
-                <Printer className="h-4 w-4 text-[#047857]" />
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  Active Receipt Printer Template
-                </h3>
-              </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#047857]/30 text-[11px] font-bold">
-                <Lock className="h-3 w-3" />
-                Fixed by Shop Owner
+        {/* Bluetooth Printer & Active Printer Template (Read-Only, Fixed by Shop Owner) */}
+        <div
+          className={`${
+            mobileSection === 'printer' ? 'block' : 'hidden'
+          } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-5`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-center gap-2">
+              <Bluetooth className="h-4 w-4 text-[#047857]" />
+              <h3 className="text-base font-bold text-[#0F172A]">
+                Bluetooth Thermal Printer
+              </h3>
+            </div>
+            {btDevice ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#047857]/30 text-[11px] font-bold">
+                Connected: {btDevice}
               </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#475569]">Template Name</span>
-                <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.name || 'Default Counter Receipt'}</p>
-              </div>
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#475569]">Paper &amp; Alignment</span>
-                <p className="font-bold text-[#0F172A] mt-0.5">
-                  {activeTemplate.paperWidth === '58mm' ? '2 inch' : activeTemplate.paperWidth === '80mm' ? '3 inch' : (activeTemplate.paperWidth || '2 inch')} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#475569]">Header Title</span>
-                <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.storeName || 'SNACK EXCHANGE'}</p>
-              </div>
-            </div>
-            {activeTemplate.address && (
-              <p className="text-xs text-[#475569]">
-                <span className="font-semibold text-[#0F172A]">Receipt Address:</span> {activeTemplate.address}
-              </p>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold">
+                Not Connected
+              </span>
             )}
           </div>
-        )}
+
+          {!btSupported ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              Web Bluetooth is not supported in this browser. Open this app in Chrome or Edge on Android/Desktop (HTTPS) to connect a Bluetooth thermal printer.
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {!btDevice ? (
+                <button
+                  type="button"
+                  onClick={handleConnectBluetooth}
+                  disabled={btConnecting}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+                >
+                  <Bluetooth className="h-4 w-4" />
+                  {btConnecting ? 'Connecting...' : 'Connect Bluetooth Printer'}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleTestBluetoothPrint}
+                    disabled={btTesting}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    <Printer className="h-4 w-4" />
+                    {btTesting ? 'Printing...' : 'Test Print'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConnectBluetooth}
+                    disabled={btConnecting}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-slate-50 text-[#0F172A] text-xs font-bold transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    Switch Printer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDisconnectBluetooth}
+                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-red-100 text-[#DC2626] text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Disconnect
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTemplate && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-b border-[#E2E8F0] py-3">
+                <div className="flex items-center gap-2">
+                  <Printer className="h-4 w-4 text-[#047857]" />
+                  <h3 className="text-base font-bold text-[#0F172A]">
+                    Active Receipt Printer Template
+                  </h3>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#047857]/30 text-[11px] font-bold">
+                  <Lock className="h-3 w-3" />
+                  Fixed by Shop Owner
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                  <span className="text-[10px] font-bold uppercase text-[#475569]">Template Name</span>
+                  <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.name || 'Default Counter Receipt'}</p>
+                </div>
+                <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                  <span className="text-[10px] font-bold uppercase text-[#475569]">Paper &amp; Alignment</span>
+                  <p className="font-bold text-[#0F172A] mt-0.5">
+                    {activeTemplate.paperWidth === '58mm' ? '2 inch' : activeTemplate.paperWidth === '80mm' ? '3 inch' : (activeTemplate.paperWidth || '2 inch')} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                  <span className="text-[10px] font-bold uppercase text-[#475569]">Header Title</span>
+                  <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.storeName || 'SNACK EXCHANGE'}</p>
+                </div>
+              </div>
+              {activeTemplate.address && (
+                <p className="text-xs text-[#475569]">
+                  <span className="font-semibold text-[#0F172A]">Receipt Address:</span> {activeTemplate.address}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <LiveTvQrModal open={qrModalOpen} onClose={() => setQrModalOpen(false)} />
