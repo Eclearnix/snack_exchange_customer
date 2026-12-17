@@ -129,7 +129,7 @@ const computeRecipeAvailability = (recipe, ingredientMap) => {
 
   const maxMakeableUnits =
     requiredCount === 0
-      ? null
+      ? 999
       : Number.isFinite(minMakeable)
         ? Math.max(0, minMakeable)
         : 0;

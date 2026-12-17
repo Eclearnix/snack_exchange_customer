@@ -659,6 +659,7 @@ export default function CustomerDashboard() {
         let maxPossible = Infinity;
         let limitingIngName = '';
         for (const line of ingProd.recipe.ingredients) {
+          if (line.isOptional) continue;
           const ing = ingredientById.get(String(line.ingredientId));
           const totalBase = ing ? toBase(ing.currentStock, ing.unit) : 0;
           const remainingBase = Math.max(0, totalBase - (usedBaseByIng.get(String(line.ingredientId)) || 0));
@@ -668,6 +669,9 @@ export default function CustomerDashboard() {
             maxPossible = possible;
             limitingIngName = ing?.name || line.ingredientName || 'ingredient';
           }
+        }
+        if (maxPossible === Infinity) {
+          maxPossible = 999;
         }
 
         const clamped = Math.max(0, Math.min(nextQty, maxPossible));

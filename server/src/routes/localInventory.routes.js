@@ -53,6 +53,7 @@ const recipeSchema = z.object({
         ingredientId: z.string().trim().min(1),
         quantityPerUnit: z.number().positive(),
         unit: unitEnum,
+        isOptional: z.boolean().optional().default(false),
       })
     )
     .default([]),
