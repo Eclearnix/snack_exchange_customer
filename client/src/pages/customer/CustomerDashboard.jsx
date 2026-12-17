@@ -574,14 +574,7 @@ export default function CustomerDashboard() {
         targetProduct?.inventoryMode === 'soda_tank' ||
         String(targetProduct?.category || '').trim().toLowerCase() === 'planet sodas';
 
-      const ingProd = (ingData?.products || []).find(
-        (p) => String(p._id || p.productId) === pid
-      );
-      const hasConfiguredRecipe = Boolean(
-        ingProd?.hasRecipe && ingProd?.recipe?.ingredients?.length
-      );
-
-      if (isPlanetSoda && !hasConfiguredRecipe) {
+      if (isPlanetSoda) {
         const maxSoda = Math.max(
           0,
           Number(targetProduct?.stock?.availableStock ?? targetProduct?.availableStock ?? 0)
@@ -594,7 +587,10 @@ export default function CustomerDashboard() {
         return;
       }
 
-      if (!hasConfiguredRecipe) {
+      const ingProd = (ingData?.products || []).find(
+        (p) => String(p._id || p.productId) === pid
+      );
+      if (!ingProd?.hasRecipe || !ingProd?.recipe?.ingredients?.length) {
         showError(
           'Set a recipe with ingredients in Inventory & Set Recipes before selling this product.',
           'Recipe Required'
@@ -669,14 +665,9 @@ export default function CustomerDashboard() {
         const isPlanetSoda =
           product.inventoryMode === 'soda_tank' ||
           String(product.category || '').trim().toLowerCase() === 'planet sodas';
-        const hasRecipe = makeableUnitsByProductId.has(String(product._id));
         const maxSolid = makeableUnitsByProductId.get(String(product._id)) ?? 0;
         const rawQty = quantities[product._id] || 0;
-        const quantity = hasRecipe
-          ? Math.min(rawQty, maxSolid)
-          : isPlanetSoda
-            ? Math.min(rawQty, available)
-            : 0;
+        const quantity = isPlanetSoda ? Math.min(rawQty, available) : Math.min(rawQty, maxSolid);
         if (quantity <= 0) return null;
         const variant = isPlanetSoda ? sodaVariants[product._id] || 'regular' : 'regular';
         const unitPrice =
@@ -2140,13 +2131,10 @@ export default function CustomerDashboard() {
                   const isPlanetSoda =
                     product.inventoryMode === 'soda_tank' ||
                     String(product.category || '').trim().toLowerCase() === 'planet sodas';
-                  const hasRecipe = makeableUnitsByProductId.has(String(product._id));
-                  const avail = hasRecipe
-                    ? Math.max(0, Number(makeableUnitsByProductId.get(String(product._id)) ?? 0))
-                    : Math.max(
-                        0,
-                        Number(product.stock?.availableStock ?? product.availableStock ?? 0)
-                      );
+                  const avail = Math.max(
+                    0,
+                    Number(product.stock?.availableStock ?? product.availableStock ?? 0)
+                  );
                   return (
                     <div
                       key={product._id}
@@ -2172,7 +2160,7 @@ export default function CustomerDashboard() {
                           </span>
                           <button
                             type="button"
-                            disabled={(hasRecipe || isPlanetSoda) && quantity >= avail}
+                            disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
                             className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#047857] hover:bg-[#ECFDF5] rounded-r-lg disabled:opacity-40 cursor-pointer"
                           >

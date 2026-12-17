@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product, { isPlanetSodaCategory } from '../models/Product.js';
-import ProductRecipe from '../models/ProductRecipe.js';
 import Transaction from '../models/Transaction.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
@@ -167,22 +166,6 @@ export const createCustomerOrder = async (
       `Market price updated (${summary}). Please review the updated bill before confirming.`,
       { priceChanges }
     );
-  }
-
-  const sodaProductIds = stockSaleItems.filter((i) => i.isSodaTank).map((i) => i.productId);
-  if (sodaProductIds.length > 0) {
-    const sodaRecipes = await ProductRecipe.find({
-      productId: { $in: sodaProductIds },
-      'ingredients.0': { $exists: true },
-    })
-      .select('productId')
-      .lean();
-    const recipeSodaSet = new Set(sodaRecipes.map((r) => String(r.productId)));
-    for (const item of stockSaleItems) {
-      if (item.isSodaTank && recipeSodaSet.has(String(item.productId))) {
-        item.isSodaTank = false;
-      }
-    }
   }
 
   await validateLocalIngredientsForOrder(stockSaleItems);
