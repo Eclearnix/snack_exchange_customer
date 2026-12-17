@@ -102,6 +102,7 @@ export default function CustomerDashboard() {
   const [ingThreshold, setIngThreshold] = useState('100');
   const [ingCost, setIngCost] = useState('');
   const [ingExpiry, setIngExpiry] = useState('');
+  const [ingSearch, setIngSearch] = useState('');
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
   const [restockCostDrafts, setRestockCostDrafts] = useState({});
@@ -1056,7 +1057,18 @@ export default function CustomerDashboard() {
                   Raw Ingredients Stockroom ({ingredients.length})
                 </h2>
               </div>
-              {ingredients.some((i) => i.isExpired) && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative w-full sm:w-64">
+                  <Search className="h-3.5 w-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={ingSearch}
+                    onChange={(e) => setIngSearch(e.target.value)}
+                    placeholder="Search ingredient..."
+                    className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-8 pr-3 text-xs text-[#0F172A]"
+                  />
+                </div>
+                {ingredients.some((i) => i.isExpired) && (
                 <button
                   type="button"
                   onClick={async () => {
@@ -1071,7 +1083,7 @@ export default function CustomerDashboard() {
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove All Expired ({ingredients.filter((i) => i.isExpired).length})</span>
-                </button>
+                </div>
               )}
             </div>
             {ingredients.length === 0 ? (
@@ -1090,7 +1102,13 @@ export default function CustomerDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]/70">
-                  {ingredients.map((ing) => {
+                  {ingredients
+                    .filter((ing) => {
+                      const q = ingSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return `${ing.name || ''} ${ing.unit || ''}`.toLowerCase().includes(q);
+                    })
+                    .map((ing) => {
                     const status = ing.isExpired
                       ? 'expired'
                       : ing.stockStatus ||
@@ -2227,7 +2245,7 @@ export default function CustomerDashboard() {
                 >
                   <Trash2 className="h-3 w-3" />
                   Clear
-                </button>
+                </div>
               )}
             </div>
 
