@@ -27,12 +27,12 @@ export default function ProductCard({
     Number(product.stock?.availableStock ?? product.availableStock ?? 0)
   );
   const hasRecipe = makeableUnits !== null && makeableUnits !== undefined;
-  const availableStock = isPlanetSoda
-    ? rawStock
-    : hasRecipe
-      ? Math.max(0, Number(makeableUnits))
+  const availableStock = hasRecipe
+    ? Math.max(0, Number(makeableUnits))
+    : isPlanetSoda
+      ? rawStock
       : 0;
-  const isOutOfStock = isPlanetSoda ? availableStock <= 0 : !hasRecipe || availableStock <= 0;
+  const isOutOfStock = !hasRecipe && !isPlanetSoda ? true : availableStock <= 0;
   const maxAllowed = availableStock;
 
   return (
