@@ -323,10 +323,10 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-2 px-4 py-2.5 lg:px-3 lg:py-1.5 rounded-xl bg-red-600 hover:bg-red-700 lg:bg-white lg:hover:bg-[#ECFDF5] border border-red-600 lg:border-[#E2E8F0] lg:hover:border-[#047857]/40 text-sm lg:text-xs font-extrabold lg:font-semibold text-white lg:text-[#0F172A] lg:hover:text-[#047857] shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-2.5 px-6 py-3.5 lg:px-3 lg:py-1.5 min-h-[48px] lg:min-h-0 rounded-2xl lg:rounded-xl bg-red-600 hover:bg-red-700 lg:bg-white lg:hover:bg-[#ECFDF5] border border-red-600 lg:border-[#E2E8F0] lg:hover:border-[#047857]/40 text-base lg:text-xs font-extrabold lg:font-semibold text-white lg:text-[#0F172A] lg:hover:text-[#047857] shadow-md lg:shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
-              <ArrowLeft className="h-4 w-4 lg:h-3.5 lg:w-3.5 text-white lg:text-[#047857]" />
+              <ArrowLeft className="h-5 w-5 lg:h-3.5 lg:w-3.5 text-white lg:text-[#047857]" />
               Back
             </button>
             <div>

@@ -647,9 +647,9 @@ export default function CounterStockPage() {
                 <button
                   type="button"
                   onClick={() => setMobileStep('categories')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-5 w-5" />
                   <span>Categories</span>
                 </button>
                 <span className="text-sm font-extrabold text-[#0F172A] truncate">
@@ -715,9 +715,9 @@ export default function CounterStockPage() {
                 <button
                   type="button"
                   onClick={() => setMobileStep('categories')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-5 w-5" />
                   <span>Categories</span>
                 </button>
                 <span className="text-sm font-extrabold text-[#0F172A] truncate">

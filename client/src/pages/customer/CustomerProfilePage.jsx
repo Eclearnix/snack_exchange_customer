@@ -370,9 +370,9 @@ export default function CustomerProfilePage() {
             <button
               type="button"
               onClick={() => setMobileSection(null)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-extrabold text-white shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
               <span>All Settings</span>
             </button>
           </div>
