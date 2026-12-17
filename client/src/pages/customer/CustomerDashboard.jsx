@@ -2030,6 +2030,7 @@ export default function CustomerDashboard() {
         isOpen={Boolean(instantOrder)}
         order={instantOrder}
         onClose={() => setInstantOrder(null)}
+        autoPrintBluetooth
         footerAction={
           <button
             type="button"

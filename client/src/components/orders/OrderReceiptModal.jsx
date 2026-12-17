@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bluetooth, Printer, Receipt, X } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../hooks/useToast';
@@ -44,22 +44,59 @@ const STATUS_LABEL = {
   cancelled: 'Cancelled',
 };
 
-export default function OrderReceiptModal({ isOpen, order, onClose, footerAction = null }) {
+export default function OrderReceiptModal({
+  isOpen,
+  order,
+  onClose,
+  footerAction = null,
+  autoPrintBluetooth = false,
+}) {
   const { showError, showSuccess } = useToast();
   const [template, setTemplate] = useState(DEFAULT_RECEIPT_TEMPLATE);
   const [btPrinting, setBtPrinting] = useState(false);
+  const autoPrintedOrderRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !order) return;
+    let cancelled = false;
     api
       .get('/settings/public', { params: { t: Date.now() } })
       .then((res) => {
-        if (res?.data?.printerTemplate) {
-          setTemplate({ ...DEFAULT_RECEIPT_TEMPLATE, ...res.data.printerTemplate });
-        }
+        if (cancelled) return;
+        const resolved = res?.data?.printerTemplate
+          ? { ...DEFAULT_RECEIPT_TEMPLATE, ...res.data.printerTemplate }
+          : DEFAULT_RECEIPT_TEMPLATE;
+        setTemplate(resolved);
+        return resolved;
       })
-      .catch(() => {});
-  }, [isOpen]);
+      .catch(() => DEFAULT_RECEIPT_TEMPLATE)
+      .then(async (resolvedTemplate) => {
+        if (
+          cancelled ||
+          !autoPrintBluetooth ||
+          !getConnectedBluetoothPrinter() ||
+          autoPrintedOrderRef.current === (order._id || order.billNumber)
+        ) {
+          return;
+        }
+        autoPrintedOrderRef.current = order._id || order.billNumber;
+        setBtPrinting(true);
+        try {
+          const escPosText = formatReceiptForEscPos(order, resolvedTemplate || DEFAULT_RECEIPT_TEMPLATE);
+          await printEscPosText(escPosText);
+          const dev = getConnectedBluetoothPrinter();
+          showSuccess(`Receipt printed directly to ${dev || 'Bluetooth Printer'}.`, 'Auto-Printed');
+        } catch (err) {
+          showError(err?.message || 'Auto Bluetooth print failed. Tap Print via Bluetooth to retry.');
+        } finally {
+          if (!cancelled) setBtPrinting(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, order, autoPrintBluetooth, showError, showSuccess]);
 
   if (!isOpen || !order) return null;
 
