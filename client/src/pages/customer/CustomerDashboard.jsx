@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '../../layouts/DashboardShell';
 import ProductCard from '../../components/products/ProductCard';
+import ProductImage from '../../components/products/ProductImage';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import LiveTvQrModal from '../../components/common/LiveTvQrModal';
@@ -322,6 +323,7 @@ export default function CustomerDashboard() {
       return {
         productId: p._id,
         name: p.name,
+        image: p.image,
         category: p.category,
         parentCategory: p.parentCategory,
         dietaryType: p.dietaryType,
@@ -1340,55 +1342,69 @@ export default function CustomerDashboard() {
                       {filteredRecipeProducts.map((rp) => (
                         <div
                           key={rp.productId}
-                          className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3"
+                          className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3.5 flex items-stretch gap-3.5"
                         >
-                          <div>
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
-                                <p className="text-[11px] text-[#475569]">{rp.category}</p>
-                              </div>
-                              {rp.hasRecipe && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0]">
-                                  Makeable: {rp.maxMakeableUnits}
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-2.5 space-y-1 text-xs">
-                              {!rp.recipe?.ingredients?.length ? (
-                                <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
-                              ) : (
-                                rp.recipe.ingredients.map((line) => (
-                                  <div key={line.ingredientId} className="flex justify-between gap-2">
-                                    <span className="truncate">
-                                      {line.ingredientName}
-                                      {line.isOptional && (
-                                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
-                                          Optional
-                                        </span>
-                                      )}
-                                    </span>
-                                    <span className="font-mono font-bold text-[#047857] shrink-0">
-                                      {line.quantityPerUnit} {line.unit}
-                                    </span>
-                                  </div>
-                                ))
-                              )}
-                            </div>
+                          {/* Left: Product Image */}
+                          <div className="h-20 w-20 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] shrink-0 self-start">
+                            <ProductImage
+                              src={rp.image}
+                              alt={rp.name}
+                              className="h-full w-full"
+                            />
                           </div>
-                          <button
-                            type="button"
-                            disabled={ingredients.length === 0 && !rp.hasRecipe}
-                            title={
-                              ingredients.length === 0 && !rp.hasRecipe
-                                ? 'Add ingredients to inventory first'
-                                : 'Set recipe from inventory ingredients'
-                            }
-                            onClick={() => openRecipeEditor(rp)}
-                            className="h-8 rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                          >
-                            {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
-                          </button>
+
+                          {/* Right: Product Name, Ingredients & Set Recipe Button */}
+                          <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="text-sm font-extrabold text-[#0F172A] leading-snug line-clamp-2">
+                                    {rp.name}
+                                  </p>
+                                  <p className="text-[11px] text-[#475569] truncate">{rp.category}</p>
+                                </div>
+                                {rp.hasRecipe && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0] shrink-0">
+                                    Makeable: {rp.maxMakeableUnits}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-2 space-y-1 text-xs">
+                                {!rp.recipe?.ingredients?.length ? (
+                                  <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
+                                ) : (
+                                  rp.recipe.ingredients.map((line) => (
+                                    <div key={line.ingredientId} className="flex justify-between gap-2">
+                                      <span className="truncate">
+                                        {line.ingredientName}
+                                        {line.isOptional && (
+                                          <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                                            Optional
+                                          </span>
+                                        )}
+                                      </span>
+                                      <span className="font-mono font-bold text-[#047857] shrink-0">
+                                        {line.quantityPerUnit} {line.unit}
+                                      </span>
+                                    </div>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={ingredients.length === 0 && !rp.hasRecipe}
+                              title={
+                                ingredients.length === 0 && !rp.hasRecipe
+                                  ? 'Add ingredients to inventory first'
+                                  : 'Set recipe from inventory ingredients'
+                              }
+                              onClick={() => openRecipeEditor(rp)}
+                              className="h-8 w-full rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                            >
+                              {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
