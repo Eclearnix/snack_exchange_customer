@@ -606,7 +606,7 @@ export default function CustomerProfilePage() {
               <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
                 <span className="text-[10px] font-bold uppercase text-[#475569]">Paper &amp; Alignment</span>
                 <p className="font-bold text-[#0F172A] mt-0.5">
-                  {activeTemplate.paperWidth || '80mm'} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
+                  {activeTemplate.paperWidth === '58mm' ? '2 inch' : activeTemplate.paperWidth === '80mm' ? '3 inch' : (activeTemplate.paperWidth || '2 inch')} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
                 </p>
               </div>
               <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">

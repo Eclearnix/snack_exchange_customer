@@ -165,7 +165,7 @@ export const DEFAULT_PRINTER_TEMPLATE = {
   gstin: '',
   headerNote: '',
   footerNote: 'Thank you for buying from Snack Exchange!',
-  paperWidth: '80mm',
+  paperWidth: '2 inch',
   align: 'center',
   fontSize: 'md',
   itemLabel: 'Item',
@@ -197,7 +197,8 @@ export const normalizePrinterTemplate = (raw = {}) => {
     gstin: String(src.gstin ?? '').trim(),
     headerNote: String(src.headerNote ?? '').trim(),
     footerNote: String(src.footerNote ?? DEFAULT_PRINTER_TEMPLATE.footerNote).trim(),
-    paperWidth: src.paperWidth === '58mm' ? '58mm' : '80mm',
+    paperWidth:
+      src.paperWidth === '3 inch' || src.paperWidth === '80mm' ? '3 inch' : '2 inch',
     align: src.align === 'left' ? 'left' : 'center',
     fontSize: ['sm', 'md', 'lg'].includes(src.fontSize) ? src.fontSize : 'md',
     itemLabel: String(src.itemLabel || 'Item').trim() || 'Item',

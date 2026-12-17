@@ -1,4 +1,4 @@
-// Web Bluetooth ESC/POS thermal printer helper for 58mm / 80mm BLE receipt printers
+// Web Bluetooth ESC/POS thermal printer helper for 2 inch / 3 inch BLE receipt printers
 
 let activeDevice = null;
 let activeCharacteristic = null;
@@ -110,7 +110,7 @@ export const printEscPosText = async (text) => {
 };
 
 export const formatReceiptForEscPos = (order, template = {}) => {
-  const width = template.paperWidth === '58mm' ? 32 : 42;
+  const width = template.paperWidth === '2 inch' || template.paperWidth === '58mm' ? 32 : 42;
   const line = '-'.repeat(width);
   const center = (s = '') => {
     const clean = String(s).trim();

@@ -17,7 +17,7 @@ const DEFAULT_RECEIPT_TEMPLATE = {
   gstin: '',
   headerNote: '',
   footerNote: 'Thank you for buying from Snack Exchange!',
-  paperWidth: '80mm',
+  paperWidth: '2 inch',
   align: 'center',
   fontSize: 'md',
   itemLabel: 'Item',
@@ -103,7 +103,7 @@ export default function OrderReceiptModal({ isOpen, order, onClose, footerAction
           <div
             className={`mx-auto rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-5 sm:p-6 font-mono space-y-4 ${
               template.fontSize === 'sm' ? 'text-[10px]' : template.fontSize === 'lg' ? 'text-sm' : 'text-xs'
-            } ${template.paperWidth === '58mm' ? 'max-w-[260px]' : 'w-full'}`}
+            } ${template.paperWidth === '2 inch' || template.paperWidth === '58mm' ? 'max-w-[260px]' : 'w-full'}`}
           >
             {/* Shop Header */}
             <div

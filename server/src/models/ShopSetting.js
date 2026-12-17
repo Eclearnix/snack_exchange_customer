@@ -43,7 +43,7 @@ const shopSettingSchema = new mongoose.Schema(
         gstin: '',
         headerNote: '',
         footerNote: 'Thank you for buying from Snack Exchange!',
-        paperWidth: '80mm',
+        paperWidth: '2 inch',
         align: 'center',
         fontSize: 'md',
         itemLabel: 'Item',
