@@ -247,21 +247,21 @@ export default function CounterProductFormModal({
   const previewUrl = resolveProductImageUrl(form.image);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
           <div>
-            <h2 className="text-base font-extrabold text-[#113819]">
+            <h2 className="text-base font-extrabold text-[#0F172A]">
               {isEditing ? `Edit ${product.name}` : 'Add New Product'}
             </h2>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-[#475569]">
               Choose or create a category, select Veg or Non-Veg, and enter product details.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#113819] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -269,10 +269,10 @@ export default function CounterProductFormModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Drink Photo
             </label>
-            <div className="relative rounded-2xl border border-dashed border-[#4CBB17]/40 bg-[#F4FCF5] overflow-hidden p-4">
+            <div className="relative rounded-2xl border border-dashed border-[#047857]/40 bg-[#F1F5F9] overflow-hidden p-4">
               {previewUrl && (
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                   <img
@@ -286,22 +286,22 @@ export default function CounterProductFormModal({
 
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  <div className="h-12 w-12 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                     {previewUrl ? (
                       <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                     ) : (
-                      <ImagePlus className="h-5 w-5 text-[#4CBB17]" />
+                      <ImagePlus className="h-5 w-5 text-[#047857]" />
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#113819]">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       {uploadingImage
                         ? 'Adding photo...'
                         : previewUrl
                           ? 'Photo ready — shown across Counter, Owner & TV'
                           : 'Choose a photo from your device'}
                     </p>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    <p className="text-[11px] text-[#475569] mt-0.5">
                       PNG, JPG, WEBP, GIF, or SVG (max 5 MB).
                     </p>
                   </div>
@@ -319,7 +319,7 @@ export default function CounterProductFormModal({
                     type="button"
                     disabled={uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{previewUrl ? 'Replace Pic' : 'Upload Pic'}</span>
@@ -345,20 +345,20 @@ export default function CounterProductFormModal({
               value={form.image}
               onChange={handleChange}
               placeholder="Or paste a photo web link (optional)"
-              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="mt-2 w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
           {/* Step 1: Category (Select Existing or Create New) */}
-          <div className="space-y-2 rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-3.5">
+          <div className="space-y-2 rounded-xl bg-[#F1F5F9] border border-[#047857]/25 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <label className="block text-xs font-bold text-[#113819]">
+              <label className="block text-xs font-bold text-[#0F172A]">
                 1. Category
               </label>
               <button
                 type="button"
                 onClick={() => setCreatingNewCategory((v) => !v)}
-                className="text-[11px] font-bold text-[#4CBB17] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#047857] hover:underline cursor-pointer"
               >
                 {creatingNewCategory ? 'Select Existing Category' : '+ Create New Category'}
               </button>
@@ -373,14 +373,14 @@ export default function CounterProductFormModal({
                 value={form.customCategory}
                 onChange={handleChange}
                 placeholder="Enter new category name (e.g. Momos, Waffles)"
-                className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857]"
               />
             ) : (
               <select
                 name="category"
                 value={form.category}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2 text-sm font-semibold text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:outline-none focus:border-[#047857]"
               >
                 {allCategoryOptions.map((cat) => (
                   <option key={cat} value={cat}>
@@ -393,7 +393,7 @@ export default function CounterProductFormModal({
 
           {/* Step 2: Veg or Non-Veg */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-[#113819]">
+            <label className="block text-xs font-bold text-[#0F172A]">
               2. Type (Veg / Non-Veg)
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -402,8 +402,8 @@ export default function CounterProductFormModal({
                 onClick={() => setForm((prev) => ({ ...prev, isVeg: true }))}
                 className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
                   form.isVeg
-                    ? 'bg-[#EAFCE2] text-[#113819] border-[#16A34A]'
-                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                    ? 'bg-[#ECFDF5] text-[#0F172A] border-[#16A34A]'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
                 }`}
               >
                 <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
@@ -417,7 +417,7 @@ export default function CounterProductFormModal({
                 className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
                   !form.isVeg
                     ? 'bg-red-50 text-red-700 border-red-600'
-                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB]'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0]'
                 }`}
               >
                 <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
@@ -431,7 +431,7 @@ export default function CounterProductFormModal({
           {/* Step 3: Product Name & Price */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 3. Product Name
               </label>
               <input
@@ -443,12 +443,12 @@ export default function CounterProductFormModal({
                 value={form.name}
                 onChange={handleChange}
                 placeholder="e.g. Cheese Corn Momos"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 {isSodaCategory ? 'Price (₹25–₹35)' : 'Selling Price (₹)'}
               </label>
               <input
@@ -460,13 +460,13 @@ export default function CounterProductFormModal({
                 step={1}
                 value={form.currentPrice}
                 onChange={handleChange}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono font-bold text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono font-bold text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Description
             </label>
             <textarea
@@ -476,14 +476,14 @@ export default function CounterProductFormModal({
               value={form.description}
               onChange={handleChange}
               placeholder="Short description of this product (optional)..."
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
           {!isEditing && (
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-3">
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   {isSodaCategory ? 'Starting Soda (Litres)' : 'Initial Stock (pcs)'}
                 </label>
                 <input
@@ -494,12 +494,12 @@ export default function CounterProductFormModal({
                   required
                   value={form.initialStock}
                   onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   {isSodaCategory ? 'Low Soda Alert (Litres)' : 'Low Stock Alert (pcs)'}
                 </label>
                 <input
@@ -510,39 +510,39 @@ export default function CounterProductFormModal({
                   required
                   value={form.lowStockThreshold}
                   onChange={handleChange}
-                  className="w-full rounded-xl bg-white border border-[#E5E7EB] px-3 py-2 text-sm font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-white border border-[#E2E8F0] px-3 py-2 text-sm font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#113819] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Show on Counter Portal?
             </label>
             <select
               name="status"
               value={form.status}
               onChange={handleChange}
-              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+              className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
             >
               <option value="active">Yes — Active on Counter</option>
               <option value="inactive">No — Hidden from Counter</option>
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Product'}
             </button>

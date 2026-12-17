@@ -160,7 +160,7 @@ export default function ForgotPasswordPage() {
   };
 
   const inputClass =
-    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
+    'w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-gray-400 transition-all';
 
   const currentStepIndex = STEPS.findIndex((item) => item.id === step);
 
@@ -181,15 +181,15 @@ export default function ForgotPasswordPage() {
             <div key={item.id} className="flex-1 flex flex-col items-center gap-1">
               <div
                 className={`h-1.5 w-full rounded-full transition-colors ${
-                  isCompleted || isCurrent ? 'bg-[#4CBB17]' : 'bg-gray-200'
+                  isCompleted || isCurrent ? 'bg-[#047857]' : 'bg-gray-200'
                 }`}
               />
               <span
                 className={`text-[11px] font-semibold ${
                   isCurrent
-                    ? 'text-[#4CBB17]'
+                    ? 'text-[#047857]'
                     : isCompleted
-                      ? 'text-[#113819]'
+                      ? 'text-[#0F172A]'
                       : 'text-gray-400'
                 }`}
               >
@@ -225,7 +225,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#047857] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#047857] text-white font-semibold text-sm shadow-lg shadow-[#047857]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -245,9 +245,9 @@ export default function ForgotPasswordPage() {
       {step === 'code' && (
         <form onSubmit={handleVerifyCode} className="space-y-4">
           {devCodeHint && (
-            <div className="rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 px-3.5 py-2.5 text-xs text-[#113819]">
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#047857]/25 px-3.5 py-2.5 text-xs text-[#0F172A]">
               Local SMTP is not configured. Use verification code:{' '}
-              <span className="font-mono font-bold text-[#4CBB17] tracking-widest">
+              <span className="font-mono font-bold text-[#047857] tracking-widest">
                 {devCodeHint}
               </span>
             </div>
@@ -278,7 +278,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#047857] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#047857] text-white font-semibold text-sm shadow-lg shadow-[#047857]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -301,7 +301,7 @@ export default function ForgotPasswordPage() {
                 setCode('');
                 setDevCodeHint('');
               }}
-              className="text-[#6B7280] hover:text-[#113819] font-medium cursor-pointer"
+              className="text-[#475569] hover:text-[#0F172A] font-medium cursor-pointer"
             >
               Change email
             </button>
@@ -310,7 +310,7 @@ export default function ForgotPasswordPage() {
               type="button"
               disabled={resendCooldown > 0 || resending}
               onClick={handleResendCode}
-              className="inline-flex items-center gap-1 font-semibold text-[#4CBB17] hover:text-[#4CBB17] disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-1 font-semibold text-[#047857] hover:text-[#047857] disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>
@@ -353,7 +353,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#113819] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0F172A] cursor-pointer"
                 aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
               >
                 {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -382,7 +382,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#113819] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0F172A] cursor-pointer"
                 aria-label={
                   showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                 }
@@ -399,7 +399,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#4CBB17] text-white font-semibold text-sm shadow-lg shadow-[#4CBB17]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#047857] to-[#7C4DFF] hover:from-[#5224C8] hover:to-[#047857] text-white font-semibold text-sm shadow-lg shadow-[#047857]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -416,9 +416,9 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      <p className="text-center text-xs text-[#6B7280] mt-5">
+      <p className="text-center text-xs text-[#475569] mt-5">
         Remembered your password?{' '}
-        <Link to="/login" className="font-semibold text-[#4CBB17] hover:text-[#4CBB17]">
+        <Link to="/login" className="font-semibold text-[#047857] hover:text-[#047857]">
           Back to Login
         </Link>
       </p>

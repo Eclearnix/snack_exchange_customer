@@ -837,9 +837,9 @@ export default function CustomerDashboard() {
             type="button"
             onClick={() => fetchCatalogue()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#047857] ${loading ? 'animate-spin' : ''}`} />
             Refresh Market
           </button>
         </div>
@@ -847,14 +847,14 @@ export default function CustomerDashboard() {
     >
       {/* Top Tab Switcher (Desktop only; mobile PWA is Billing-only) */}
       <div className="hidden lg:flex mb-5 flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-2xl bg-white border border-[#E5E7EB] p-1 shadow-sm">
+        <div className="inline-flex rounded-2xl bg-white border border-[#E2E8F0] p-1 shadow-sm">
           <button
             type="button"
             onClick={() => setPosTab('billing')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'billing'
-                ? 'bg-[#4CBB17] text-white shadow-sm'
-                : 'text-[#6B7280] hover:text-[#113819]'
+                ? 'bg-[#047857] text-white shadow-sm'
+                : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             <PackageCheck className="h-3.5 w-3.5" />
@@ -865,8 +865,8 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('recipes')}
             className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'recipes'
-                ? 'bg-[#4CBB17] text-white shadow-sm'
-                : 'text-[#6B7280] hover:text-[#113819]'
+                ? 'bg-[#047857] text-white shadow-sm'
+                : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             <ChefHat className="h-3.5 w-3.5" />
@@ -877,8 +877,8 @@ export default function CustomerDashboard() {
             onClick={() => setPosTab('inventory')}
             className={`hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               posTab === 'inventory'
-                ? 'bg-[#4CBB17] text-white shadow-sm'
-                : 'text-[#6B7280] hover:text-[#113819]'
+                ? 'bg-[#047857] text-white shadow-sm'
+                : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -892,10 +892,10 @@ export default function CustomerDashboard() {
           {/* Add Kitchen Ingredient Form */}
           <form
             onSubmit={handleCreateIngredient}
-            className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+            className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
           >
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-[#113819] mb-1">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                 Ingredient Name
               </label>
               <input
@@ -904,15 +904,15 @@ export default function CustomerDashboard() {
                 value={ingName}
                 onChange={(e) => setIngName(e.target.value)}
                 placeholder="e.g. Chicken, Diced Cheese"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#113819] mb-1">Unit</label>
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Unit</label>
               <select
                 value={ingUnit}
                 onChange={(e) => setIngUnit(e.target.value)}
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-semibold text-[#0F172A] focus:border-[#047857] focus:outline-none"
               >
                 {['g', 'ml', 'l', 'pcs'].map((u) => (
                   <option key={u} value={u}>
@@ -922,7 +922,7 @@ export default function CustomerDashboard() {
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#113819] mb-1">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                 Opening Stock
               </label>
               <input
@@ -932,12 +932,12 @@ export default function CustomerDashboard() {
                 value={ingStock}
                 onChange={(e) => setIngStock(e.target.value)}
                 placeholder="e.g. 2000"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div className="flex gap-2 items-end">
               <div className="flex-1">
-                <label className="block text-[11px] font-bold text-[#113819] mb-1">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                   Low Alert
                 </label>
                 <input
@@ -947,13 +947,13 @@ export default function CustomerDashboard() {
                   value={ingThreshold}
                   onChange={(e) => setIngThreshold(e.target.value)}
                   placeholder="100"
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={ingBusy === 'create'}
-                className="h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 + Add Ingredient
               </button>
@@ -961,19 +961,19 @@ export default function CustomerDashboard() {
           </form>
 
           {/* Raw Ingredients Stockroom */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm overflow-x-auto">
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3 mb-3">
-              <Layers className="h-4 w-4 text-[#4CBB17]" />
-              <h2 className="text-base font-bold text-[#113819]">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm overflow-x-auto">
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 mb-3">
+              <Layers className="h-4 w-4 text-[#047857]" />
+              <h2 className="text-base font-bold text-[#0F172A]">
                 Raw Ingredients Stockroom ({ingredients.length})
               </h2>
             </div>
             {ingredients.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#6B7280]">No ingredients added yet.</p>
+              <p className="py-6 text-center text-xs text-[#475569]">No ingredients added yet.</p>
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] text-[10px] font-bold uppercase text-[#6B7280]">
+                  <tr className="border-b border-[#E2E8F0] text-[10px] font-bold uppercase text-[#475569]">
                     <th className="py-2 pr-3">Ingredient</th>
                     <th className="py-2 px-3">Available</th>
                     <th className="py-2 px-3">Status</th>
@@ -981,7 +981,7 @@ export default function CustomerDashboard() {
                     <th className="py-2 pl-3 text-right">Remove</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]/70">
+                <tbody className="divide-y divide-[#E2E8F0]/70">
                   {ingredients.map((ing) => {
                     const status =
                       ing.stockStatus ||
@@ -992,7 +992,7 @@ export default function CustomerDashboard() {
                           : 'in_stock');
                     return (
                       <tr key={ing._id}>
-                        <td className="py-2.5 pr-3 font-bold text-[#113819]">{ing.name}</td>
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A]">{ing.name}</td>
                         <td className="py-2.5 px-3 font-mono font-bold">
                           {ing.currentStock} {ing.unit}
                         </td>
@@ -1023,13 +1023,13 @@ export default function CustomerDashboard() {
                                 }))
                               }
                               placeholder={`+ ${ing.unit}`}
-                              className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 font-mono text-xs"
+                              className="w-24 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 font-mono text-xs"
                             />
                             <button
                               type="button"
                               disabled={ingBusy === `restock:${ing._id}`}
                               onClick={() => handleRestockIngredient(ing)}
-                              className="h-8 px-2.5 rounded-lg bg-[#EAFCE2] text-[#4CBB17] font-bold cursor-pointer"
+                              className="h-8 px-2.5 rounded-lg bg-[#ECFDF5] text-[#047857] font-bold cursor-pointer"
                             >
                               + Add
                             </button>
@@ -1056,11 +1056,11 @@ export default function CustomerDashboard() {
       ) : posTab === 'recipes' ? (
         <div className="space-y-6">
           {/* Product Recipes Grid (Matches Shop Owner SE POS 1:1) */}
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
-                <ChefHat className="h-4 w-4 text-[#4CBB17]" />
-                <h2 className="text-base font-bold text-[#113819]">
+                <ChefHat className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-base font-bold text-[#0F172A]">
                   Product Recipes (Component Deduction per Unit Ordered)
                 </h2>
               </div>
@@ -1071,7 +1071,7 @@ export default function CustomerDashboard() {
                   value={recipeSearch}
                   onChange={(e) => setRecipeSearch(e.target.value)}
                   placeholder="Search product for recipe..."
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-8 pr-3 text-xs text-[#113819]"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-8 pr-3 text-xs text-[#0F172A]"
                 />
               </div>
             </div>
@@ -1087,8 +1087,8 @@ export default function CustomerDashboard() {
                     onClick={() => setRecipeCategory(category)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                       recipeCategory === category
-                        ? 'bg-[#4CBB17] text-white border-[#4CBB17] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                        ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
                     }`}
                   >
                     {category} ({count})
@@ -1105,7 +1105,7 @@ export default function CustomerDashboard() {
                 <button
                   type="button"
                   onClick={() => setPosTab('inventory')}
-                  className="px-3 py-1 rounded-lg bg-[#4CBB17] text-white text-xs font-bold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[#047857] text-white text-xs font-bold cursor-pointer"
                 >
                   Go to Inventory
                 </button>
@@ -1116,23 +1116,23 @@ export default function CustomerDashboard() {
               {filteredRecipeProducts.map((rp) => (
                 <div
                   key={rp.productId}
-                  className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
-                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
+                        <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
+                        <p className="text-[11px] text-[#475569]">{rp.category}</p>
                       </div>
                       {rp.hasRecipe && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#113819] border-[#E5E7EB]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-white text-[#0F172A] border-[#E2E8F0]">
                           Makeable: {rp.maxMakeableUnits}
                         </span>
                       )}
                     </div>
                     <div className="mt-2.5 space-y-1 text-xs">
                       {!rp.recipe?.ingredients?.length ? (
-                        <p className="text-[11px] text-[#6B7280]">No recipe configured yet.</p>
+                        <p className="text-[11px] text-[#475569]">No recipe configured yet.</p>
                       ) : (
                         rp.recipe.ingredients.map((line) => (
                           <div key={line.ingredientId} className="flex justify-between gap-2">
@@ -1144,7 +1144,7 @@ export default function CustomerDashboard() {
                                 </span>
                               )}
                             </span>
-                            <span className="font-mono font-bold text-[#4CBB17] shrink-0">
+                            <span className="font-mono font-bold text-[#047857] shrink-0">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -1161,7 +1161,7 @@ export default function CustomerDashboard() {
                         : 'Set recipe from inventory ingredients'
                     }
                     onClick={() => openRecipeEditor(rp)}
-                    className="h-8 rounded-lg bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="h-8 rounded-lg bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {rp.hasRecipe ? 'Edit Recipe' : '+ Set Recipe'}
                   </button>
@@ -1180,25 +1180,25 @@ export default function CustomerDashboard() {
               <div className="space-y-3">
                 <Link
                   to="/customer/orders"
-                  className="w-full rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 transition-all"
+                  className="w-full rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-10 w-10 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0">
                       <ClipboardList className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-extrabold text-[#113819]">Billing History</p>
-                      <p className="text-xs text-[#6B7280] truncate">
+                      <p className="text-sm font-extrabold text-[#0F172A]">Billing History</p>
+                      <p className="text-xs text-[#475569] truncate">
                         View past bills, tokens &amp; reprint receipts
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#047857] shrink-0" />
                 </Link>
 
-                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-                  <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+                  <h2 className="text-base font-extrabold text-[#0F172A]">Select Category</h2>
+                  <p className="text-xs text-[#475569] mt-0.5">
                     Tap a category to browse Veg &amp; Non-Veg products.
                   </p>
                 </div>
@@ -1208,7 +1208,7 @@ export default function CustomerDashboard() {
                     {[1, 2, 3, 4, 5, 6].map((sk) => (
                       <div
                         key={sk}
-                        className="h-24 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+                        className="h-24 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
                       />
                     ))}
                   </div>
@@ -1242,15 +1242,15 @@ export default function CustomerDashboard() {
                                 setMobileStep('products');
                               }
                             }}
-                            className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                            className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                              <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
                                 {category}
                               </span>
-                              <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                              <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                             </div>
-                            <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                            <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
                               {count} {count === 1 ? 'item' : 'items'}
                             </span>
                           </button>
@@ -1265,7 +1265,7 @@ export default function CustomerDashboard() {
                 const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+                    <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => setMobileStep('categories')}
@@ -1274,14 +1274,14 @@ export default function CustomerDashboard() {
                         <ArrowLeft className="h-4 w-4" />
                         <span>Categories</span>
                       </button>
-                      <span className="text-sm font-extrabold text-[#113819] truncate">
+                      <span className="text-sm font-extrabold text-[#0F172A] truncate">
                         {selectedCategory}
                       </span>
                     </div>
 
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-                      <h2 className="text-base font-extrabold text-[#113819]">Select Type</h2>
-                      <p className="text-xs text-[#6B7280] mt-0.5">
+                    <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+                      <h2 className="text-base font-extrabold text-[#0F172A]">Select Type</h2>
+                      <p className="text-xs text-[#475569] mt-0.5">
                         Choose Veg or Non-Veg in {selectedCategory}.
                       </p>
                     </div>
@@ -1302,7 +1302,7 @@ export default function CustomerDashboard() {
                           <ChevronRight className="h-4 w-4 text-[#16A34A]" />
                         </div>
                         <div>
-                          <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                          <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
                           <p className="text-xs font-bold text-[#16A34A] mt-0.5">
                             {vegCount} {vegCount === 1 ? 'item' : 'items'}
                           </p>
@@ -1324,7 +1324,7 @@ export default function CustomerDashboard() {
                           <ChevronRight className="h-4 w-4 text-red-600" />
                         </div>
                         <div>
-                          <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                          <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
                           <p className="text-xs font-bold text-red-600 mt-0.5">
                             {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
                           </p>
@@ -1359,7 +1359,7 @@ export default function CustomerDashboard() {
 
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+                    <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
@@ -1372,7 +1372,7 @@ export default function CustomerDashboard() {
                           <ArrowLeft className="h-4 w-4" />
                           <span>Categories</span>
                         </button>
-                        <span className="text-sm font-extrabold text-[#113819] truncate">
+                        <span className="text-sm font-extrabold text-[#0F172A] truncate">
                           {selectedCategory}
                         </span>
                       </div>
@@ -1384,7 +1384,7 @@ export default function CustomerDashboard() {
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                           placeholder={`Search in ${selectedCategory}...`}
-                          className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819]"
+                          className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-10 pr-4 py-2 text-sm text-[#0F172A]"
                         />
                       </div>
 
@@ -1396,8 +1396,8 @@ export default function CustomerDashboard() {
                             onClick={() => setMrpSubcategory('all')}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                               mrpSubcategory === 'all'
-                                ? 'bg-[#113819] text-white border-[#113819]'
-                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                             }`}
                           >
                             All
@@ -1409,8 +1409,8 @@ export default function CustomerDashboard() {
                               onClick={() => setMrpSubcategory(sub.key)}
                               className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                                 mrpSubcategory === sub.key
-                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                                  ? 'bg-[#047857] text-white border-[#047857]'
+                                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                               }`}
                             >
                               {sub.label}
@@ -1426,8 +1426,8 @@ export default function CustomerDashboard() {
                           onClick={() => setMobileDietFilter('all')}
                           className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                             mobileDietFilter === 'all'
-                              ? 'bg-[#113819] text-white border-[#113819]'
-                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                           }`}
                         >
                           All ({filteredProducts.length})
@@ -1437,8 +1437,8 @@ export default function CustomerDashboard() {
                           onClick={() => setMobileDietFilter('veg')}
                           className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                             mobileDietFilter === 'veg'
-                              ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              ? 'bg-[#047857] text-white border-[#047857]'
+                              : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                           }`}
                         >
                           <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1452,7 +1452,7 @@ export default function CustomerDashboard() {
                           className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                             mobileDietFilter === 'non_veg'
                               ? 'bg-red-600 text-white border-red-600'
-                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                           }`}
                         >
                           <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1464,8 +1464,8 @@ export default function CustomerDashboard() {
                     </div>
 
                     {filteredProducts.length === 0 ? (
-                      <div className="rounded-2xl bg-white border border-[#E5E7EB] p-8 text-center shadow-sm">
-                        <p className="text-sm font-bold text-[#113819]">No products found</p>
+                      <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center shadow-sm">
+                        <p className="text-sm font-bold text-[#0F172A]">No products found</p>
                       </div>
                     ) : (
                       <div className="space-y-5">
@@ -1475,12 +1475,12 @@ export default function CustomerDashboard() {
                               <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
                                 <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
                               </span>
-                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                                 Veg ({vegProducts.length})
                               </h3>
                             </div>
                             {vegProducts.length === 0 ? (
-                              <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                              <p className="text-xs text-[#475569] bg-white border border-[#E2E8F0] rounded-xl p-4">
                                 No Veg items in this category.
                               </p>
                             ) : (
@@ -1497,12 +1497,12 @@ export default function CustomerDashboard() {
                               <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
                                 <span className="h-2 w-2 rounded-full bg-red-600" />
                               </span>
-                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                                 Non-Veg ({nonVegProducts.length})
                               </h3>
                             </div>
                             {nonVegProducts.length === 0 ? (
-                              <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                              <p className="text-xs text-[#475569] bg-white border border-[#E2E8F0] rounded-xl p-4">
                                 No Non-Veg items in this category.
                               </p>
                             ) : (
@@ -1523,7 +1523,7 @@ export default function CustomerDashboard() {
 
         {/* Desktop Left: Search, Category -> Veg/Non-Veg -> Products */}
         <div className="hidden xl:block xl:col-span-2 space-y-4">
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
             <div className="relative">
               <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -1531,7 +1531,7 @@ export default function CustomerDashboard() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search item name, SKU, or category..."
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#113819] placeholder:text-gray-400"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 focus:outline-none pl-10 pr-4 py-2 text-sm text-[#0F172A] placeholder:text-gray-400"
               />
             </div>
           </div>
@@ -1541,15 +1541,15 @@ export default function CustomerDashboard() {
               {[1, 2, 3, 4, 5, 6].map((skeleton) => (
                 <div
                   key={skeleton}
-                  className="h-28 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+                  className="h-28 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
                 />
               ))}
             </div>
           ) : !search.trim() && desktopStep === 'categories' ? (
             <div className="space-y-3">
-              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-                <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+                <h2 className="text-base font-extrabold text-[#0F172A]">Select Category</h2>
+                <p className="text-xs text-[#475569] mt-0.5">
                   Choose a category first, then Veg or Non-Veg to add items to the bill.
                 </p>
               </div>
@@ -1581,15 +1581,15 @@ export default function CustomerDashboard() {
                             setDesktopStep('products');
                           }
                         }}
-                        className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[100px] cursor-pointer"
+                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[100px] cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                          <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
                             {category}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                          <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                         </div>
-                        <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                        <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
                           {count} {count === 1 ? 'item' : 'items'}
                         </span>
                       </button>
@@ -1603,16 +1603,16 @@ export default function CustomerDashboard() {
               const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
               return (
                 <div className="space-y-4">
-                  <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+                  <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setDesktopStep('categories')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
                       <span>Categories</span>
                     </button>
-                    <span className="text-sm font-extrabold text-[#113819]">{selectedCategory}</span>
+                    <span className="text-sm font-extrabold text-[#0F172A]">{selectedCategory}</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -1631,7 +1631,7 @@ export default function CustomerDashboard() {
                         <ChevronRight className="h-4 w-4 text-[#16A34A]" />
                       </div>
                       <div>
-                        <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                        <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
                         <p className="text-xs font-bold text-[#16A34A] mt-0.5">
                           {vegCount} {vegCount === 1 ? 'item' : 'items'}
                         </p>
@@ -1653,7 +1653,7 @@ export default function CustomerDashboard() {
                         <ChevronRight className="h-4 w-4 text-red-600" />
                       </div>
                       <div>
-                        <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                        <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
                         <p className="text-xs font-bold text-red-600 mt-0.5">
                           {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
                         </p>
@@ -1676,18 +1676,18 @@ export default function CustomerDashboard() {
               return (
                 <div className="space-y-4">
                   {!search.trim() && (
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+                    <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setDesktopStep('categories')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:border-[#4CBB17] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:border-[#047857] cursor-pointer"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             <span>Categories</span>
                           </button>
-                          <span className="text-sm font-extrabold text-[#113819]">
+                          <span className="text-sm font-extrabold text-[#0F172A]">
                             {selectedCategory}
                           </span>
                         </div>
@@ -1697,8 +1697,8 @@ export default function CustomerDashboard() {
                             onClick={() => setDesktopDietFilter('all')}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                               desktopDietFilter === 'all'
-                                ? 'bg-[#113819] text-white border-[#113819]'
-                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                             }`}
                           >
                             All ({filteredProducts.length})
@@ -1709,8 +1709,8 @@ export default function CustomerDashboard() {
                               onClick={() => setDesktopDietFilter('veg')}
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                                 desktopDietFilter === 'veg'
-                                  ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                                  ? 'bg-[#047857] text-white border-[#047857]'
+                                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                               }`}
                             >
                               <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1726,7 +1726,7 @@ export default function CustomerDashboard() {
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                                 desktopDietFilter === 'non_veg'
                                   ? 'bg-red-600 text-white border-red-600'
-                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                               }`}
                             >
                               <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1745,8 +1745,8 @@ export default function CustomerDashboard() {
                             onClick={() => setMrpSubcategory('all')}
                             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                               mrpSubcategory === 'all'
-                                ? 'bg-[#113819] text-white border-[#113819]'
-                                : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
                             }`}
                           >
                             All MRP
@@ -1758,8 +1758,8 @@ export default function CustomerDashboard() {
                               onClick={() => setMrpSubcategory(sub.key)}
                               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                                 mrpSubcategory === sub.key
-                                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                                  : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                                  ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
+                                  : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
                               }`}
                             >
                               {sub.label}
@@ -1771,9 +1771,9 @@ export default function CustomerDashboard() {
                   )}
 
                   {desktopProducts.length === 0 ? (
-                    <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center shadow-sm">
-                      <p className="text-base font-bold text-[#113819]">No products found</p>
-                      <p className="text-sm text-[#6B7280] mt-1">
+                    <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center shadow-sm">
+                      <p className="text-base font-bold text-[#0F172A]">No products found</p>
+                      <p className="text-sm text-[#475569] mt-1">
                         Try clearing your search filter or check back once stock is active.
                       </p>
                     </div>
@@ -1824,16 +1824,16 @@ export default function CustomerDashboard() {
             <button
               type="button"
               onClick={() => setMobileStep('categories')}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#6B7280] shadow-sm cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#475569] shadow-sm cursor-pointer"
             >
               All Categories
             </button>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[#4CBB17]" />
-                <h2 className="text-sm font-extrabold text-[#113819]">Current Snack Exchange POS Bill</h2>
+                <Receipt className="h-4 w-4 text-[#047857]" />
+                <h2 className="text-sm font-extrabold text-[#0F172A]">Current Snack Exchange POS Bill</h2>
               </div>
               {selectedItems.length > 0 && (
                 <button
@@ -1863,20 +1863,20 @@ export default function CustomerDashboard() {
                     ? 'Delivery Customer'
                     : 'Walk-in Customer'
                 }
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
               <input
                 type="text"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Phone (Optional)"
-                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
             </div>
 
             {/* Cart Items List */}
             {selectedItems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFC] px-4 py-6 text-center text-xs text-[#6B7280]">
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-[#FAFAFC] px-4 py-6 text-center text-xs text-[#475569]">
                 Tap <strong>+</strong> on any item on the left to add it to this bill.
               </div>
             ) : (
@@ -1895,17 +1895,17 @@ export default function CustomerDashboard() {
                       className="py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-[#113819] truncate">{displayName}</p>
-                        <p className="text-[11px] font-mono text-[#6B7280]">
+                        <p className="text-xs font-bold text-[#0F172A] truncate">{displayName}</p>
+                        <p className="text-[11px] font-mono text-[#475569]">
                           {formatINR(unitPrice)} × {quantity}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+                        <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFC]">
                           <button
                             type="button"
                             onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#113819] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#0F172A] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
                           >
                             -
                           </button>
@@ -1916,12 +1916,12 @@ export default function CustomerDashboard() {
                             type="button"
                             disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#4CBB17] hover:bg-[#EAFCE2] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#047857] hover:bg-[#ECFDF5] rounded-r-lg disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
                         </div>
-                        <span className="w-14 text-right text-xs font-bold font-mono text-[#113819]">
+                        <span className="w-14 text-right text-xs font-bold font-mono text-[#0F172A]">
                           {formatINR(lineTotal)}
                         </span>
                       </div>
@@ -1932,14 +1932,14 @@ export default function CustomerDashboard() {
             )}
 
             {/* Totals & Discount */}
-            <div className="pt-3 border-t border-[#E5E7EB] space-y-2 text-xs">
-              <div className="flex items-center justify-between text-[#6B7280]">
+            <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
+              <div className="flex items-center justify-between text-[#475569]">
                 <span>Subtotal ({totalBottles} items)</span>
-                <span className="font-mono font-semibold text-[#113819]">
+                <span className="font-mono font-semibold text-[#0F172A]">
                   {formatINR(totalBillAmount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[#6B7280]">
+              <div className="flex items-center justify-between text-[#475569]">
                 <span>Discount (₹)</span>
                 <input
                   type="number"
@@ -1947,12 +1947,12 @@ export default function CustomerDashboard() {
                   step="1"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
-                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-right font-mono font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="h-7 w-20 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-right font-mono font-semibold text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
-                <span className="text-sm font-extrabold text-[#113819]">Total</span>
-                <span className="text-xl font-extrabold font-mono text-[#4CBB17]">
+              <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                <span className="text-sm font-extrabold text-[#0F172A]">Total</span>
+                <span className="text-xl font-extrabold font-mono text-[#047857]">
                   {formatINR(grandTotal)}
                 </span>
               </div>
@@ -1972,8 +1972,8 @@ export default function CustomerDashboard() {
                     onClick={() => setFulfillmentMode(m.key)}
                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       fulfillmentMode === m.key
-                        ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                        ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:border-[#047857]/40'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1998,8 +1998,8 @@ export default function CustomerDashboard() {
                     onClick={() => setPaymentMethod(p.key)}
                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       paymentMethod === p.key
-                        ? 'bg-[#113819] text-white border-[#113819] shadow-sm'
-                        : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#113819]/30'
+                        ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-sm'
+                        : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:border-[#0F172A]/30'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -2013,7 +2013,7 @@ export default function CustomerDashboard() {
               type="button"
               disabled={selectedItems.length === 0 || submittingBill}
               onClick={handleBuyNow}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-sm font-extrabold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-sm font-extrabold text-white shadow-lg shadow-[#047857]/25 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Zap className="h-4 w-4" />
               {submittingBill
@@ -2037,7 +2037,7 @@ export default function CustomerDashboard() {
               setInstantOrder(null);
               navigate('/customer/orders');
             }}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer"
           >
             View All Bills
           </button>
@@ -2057,28 +2057,28 @@ export default function CustomerDashboard() {
 
       {/* Recipe Builder Modal (Matches Shop Owner SE POS 1:1) */}
       {recipeModal && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
               <div>
-                <h2 className="text-base font-extrabold text-[#113819]">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   Recipe Ingredients — {recipeModal.product.name}
                 </h2>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#475569]">
                   Set exact ingredient quantities consumed per 1 unit ordered.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRecipeModal(null)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-gray-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#475569] hover:bg-gray-100 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleSaveRecipe} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               {/* 2 Type Switcher: 1. Set Ingredients OR 2. Frozen Product */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB]">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() =>
@@ -2086,8 +2086,8 @@ export default function CustomerDashboard() {
                   }
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     recipeModal.mode !== 'frozen'
-                      ? 'bg-[#4CBB17] text-white shadow-sm'
-                      : 'text-[#6B7280] hover:text-[#113819]'
+                      ? 'bg-[#047857] text-white shadow-sm'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   <ChefHat className="h-3.5 w-3.5" />
@@ -2100,8 +2100,8 @@ export default function CustomerDashboard() {
                   }
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     recipeModal.mode === 'frozen'
-                      ? 'bg-[#113819] text-white shadow-sm'
-                      : 'text-[#6B7280] hover:text-[#113819]'
+                      ? 'bg-[#0F172A] text-white shadow-sm'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   <Snowflake className="h-3.5 w-3.5" />
@@ -2110,14 +2110,14 @@ export default function CustomerDashboard() {
               </div>
 
               {recipeModal.mode === 'frozen' ? (
-                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-4 space-y-3">
-                  <p className="text-xs text-[#113819] leading-relaxed">
+                <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 p-4 space-y-3">
+                  <p className="text-xs text-[#0F172A] leading-relaxed">
                     Enter the stock count for <strong>{recipeModal.product.name}</strong>. It will be
                     added directly to your synced <strong>Inventory</strong> and reduced automatically
                     each time the product is billed.
                   </p>
                   <div>
-                    <label className="block text-xs font-bold text-[#113819] mb-1">
+                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
                       Stock Count to Store in Inventory (pcs)
                     </label>
                     <input
@@ -2132,7 +2132,7 @@ export default function CustomerDashboard() {
                         )
                       }
                       placeholder="e.g. 25"
-                      className="w-full h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-sm font-mono font-bold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                      className="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] px-3 text-sm font-mono font-bold text-[#0F172A] focus:border-[#047857] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -2143,7 +2143,7 @@ export default function CustomerDashboard() {
                   return (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E5E7EB] rounded-xl p-2.5"
+                      className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E2E8F0] rounded-xl p-2.5"
                     >
                       <select
                         required
@@ -2162,7 +2162,7 @@ export default function CustomerDashboard() {
                             return { ...prev, lines: nextLines };
                           });
                         }}
-                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-xs font-semibold"
+                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-semibold"
                       >
                         <option value="">-- Select Ingredient --</option>
                         {ingredients.map((ing) => (
@@ -2187,9 +2187,9 @@ export default function CustomerDashboard() {
                           });
                         }}
                         placeholder="Qty e.g. 150"
-                        className="col-span-2 h-9 rounded-lg bg-white border border-[#E5E7EB] px-2 text-xs font-mono"
+                        className="col-span-2 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2 text-xs font-mono"
                       />
-                      <span className="col-span-2 text-xs font-mono font-bold text-[#6B7280] text-center">
+                      <span className="col-span-2 text-xs font-mono font-bold text-[#475569] text-center">
                         {selectedIng?.unit || line.unit}
                       </span>
                       <button
@@ -2209,7 +2209,7 @@ export default function CustomerDashboard() {
                         className={`col-span-2 h-9 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                           line.isOptional
                             ? 'bg-amber-50 border-amber-300 text-amber-700'
-                            : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#113819]'
+                            : 'bg-white border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
                         }`}
                       >
                         {line.isOptional ? 'Optional ✓' : 'Optional'}
@@ -2231,7 +2231,7 @@ export default function CustomerDashboard() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
                 {recipeModal.mode !== 'frozen' ? (
                   <button
                     type="button"
@@ -2254,7 +2254,7 @@ export default function CustomerDashboard() {
                           : null
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECFDF5] text-[#047857] text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Ingredient Row</span>
@@ -2266,14 +2266,14 @@ export default function CustomerDashboard() {
                   <button
                     type="button"
                     onClick={() => setRecipeModal(null)}
-                    className="px-4 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                    className="px-4 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={recipeSaving}
-                    className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                   >
                     {recipeSaving
                       ? 'Saving...'
@@ -2297,10 +2297,10 @@ export default function CustomerDashboard() {
               setMobileStep('bill');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#113819] text-white shadow-lg border border-[#4CBB17]/40 cursor-pointer"
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0F172A] text-white shadow-lg border border-[#047857]/40 cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-8 w-8 rounded-xl bg-[#4CBB17] text-[#113819] flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0">
                 <Receipt className="h-4 w-4" />
               </div>
               <div className="text-left min-w-0">
@@ -2312,7 +2312,7 @@ export default function CustomerDashboard() {
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold shrink-0">
+            <span className="px-3 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-extrabold shrink-0">
               View &amp; Checkout
             </span>
           </button>

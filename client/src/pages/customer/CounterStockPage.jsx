@@ -512,18 +512,18 @@ export default function CounterStockPage() {
         title="Product Stock"
         description="Shop Owner controls access to refill soda tanks."
       >
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center mx-auto mb-3">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center max-w-lg mx-auto shadow-sm">
+          <div className="h-12 w-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-extrabold text-[#113819]">Product Stock Access Is OFF</h2>
-          <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
+          <h2 className="text-lg font-extrabold text-[#0F172A]">Product Stock Access Is OFF</h2>
+          <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
             Ask the Main Shop Owner to enable <strong>Counter Drinks: ON</strong> so you can
             refill tanks and manage products here.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold"
+            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold"
           >
             Back to Counter Billing
           </Link>
@@ -544,35 +544,35 @@ export default function CounterStockPage() {
             await loadInventory({ silent: true });
             setRefreshing(false);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#047857] text-xs font-bold text-[#0F172A] cursor-pointer"
         >
-          <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 text-[#047857] ${refreshing ? 'animate-spin' : ''}`} />
           <span>{refreshing ? 'Refreshing...' : 'Refresh Stock'}</span>
         </button>
       }
     >
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-xs font-semibold text-[#6B7280]">Total Soda Left</p>
-          <p className="text-2xl font-extrabold font-mono text-[#113819] mt-1">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-xs font-semibold text-[#475569]">Total Soda Left</p>
+          <p className="text-2xl font-extrabold font-mono text-[#0F172A] mt-1">
             {summary.availableLabel}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-xs font-semibold text-[#6B7280]">Held</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-xs font-semibold text-[#475569]">Held</p>
           <p className="text-2xl font-extrabold font-mono text-amber-600 mt-1">
             {summary.reservedLabel}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-xs font-semibold text-[#6B7280]">Served</p>
-          <p className="text-2xl font-extrabold font-mono text-[#4CBB17] mt-1">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-xs font-semibold text-[#475569]">Served</p>
+          <p className="text-2xl font-extrabold font-mono text-[#047857] mt-1">
             {summary.soldLabel}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-          <p className="text-xs font-semibold text-[#6B7280]">Low Warnings</p>
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+          <p className="text-xs font-semibold text-[#475569]">Low Warnings</p>
           <p className="text-2xl font-extrabold font-mono text-[#EF4444] mt-1">
             {summary.lowCount}
           </p>
@@ -582,9 +582,9 @@ export default function CounterStockPage() {
       {/* Mobile PWA Category Grid (< lg) */}
       {mobileStep === 'categories' ? (
         <div className="lg:hidden space-y-3 mb-6">
-          <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-            <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+            <h2 className="text-base font-extrabold text-[#0F172A]">Select Category</h2>
+            <p className="text-xs text-[#475569] mt-0.5">
               Tap a category to view Veg &amp; Non-Veg product stock.
             </p>
           </div>
@@ -621,15 +621,15 @@ export default function CounterStockPage() {
                         setMobileStep('products');
                       }
                     }}
-                    className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                    className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                      <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
                         {cat}
                       </span>
-                      <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                      <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                     </div>
-                    <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                    <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
                       {count} {count === 1 ? 'item' : 'items'}
                     </span>
                   </button>
@@ -643,7 +643,7 @@ export default function CounterStockPage() {
           const nonVegCount = filteredItems.filter((inv) => isNonVegProduct(inv.productId)).length;
           return (
             <div className="lg:hidden space-y-4 mb-6">
-              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setMobileStep('categories')}
@@ -652,7 +652,7 @@ export default function CounterStockPage() {
                   <ArrowLeft className="h-4 w-4" />
                   <span>Categories</span>
                 </button>
-                <span className="text-sm font-extrabold text-[#113819] truncate">
+                <span className="text-sm font-extrabold text-[#0F172A] truncate">
                   {selectedCategory}
                 </span>
               </div>
@@ -673,7 +673,7 @@ export default function CounterStockPage() {
                     <ChevronRight className="h-4 w-4 text-[#16A34A]" />
                   </div>
                   <div>
-                    <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                    <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
                     <p className="text-xs font-bold text-[#16A34A] mt-0.5">
                       {vegCount} {vegCount === 1 ? 'item' : 'items'}
                     </p>
@@ -695,7 +695,7 @@ export default function CounterStockPage() {
                     <ChevronRight className="h-4 w-4 text-red-600" />
                   </div>
                   <div>
-                    <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                    <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
                     <p className="text-xs font-bold text-red-600 mt-0.5">
                       {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
                     </p>
@@ -710,7 +710,7 @@ export default function CounterStockPage() {
           const vegCount = filteredItems.filter((inv) => !isNonVegProduct(inv.productId)).length;
           const nonVegCount = filteredItems.filter((inv) => isNonVegProduct(inv.productId)).length;
           return (
-            <div className="lg:hidden rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3 mb-4">
+            <div className="lg:hidden rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3 mb-4">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -720,7 +720,7 @@ export default function CounterStockPage() {
                   <ArrowLeft className="h-4 w-4" />
                   <span>Categories</span>
                 </button>
-                <span className="text-sm font-extrabold text-[#113819] truncate">
+                <span className="text-sm font-extrabold text-[#0F172A] truncate">
                   {selectedCategory}
                 </span>
               </div>
@@ -731,8 +731,8 @@ export default function CounterStockPage() {
                     onClick={() => setMrpSubcategory('all')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                       mrpSubcategory === 'all'
-                        ? 'bg-[#113819] text-white border-[#113819]'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                     }`}
                   >
                     All
@@ -744,8 +744,8 @@ export default function CounterStockPage() {
                       onClick={() => setMrpSubcategory(sub.key)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                         mrpSubcategory === sub.key
-                          ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                          : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          ? 'bg-[#047857] text-white border-[#047857]'
+                          : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                       }`}
                     >
                       {sub.label}
@@ -760,8 +760,8 @@ export default function CounterStockPage() {
                   onClick={() => setMobileDietFilter('all')}
                   className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     mobileDietFilter === 'all'
-                      ? 'bg-[#113819] text-white border-[#113819]'
-                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                   }`}
                 >
                   All ({filteredItems.length})
@@ -771,8 +771,8 @@ export default function CounterStockPage() {
                   onClick={() => setMobileDietFilter('veg')}
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     mobileDietFilter === 'veg'
-                      ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      ? 'bg-[#047857] text-white border-[#047857]'
+                      : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                   }`}
                 >
                   <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -786,7 +786,7 @@ export default function CounterStockPage() {
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     mobileDietFilter === 'non_veg'
                       ? 'bg-red-600 text-white border-red-600'
-                      : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                      : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                   }`}
                 >
                   <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -810,8 +810,8 @@ export default function CounterStockPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                  : 'bg-white text-[#113819] border-[#E5E7EB]'
+                  ? 'bg-[#047857] text-white border-[#047857]'
+                  : 'bg-white text-[#0F172A] border-[#E2E8F0]'
               }`}
             >
               {cat}
@@ -823,7 +823,7 @@ export default function CounterStockPage() {
       {loading ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {[1, 2].map((i) => (
-            <div key={i} className="h-64 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse" />
+            <div key={i} className="h-64 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
           ))}
         </div>
       ) : (
@@ -861,7 +861,7 @@ export default function CounterStockPage() {
               <div
                 key={inv._id || pid}
                 className={`relative overflow-hidden rounded-2xl bg-white border p-4 shadow-sm flex flex-col gap-3 ${
-                  isOut ? 'border-red-300' : isLow ? 'border-amber-300' : 'border-[#E5E7EB]'
+                  isOut ? 'border-red-300' : isLow ? 'border-amber-300' : 'border-[#E2E8F0]'
                 }`}
               >
                 <ProductCardBackground src={product.image} alt={product.name} />
@@ -871,10 +871,10 @@ export default function CounterStockPage() {
                   <div className="flex items-center gap-3 min-w-0">
                     <ProductImage src={product.image} alt={product.name} className="h-10 w-10 rounded-xl shrink-0" />
                     <div className="min-w-0">
-                      <h3 className="text-sm font-extrabold text-[#113819] truncate">
+                      <h3 className="text-sm font-extrabold text-[#0F172A] truncate">
                         {product.name}
                       </h3>
-                      <p className="text-xs font-mono font-bold text-[#4CBB17]">
+                      <p className="text-xs font-mono font-bold text-[#047857]">
                         {formatINR(product.currentPrice)}
                         {isSodaTank ? ` / ${servingMl} ml` : ''}
                       </p>
@@ -886,7 +886,7 @@ export default function CounterStockPage() {
                       type="button"
                       onClick={() => openHistory(inv)}
                       title={isSodaTank ? 'Soda History' : 'Stock History'}
-                      className="p-1.5 rounded-lg bg-white/90 border border-[#E5E7EB] hover:border-[#4CBB17] text-[#4CBB17] cursor-pointer"
+                      className="p-1.5 rounded-lg bg-white/90 border border-[#E2E8F0] hover:border-[#047857] text-[#047857] cursor-pointer"
                     >
                       <History className="h-3.5 w-3.5" />
                     </button>
@@ -930,28 +930,28 @@ export default function CounterStockPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenAction(inv, 'capacity')}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAFCE2]/80 border border-[#4CBB17]/20 hover:border-[#4CBB17] text-xs font-semibold text-[#113819] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5]/80 border border-[#047857]/20 hover:border-[#047857] text-xs font-semibold text-[#0F172A] cursor-pointer"
                           >
-                            <Boxes className="h-3.5 w-3.5 text-[#4CBB17]" />
+                            <Boxes className="h-3.5 w-3.5 text-[#047857]" />
                             <span>Limit: {tankLitres} L</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleOpenAction(inv, 'threshold')}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer"
                           >
                             <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                             <span>Alert: {formatVolume(threshold, servingMl)}</span>
                           </button>
                         </div>
-                        <span className="text-xs font-mono font-bold text-[#113819]">
+                        <span className="text-xs font-mono font-bold text-[#0F172A]">
                           {formatVolume(available, servingMl)} / {tankLitres} L
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#4CBB17]'
+                            isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#047857]'
                           }`}
                           style={{ width: `${fillRatio}%` }}
                         />
@@ -970,7 +970,7 @@ export default function CounterStockPage() {
                             setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
                           placeholder="Litres"
-                          className="w-24 h-9 rounded-xl bg-white/95 border border-[#E5E7EB] px-3 text-xs font-mono text-[#113819] focus:outline-none focus:border-[#4CBB17]"
+                          className="w-24 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                         />
                         <button
                           type="button"
@@ -983,7 +983,7 @@ export default function CounterStockPage() {
                               'STOCK_IN'
                             )
                           }
-                          className="h-9 px-3 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/20 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
+                          className="h-9 px-3 rounded-xl bg-[#ECFDF5] border border-[#047857]/20 hover:bg-[#047857] text-xs font-bold text-[#047857] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
                         >
                           + Fill
                         </button>
@@ -1001,7 +1001,7 @@ export default function CounterStockPage() {
                         type="button"
                         disabled={submitting || topUpServings === 0}
                         onClick={() => submitRefill(pid, product.name, topUpServings, 'STOCK_IN')}
-                        className="ml-auto h-9 px-4 rounded-xl bg-[#4CBB17] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="ml-auto h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <PackagePlus className="h-3.5 w-3.5" />
                         <span>Fill Tank</span>
@@ -1014,7 +1014,7 @@ export default function CounterStockPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenAction(inv, 'threshold')}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#113819] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer"
                       >
                         <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                         <span>Alert: {threshold} pcs</span>
@@ -1025,31 +1025,31 @@ export default function CounterStockPage() {
                             className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${
                               available < 5
                                 ? 'bg-red-50 text-[#EF4444] border-red-200'
-                                : 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/35'
+                                : 'bg-[#ECFDF5] text-[#047857] border-[#047857]/35'
                             }`}
                           >
                             Available: {available} pcs
                           </span>
                         )}
-                        <span className="text-xs font-mono font-bold text-[#113819]">
+                        <span className="text-xs font-mono font-bold text-[#0F172A]">
                           Sold: {inv.soldStock || 0} pcs
                         </span>
                       </div>
                     </div>
 
                     {hasRecipe ? (
-                      <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 px-3 py-2 text-[11px] text-[#113819] flex flex-wrap gap-x-3 gap-y-1">
+                      <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 px-3 py-2 text-[11px] text-[#0F172A] flex flex-wrap gap-x-3 gap-y-1">
                         {recipeInfo.recipe.ingredients.map((line) => (
                           <span key={line.ingredientId} className="font-medium">
                             {line.ingredientName}:{' '}
-                            <strong className="font-mono text-[#4CBB17]">
+                            <strong className="font-mono text-[#047857]">
                               {line.quantityPerUnit} {line.unit}
                             </strong>
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#6B7280]">
+                      <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 py-2 text-[11px] text-[#475569]">
                         Stock is calculated automatically from recipe ingredients. Set a recipe in <strong>Counter Billing → Set Recipes</strong>.
                       </div>
                     )}
@@ -1063,19 +1063,19 @@ export default function CounterStockPage() {
 
       {/* Action Modal (Wasted / Spoiled / Fix Amount / Low Alert) */}
       {actionModal && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
               <div>
-                <h3 className="text-sm font-extrabold text-[#113819]">
+                <h3 className="text-sm font-extrabold text-[#0F172A]">
                   {ACTION_COPY[actionModal.mode].title}
                 </h3>
-                <p className="text-xs text-[#6B7280]">{actionModal.inv.productId.name}</p>
+                <p className="text-xs text-[#475569]">{actionModal.inv.productId.name}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActionModal(null)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-gray-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#475569] hover:bg-gray-100 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1083,7 +1083,7 @@ export default function CounterStockPage() {
 
             <form onSubmit={handleSubmitAction} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   {actionModal.isSodaTank
                     ? ACTION_COPY[actionModal.mode].label
                     : actionModal.mode === 'damaged' || actionModal.mode === 'expired'
@@ -1124,12 +1124,12 @@ export default function CounterStockPage() {
                   value={modalLitres}
                   onChange={(e) => setModalLitres(e.target.value)}
                   placeholder={actionModal.isSodaTank ? ACTION_COPY[actionModal.mode].placeholder : 'e.g. 10'}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm font-mono focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm font-mono focus:outline-none focus:border-[#047857]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#113819] mb-1">
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                   Short Note (optional)
                 </label>
                 <input
@@ -1137,22 +1137,22 @@ export default function CounterStockPage() {
                   value={modalReason}
                   onChange={(e) => setModalReason(e.target.value)}
                   placeholder={ACTION_COPY[actionModal.mode].defaultReason}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4CBB17]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2 text-sm focus:outline-none focus:border-[#047857]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setActionModal(null)}
-                  className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold cursor-pointer disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : ACTION_COPY[actionModal.mode].confirmLabel}
                 </button>
@@ -1164,19 +1164,19 @@ export default function CounterStockPage() {
 
       {/* Soda History Modal */}
       {historyTarget && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
               <div>
-                <h3 className="text-sm font-extrabold text-[#113819]">
+                <h3 className="text-sm font-extrabold text-[#0F172A]">
                   Soda History — {historyTarget.name}
                 </h3>
-                <p className="text-xs text-[#6B7280]">Latest refills and tank updates</p>
+                <p className="text-xs text-[#475569]">Latest refills and tank updates</p>
               </div>
               <button
                 type="button"
                 onClick={() => setHistoryTarget(null)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-gray-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#475569] hover:bg-gray-100 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1184,23 +1184,23 @@ export default function CounterStockPage() {
 
             <div className="p-5 max-h-[65vh] overflow-y-auto space-y-2.5">
               {historyLoading ? (
-                <p className="text-xs text-[#6B7280]">Loading history...</p>
+                <p className="text-xs text-[#475569]">Loading history...</p>
               ) : historyItems.length === 0 ? (
-                <p className="text-xs text-[#6B7280]">No stock movements recorded yet.</p>
+                <p className="text-xs text-[#475569]">No stock movements recorded yet.</p>
               ) : (
                 historyItems.slice(0, 25).map((entry, idx) => (
                   <div
                     key={entry._id || idx}
-                    className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3.5 py-2.5 flex items-center justify-between text-xs gap-3"
+                    className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3.5 py-2.5 flex items-center justify-between text-xs gap-3"
                   >
                     <div>
-                      <p className="font-bold text-[#113819]">
+                      <p className="font-bold text-[#0F172A]">
                         {entry.type} ({entry.quantityChange >= 0 ? '+' : '-'}
                         {formatVolume(Math.abs(entry.quantityChange || 0))})
                       </p>
-                      <p className="text-[#6B7280]">{entry.reason || 'Tank adjustment'}</p>
+                      <p className="text-[#475569]">{entry.reason || 'Tank adjustment'}</p>
                     </div>
-                    <span className="font-mono font-bold text-[#4CBB17] shrink-0">
+                    <span className="font-mono font-bold text-[#047857] shrink-0">
                       {formatVolume(entry.newAvailable)}
                     </span>
                   </div>

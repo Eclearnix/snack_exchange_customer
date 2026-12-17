@@ -39,14 +39,14 @@ export default function ProductCard({
     <div
       className={`rounded-2xl bg-white border p-2.5 shadow-sm flex items-center gap-3 transition-all ${
         qty > 0
-          ? 'border-[#4CBB17] ring-1 ring-[#4CBB17]/20'
+          ? 'border-[#047857] ring-1 ring-[#047857]/20'
           : isOutOfStock
-          ? 'border-[#E5E7EB] opacity-75'
-          : 'border-[#E5E7EB] hover:border-[#4CBB17]/50'
+          ? 'border-[#E2E8F0] opacity-75'
+          : 'border-[#E2E8F0] hover:border-[#047857]/50'
       }`}
     >
       {/* Left: Square Product Image */}
-      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E5E7EB] shrink-0">
+      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E2E8F0] shrink-0">
         <ProductImage
           src={product.image}
           alt={product.name}
@@ -57,16 +57,16 @@ export default function ProductCard({
       {/* Right: Name, Cost & Stock, + / - Stepper */}
       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
         <div>
-          <h3 className="text-xs font-extrabold text-[#113819] leading-snug line-clamp-2">
+          <h3 className="text-xs font-extrabold text-[#0F172A] leading-snug line-clamp-2">
             {product.name}
           </h3>
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-            <span className="text-sm font-mono font-extrabold text-[#4CBB17]">
+            <span className="text-sm font-mono font-extrabold text-[#047857]">
               {formatINR(effectivePrice)}
             </span>
             <span
               className={`text-[10px] font-mono truncate ${
-                isOutOfStock ? 'text-[#EF4444]' : 'text-[#6B7280]'
+                isOutOfStock ? 'text-[#EF4444]' : 'text-[#475569]'
               }`}
             >
               {isPlanetSoda ? `Avail: ${availableStock}` : `${availableStock} pcs`}
@@ -75,24 +75,24 @@ export default function ProductCard({
         </div>
 
         <div className="flex items-center justify-between gap-1.5">
-          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFC]">
+          <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFC]">
             <button
               type="button"
               disabled={qty <= 0}
               onClick={() => onChangeQty?.(pid, Math.max(0, qty - 1))}
-              className="p-1 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#475569] hover:text-[#0F172A] disabled:opacity-40 cursor-pointer"
               aria-label={`Decrease ${product.name}`}
             >
               <Minus className="h-3 w-3" />
             </button>
-            <span className="px-2 text-xs font-mono font-extrabold text-[#113819] min-w-[1.4rem] text-center">
+            <span className="px-2 text-xs font-mono font-extrabold text-[#0F172A] min-w-[1.4rem] text-center">
               {qty}
             </span>
             <button
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="p-1 text-[#4CBB17] hover:text-[#4CBB17] disabled:opacity-40 cursor-pointer"
+              className="p-1 text-[#047857] hover:text-[#047857] disabled:opacity-40 cursor-pointer"
               aria-label={`Increase ${product.name}`}
             >
               <Plus className="h-3 w-3" />
@@ -100,7 +100,7 @@ export default function ProductCard({
           </div>
 
           {qty > 0 ? (
-            <span className="text-[11px] font-bold text-[#113819] font-mono tabular-nums">
+            <span className="text-[11px] font-bold text-[#0F172A] font-mono tabular-nums">
               {formatINR(qty * Number(effectivePrice || 0))}
             </span>
           ) : !isPlanetSoda && !hasRecipe ? (
@@ -131,8 +131,8 @@ export default function ProductCard({
                 onClick={() => onChangeSodaVariant?.(pid, opt.key)}
                 className={`py-1 px-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer truncate ${
                   sodaVariant === opt.key
-                    ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                    : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:border-[#047857]/40'
                 }`}
               >
                 {opt.label}

@@ -437,20 +437,20 @@ export default function ManageProductsPage() {
         title="Manage Products"
         description="Shop Owner controls access to this module."
       >
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-10 text-center max-w-lg mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center mx-auto mb-3">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center max-w-lg mx-auto shadow-sm">
+          <div className="h-12 w-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center mx-auto mb-3">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-extrabold text-[#113819]">
+          <h2 className="text-lg font-extrabold text-[#0F172A]">
             Drink Management Is Turned OFF
           </h2>
-          <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
+          <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
             Ask the Main Shop Owner to enable <strong>Counter Drinks: ON</strong> in the Shop Owner
             portal if you need to add, edit, or hide drinks here.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold"
+            className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold"
           >
             Back to Counter Billing
           </Link>
@@ -470,7 +470,7 @@ export default function ManageProductsPage() {
       <div
         key={product._id}
         className={`relative overflow-hidden rounded-2xl bg-white border p-5 shadow-sm flex flex-col justify-between transition-all ${
-          isActive ? 'border-[#E5E7EB]' : 'border-gray-200 opacity-85'
+          isActive ? 'border-[#E2E8F0]' : 'border-gray-200 opacity-85'
         }`}
       >
         <ProductCardBackground src={product.image} alt={product.name} />
@@ -479,10 +479,10 @@ export default function ManageProductsPage() {
             <div className="flex items-center gap-3 min-w-0">
               <ProductImage src={product.image} alt={product.name} className="h-12 w-12" />
               <div className="min-w-0">
-                <h3 className="text-base font-bold text-[#113819] truncate">
+                <h3 className="text-base font-bold text-[#0F172A] truncate">
                   {product.name}
                 </h3>
-                <p className="text-xs text-[#6B7280] truncate">{product.category}</p>
+                <p className="text-xs text-[#475569] truncate">{product.category}</p>
               </div>
             </div>
 
@@ -490,30 +490,30 @@ export default function ManageProductsPage() {
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border shrink-0 ${
                 isActive
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-gray-100 text-[#6B7280] border-gray-200'
+                  : 'bg-gray-100 text-[#475569] border-gray-200'
               }`}
             >
               {isActive ? 'Active' : 'Hidden'}
             </span>
           </div>
 
-          <p className="mt-3 text-xs text-[#6B7280] line-clamp-2 leading-relaxed">
+          <p className="mt-3 text-xs text-[#475569] line-clamp-2 leading-relaxed">
             {product.description}
           </p>
 
-          <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E5E7EB] p-3.5 flex items-center justify-between text-xs">
+          <div className="mt-4 rounded-xl bg-white/85 backdrop-blur-[1px] border border-[#E2E8F0] p-3.5 flex items-center justify-between text-xs">
             <div>
-              <span className="text-[#6B7280] font-semibold">Price: </span>
-              <span className="font-mono font-extrabold text-[#113819]">
+              <span className="text-[#475569] font-semibold">Price: </span>
+              <span className="font-mono font-extrabold text-[#0F172A]">
                 {formatINR(product.currentPrice)}
               </span>
-              <span className="block text-[10px] text-[#6B7280]">
+              <span className="block text-[10px] text-[#475569]">
                 {isPlanetSoda ? 'Range ₹25 – ₹35' : 'Fixed POS Price'}
               </span>
             </div>
             <div className="text-right">
-              <span className="text-[#6B7280]">Stock Left</span>
-              <span className="block font-mono font-bold text-[#113819]">
+              <span className="text-[#475569]">Stock Left</span>
+              <span className="block font-mono font-bold text-[#0F172A]">
                 {isPlanetSoda
                   ? `${availableCups} servings (${((availableCups * 250) / 1000).toFixed(2)} L)`
                   : `${availableCups} pcs`}
@@ -522,14 +522,14 @@ export default function ManageProductsPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-4 pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
+        <div className="relative z-10 mt-4 pt-3 border-t border-[#E2E8F0] flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setEditingProduct(product);
               setModalOpen(true);
             }}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#4CBB17] text-[#4CBB17] hover:text-[#113819] text-xs font-bold transition-colors cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white text-xs font-bold transition-colors cursor-pointer"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>Edit Drink</span>
@@ -570,7 +570,7 @@ export default function ManageProductsPage() {
         <div className="hidden lg:flex flex-wrap items-center gap-2">
           <Link
             to="/customer/manage-stock"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAFCE2] border border-[#4CBB17]/25 hover:bg-[#4CBB17] text-xs font-bold text-[#4CBB17] hover:text-[#113819] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] border border-[#047857]/25 hover:bg-[#047857] text-xs font-bold text-[#047857] hover:text-white transition-colors"
           >
             <Boxes className="h-3.5 w-3.5" />
             <span>Product Stock &amp; Refill</span>
@@ -581,7 +581,7 @@ export default function ManageProductsPage() {
               setEditingProduct(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] text-[#113819] text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Drink</span>
@@ -592,9 +592,9 @@ export default function ManageProductsPage() {
               loadProducts({ silent: true });
               loadIngredients();
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] text-xs font-bold text-[#113819] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#047857] text-xs font-bold text-[#0F172A] cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#4CBB17]" />
+            <RefreshCw className="h-3.5 w-3.5 text-[#047857]" />
             <span>Refresh</span>
           </button>
         </div>
@@ -604,7 +604,7 @@ export default function ManageProductsPage() {
       <div className="lg:hidden space-y-4">
         {mobileFeature === 'inventory' ? (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm flex items-center justify-between gap-2">
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setMobileFeature(null)}
@@ -613,16 +613,16 @@ export default function ManageProductsPage() {
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
               </button>
-              <span className="text-sm font-extrabold text-[#113819]">
+              <span className="text-sm font-extrabold text-[#0F172A]">
                 Inventory ({ingredients.length})
               </span>
             </div>
 
             <form
               onSubmit={handleCreateIngredient}
-              className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-3"
+              className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-3"
             >
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                 Add Kitchen Ingredient (Synced)
               </p>
               <input
@@ -631,13 +631,13 @@ export default function ManageProductsPage() {
                 value={ingName}
                 onChange={(e) => setIngName(e.target.value)}
                 placeholder="Ingredient name (e.g. Chicken, Cheese)"
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
               <div className="grid grid-cols-3 gap-2">
                 <select
                   value={ingUnit}
                   onChange={(e) => setIngUnit(e.target.value)}
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-semibold text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 >
                   {['g', 'ml', 'l', 'pcs'].map((u) => (
                     <option key={u} value={u}>
@@ -653,7 +653,7 @@ export default function ManageProductsPage() {
                   value={ingStock}
                   onChange={(e) => setIngStock(e.target.value)}
                   placeholder="Stock"
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
                 <input
                   type="number"
@@ -662,20 +662,20 @@ export default function ManageProductsPage() {
                   value={ingThreshold}
                   onChange={(e) => setIngThreshold(e.target.value)}
                   placeholder="Alert"
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={ingBusy === 'create'}
-                className="w-full h-9 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="w-full h-9 rounded-xl bg-[#047857] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
               >
                 {ingBusy === 'create' ? 'Adding...' : '+ Add Ingredient to Inventory'}
               </button>
             </form>
 
             {ingredients.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-[#E5E7EB] p-8 text-center text-xs text-[#6B7280]">
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center text-xs text-[#475569]">
                 No ingredients in inventory yet. Add your first ingredient above.
               </div>
             ) : (
@@ -685,12 +685,12 @@ export default function ManageProductsPage() {
                   return (
                     <div
                       key={ing._id}
-                      className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-2.5"
+                      className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-sm font-extrabold text-[#113819]">{ing.name}</p>
-                          <p className="text-xs font-mono font-bold text-[#4CBB17]">
+                          <p className="text-sm font-extrabold text-[#0F172A]">{ing.name}</p>
+                          <p className="text-xs font-mono font-bold text-[#047857]">
                             {Number(ing.currentStock || 0)} {ing.unit}
                           </p>
                         </div>
@@ -714,13 +714,13 @@ export default function ManageProductsPage() {
                           onChange={(e) =>
                             setRestockDrafts((prev) => ({ ...prev, [ing._id]: e.target.value }))
                           }
-                          className="flex-1 h-8 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2.5 text-xs font-mono"
+                          className="flex-1 h-8 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2.5 text-xs font-mono"
                         />
                         <button
                           type="button"
                           disabled={ingBusy === `restock:${ing._id}`}
                           onClick={() => handleRestockIngredient(ing)}
-                          className="h-8 px-3 rounded-lg bg-[#113819] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                          className="h-8 px-3 rounded-lg bg-[#0F172A] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           + Add
                         </button>
@@ -741,7 +741,7 @@ export default function ManageProductsPage() {
           </div>
         ) : mobileFeature === 'recipes' ? (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -751,7 +751,7 @@ export default function ManageProductsPage() {
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
                 </button>
-                <span className="text-sm font-extrabold text-[#113819]">Set Recipes</span>
+                <span className="text-sm font-extrabold text-[#0F172A]">Set Recipes</span>
               </div>
 
               <div className="relative">
@@ -761,7 +761,7 @@ export default function ManageProductsPage() {
                   value={recipeSearch}
                   onChange={(e) => setRecipeSearch(e.target.value)}
                   placeholder="Search product to set recipe or frozen stock..."
-                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-8 pr-3 text-xs text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                  className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
                 />
               </div>
 
@@ -773,8 +773,8 @@ export default function ManageProductsPage() {
                     onClick={() => setRecipeCategory(cat)}
                     className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer ${
                       recipeCategory === cat
-                        ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                        : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                        ? 'bg-[#047857] text-white border-[#047857]'
+                        : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                     }`}
                   >
                     {cat}
@@ -794,24 +794,24 @@ export default function ManageProductsPage() {
                 return (
                   <div
                     key={rp.productId}
-                    className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm space-y-2.5"
+                    className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-[#113819]">{rp.name}</p>
-                        <p className="text-[11px] text-[#6B7280]">{rp.category}</p>
+                        <p className="text-sm font-extrabold text-[#0F172A]">{rp.name}</p>
+                        <p className="text-[11px] text-[#475569]">{rp.category}</p>
                       </div>
                       {rp.hasRecipe && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#EAFCE2] text-[#113819] border-[#4CBB17]/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#ECFDF5] text-[#0F172A] border-[#047857]/30">
                           {isFrozen ? `Frozen: ${rp.maxMakeableUnits} pcs` : `Makeable: ${rp.maxMakeableUnits}`}
                         </span>
                       )}
                     </div>
                     <div className="text-xs space-y-1">
                       {!rp.recipe?.ingredients?.length ? (
-                        <p className="text-[11px] text-[#6B7280]">No recipe / frozen stock set yet.</p>
+                        <p className="text-[11px] text-[#475569]">No recipe / frozen stock set yet.</p>
                       ) : isFrozen ? (
-                        <p className="text-[11px] font-semibold text-[#113819] flex items-center gap-1">
+                        <p className="text-[11px] font-semibold text-[#0F172A] flex items-center gap-1">
                           <Snowflake className="h-3.5 w-3.5 text-sky-500" />
                           <span>Frozen Product • Deducts 1 pcs from Inventory per sale</span>
                         </p>
@@ -826,7 +826,7 @@ export default function ManageProductsPage() {
                                 </span>
                               )}
                             </span>
-                            <span className="font-mono font-bold text-[#4CBB17] shrink-0">
+                            <span className="font-mono font-bold text-[#047857] shrink-0">
                               {line.quantityPerUnit} {line.unit}
                             </span>
                           </div>
@@ -836,7 +836,7 @@ export default function ManageProductsPage() {
                     <button
                       type="button"
                       onClick={() => openRecipeEditor(rp)}
-                      className="w-full h-8 rounded-xl bg-[#113819] hover:bg-[#4CBB17] text-white text-xs font-bold cursor-pointer"
+                      className="w-full h-8 rounded-xl bg-[#0F172A] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer"
                     >
                       {rp.hasRecipe ? 'Edit Recipe / Frozen Stock' : '+ Set Recipe / Frozen Stock'}
                     </button>
@@ -852,17 +852,17 @@ export default function ManageProductsPage() {
               <button
                 type="button"
                 onClick={() => setMobileFeature('inventory')}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
+                className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-9 w-9 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center">
                     <Layers className="h-4 w-4" />
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#4CBB17]" />
+                  <ChevronRight className="h-4 w-4 text-[#047857]" />
                 </div>
                 <div className="mt-2">
-                  <p className="text-sm font-extrabold text-[#113819]">Inventory</p>
-                  <p className="text-[11px] text-[#6B7280] mt-0.5">
+                  <p className="text-sm font-extrabold text-[#0F172A]">Inventory</p>
+                  <p className="text-[11px] text-[#475569] mt-0.5">
                     {ingredients.length} synced ingredients
                   </p>
                 </div>
@@ -871,26 +871,26 @@ export default function ManageProductsPage() {
               <button
                 type="button"
                 onClick={() => setMobileFeature('recipes')}
-                className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
+                className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm flex flex-col justify-between min-h-[104px] cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-9 w-9 rounded-xl bg-[#EAFCE2] text-[#4CBB17] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center">
                     <ChefHat className="h-4 w-4" />
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#4CBB17]" />
+                  <ChevronRight className="h-4 w-4 text-[#047857]" />
                 </div>
                 <div className="mt-2">
-                  <p className="text-sm font-extrabold text-[#113819]">Set Recipes</p>
-                  <p className="text-[11px] text-[#6B7280] mt-0.5">
+                  <p className="text-sm font-extrabold text-[#0F172A]">Set Recipes</p>
+                  <p className="text-[11px] text-[#475569] mt-0.5">
                     Ingredients or Frozen stock
                   </p>
                 </div>
               </button>
             </div>
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-[#113819]">Select Category</h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <h2 className="text-base font-extrabold text-[#0F172A]">Select Category</h2>
+                <p className="text-xs text-[#475569] mt-0.5">
                   Tap a category to manage Veg &amp; Non-Veg products.
                 </p>
               </div>
@@ -900,7 +900,7 @@ export default function ManageProductsPage() {
                   setEditingProduct(null);
                   setModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold shadow-sm shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#047857] text-white text-xs font-extrabold shadow-sm shrink-0 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -912,7 +912,7 @@ export default function ManageProductsPage() {
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="h-24 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+                    className="h-24 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
                   />
                 ))}
               </div>
@@ -946,15 +946,15 @@ export default function ManageProductsPage() {
                             setMobileStep('products');
                           }
                         }}
-                        className="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-extrabold text-[#113819] leading-snug">
+                          <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
                             {category}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0 mt-0.5" />
+                          <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                         </div>
-                        <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#EAFCE2] text-[#113819] text-[11px] font-bold">
+                        <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
                           {count} {count === 1 ? 'item' : 'items'}
                         </span>
                       </button>
@@ -969,7 +969,7 @@ export default function ManageProductsPage() {
             const nonVegCount = filteredProducts.filter((p) => isNonVegProduct(p)).length;
             return (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex items-center justify-between gap-2">
+                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setMobileStep('categories')}
@@ -978,14 +978,14 @@ export default function ManageProductsPage() {
                     <ArrowLeft className="h-4 w-4" />
                     <span>Categories</span>
                   </button>
-                  <span className="text-sm font-extrabold text-[#113819] truncate">
+                  <span className="text-sm font-extrabold text-[#0F172A] truncate">
                     {selectedCategory}
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
-                  <h2 className="text-base font-extrabold text-[#113819]">Select Type</h2>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm">
+                  <h2 className="text-base font-extrabold text-[#0F172A]">Select Type</h2>
+                  <p className="text-xs text-[#475569] mt-0.5">
                     Choose Veg or Non-Veg in {selectedCategory}.
                   </p>
                 </div>
@@ -1006,7 +1006,7 @@ export default function ManageProductsPage() {
                       <ChevronRight className="h-4 w-4 text-[#16A34A]" />
                     </div>
                     <div>
-                      <p className="text-base font-extrabold text-[#113819]">Veg</p>
+                      <p className="text-base font-extrabold text-[#0F172A]">Veg</p>
                       <p className="text-xs font-bold text-[#16A34A] mt-0.5">
                         {vegCount} {vegCount === 1 ? 'item' : 'items'}
                       </p>
@@ -1028,7 +1028,7 @@ export default function ManageProductsPage() {
                       <ChevronRight className="h-4 w-4 text-red-600" />
                     </div>
                     <div>
-                      <p className="text-base font-extrabold text-[#113819]">Non-Veg</p>
+                      <p className="text-base font-extrabold text-[#0F172A]">Non-Veg</p>
                       <p className="text-xs font-bold text-red-600 mt-0.5">
                         {nonVegCount} {nonVegCount === 1 ? 'item' : 'items'}
                       </p>
@@ -1044,7 +1044,7 @@ export default function ManageProductsPage() {
             const nonVegProducts = filteredProducts.filter((p) => isNonVegProduct(p));
             return (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-white border border-[#E5E7EB] p-3.5 shadow-sm space-y-3">
+                <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
@@ -1057,7 +1057,7 @@ export default function ManageProductsPage() {
                       <ArrowLeft className="h-4 w-4" />
                       <span>Categories</span>
                     </button>
-                    <span className="text-sm font-extrabold text-[#113819] truncate">
+                    <span className="text-sm font-extrabold text-[#0F172A] truncate">
                       {selectedCategory}
                     </span>
                     <button
@@ -1066,7 +1066,7 @@ export default function ManageProductsPage() {
                         setEditingProduct(null);
                         setModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#4CBB17] text-[#113819] text-xs font-extrabold cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-extrabold cursor-pointer shrink-0"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add</span>
@@ -1080,7 +1080,7 @@ export default function ManageProductsPage() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder={`Search in ${selectedCategory}...`}
-                      className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+                      className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
                     />
                   </div>
 
@@ -1092,8 +1092,8 @@ export default function ManageProductsPage() {
                         onClick={() => setMrpSubcategory('all')}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                           mrpSubcategory === 'all'
-                            ? 'bg-[#113819] text-white border-[#113819]'
-                            : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                         }`}
                       >
                         All
@@ -1105,8 +1105,8 @@ export default function ManageProductsPage() {
                           onClick={() => setMrpSubcategory(sub.key)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                             mrpSubcategory === sub.key
-                              ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17]'
-                              : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                              ? 'bg-[#047857] text-white border-[#047857]'
+                              : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                           }`}
                         >
                           {sub.label}
@@ -1122,8 +1122,8 @@ export default function ManageProductsPage() {
                       onClick={() => setMobileDietFilter('all')}
                       className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         mobileDietFilter === 'all'
-                          ? 'bg-[#113819] text-white border-[#113819]'
-                          : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                       }`}
                     >
                       All ({filteredProducts.length})
@@ -1133,8 +1133,8 @@ export default function ManageProductsPage() {
                       onClick={() => setMobileDietFilter('veg')}
                       className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         mobileDietFilter === 'veg'
-                          ? 'bg-[#4CBB17] text-white border-[#4CBB17]'
-                          : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          ? 'bg-[#047857] text-white border-[#047857]'
+                          : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                       }`}
                     >
                       <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1148,7 +1148,7 @@ export default function ManageProductsPage() {
                       className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         mobileDietFilter === 'non_veg'
                           ? 'bg-red-600 text-white border-red-600'
-                          : 'bg-[#FAFAFC] text-[#113819] border-[#E5E7EB]'
+                          : 'bg-[#FAFAFC] text-[#0F172A] border-[#E2E8F0]'
                       }`}
                     >
                       <span className="h-2.5 w-2.5 rounded-sm border border-current flex items-center justify-center bg-white">
@@ -1160,8 +1160,8 @@ export default function ManageProductsPage() {
                 </div>
 
                 {filteredProducts.length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-[#E5E7EB] p-8 text-center">
-                    <p className="text-sm font-bold text-[#113819]">No matching products</p>
+                  <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center">
+                    <p className="text-sm font-bold text-[#0F172A]">No matching products</p>
                   </div>
                 ) : (
                   <div className="space-y-5">
@@ -1171,12 +1171,12 @@ export default function ManageProductsPage() {
                           <span className="h-3.5 w-3.5 rounded-sm border border-[#16A34A] flex items-center justify-center bg-white">
                             <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
                           </span>
-                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                             Veg ({vegProducts.length})
                           </h3>
                         </div>
                         {vegProducts.length === 0 ? (
-                          <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                          <p className="text-xs text-[#475569] bg-white border border-[#E2E8F0] rounded-xl p-4">
                             No Veg items in this category.
                           </p>
                         ) : (
@@ -1193,12 +1193,12 @@ export default function ManageProductsPage() {
                           <span className="h-3.5 w-3.5 rounded-sm border border-red-600 flex items-center justify-center bg-white">
                             <span className="h-2 w-2 rounded-full bg-red-600" />
                           </span>
-                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#113819]">
+                          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                             Non-Veg ({nonVegProducts.length})
                           </h3>
                         </div>
                         {nonVegProducts.length === 0 ? (
-                          <p className="text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl p-4">
+                          <p className="text-xs text-[#475569] bg-white border border-[#E2E8F0] rounded-xl p-4">
                             No Non-Veg items in this category.
                           </p>
                         ) : (
@@ -1218,7 +1218,7 @@ export default function ManageProductsPage() {
 
       {/* Desktop View (>= lg) */}
       <div className="hidden lg:block">
-      <div className="mb-6 rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
+      <div className="mb-6 rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -1226,7 +1226,7 @@ export default function ManageProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search product name, SKU, or category..."
-            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] pl-9 pr-3 text-xs text-[#113819] focus:outline-none focus:border-[#4CBB17] focus:bg-white"
+            className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-xs text-[#0F172A] focus:outline-none focus:border-[#047857] focus:bg-white"
           />
         </div>
 
@@ -1242,8 +1242,8 @@ export default function ManageProductsPage() {
               onClick={() => setStatusFilter(st.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
                 statusFilter === st.key
-                  ? 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/30'
-                  : 'bg-[#FAFAFC] text-[#6B7280] border-[#E5E7EB] hover:text-[#113819]'
+                  ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]/30'
+                  : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
               }`}
             >
               {st.label}
@@ -1264,8 +1264,8 @@ export default function ManageProductsPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-[#4CBB17] text-[#113819] border-[#4CBB17] shadow-sm'
-                    : 'bg-white text-[#113819] border-[#E5E7EB] hover:border-[#4CBB17]/40'
+                    ? 'bg-[#047857] text-white border-[#047857] shadow-sm'
+                    : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#047857]/40'
                 }`}
               >
                 {cat} ({count})
@@ -1280,14 +1280,14 @@ export default function ManageProductsPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-52 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+              className="h-52 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
             />
           ))}
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E5E7EB] p-12 text-center">
-          <p className="text-sm font-bold text-[#113819]">No matching drinks</p>
-          <p className="text-xs text-[#6B7280] mt-1">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-12 text-center">
+          <p className="text-sm font-bold text-[#0F172A]">No matching drinks</p>
+          <p className="text-xs text-[#475569] mt-1">
             Adjust your filter or add a new drink.
           </p>
         </div>
@@ -1309,19 +1309,19 @@ export default function ManageProductsPage() {
 
       {/* Set Recipes Modal: 1. Set Ingredients OR 2. Frozen Product */}
       {recipeModal && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
               <div>
-                <h3 className="text-sm font-extrabold text-[#113819]">{recipeModal.product.name}</h3>
-                <p className="text-[11px] text-[#6B7280]">
+                <h3 className="text-sm font-extrabold text-[#0F172A]">{recipeModal.product.name}</h3>
+                <p className="text-[11px] text-[#475569]">
                   Choose Set Ingredients or Frozen Product direct stock.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRecipeModal(null)}
-                className="h-8 w-8 rounded-lg hover:bg-gray-200/70 flex items-center justify-center text-[#6B7280] cursor-pointer"
+                className="h-8 w-8 rounded-lg hover:bg-gray-200/70 flex items-center justify-center text-[#475569] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1329,14 +1329,14 @@ export default function ManageProductsPage() {
 
             <form onSubmit={handleSaveRecipeModal} className="p-5 space-y-4">
               {/* 2 Type Switcher */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB]">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setRecipeModal((prev) => (prev ? { ...prev, mode: 'ingredients' } : null))}
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     recipeModal.mode === 'ingredients'
-                      ? 'bg-[#4CBB17] text-white shadow-sm'
-                      : 'text-[#6B7280] hover:text-[#113819]'
+                      ? 'bg-[#047857] text-white shadow-sm'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   <ChefHat className="h-3.5 w-3.5" />
@@ -1347,8 +1347,8 @@ export default function ManageProductsPage() {
                   onClick={() => setRecipeModal((prev) => (prev ? { ...prev, mode: 'frozen' } : null))}
                   className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     recipeModal.mode === 'frozen'
-                      ? 'bg-[#113819] text-white shadow-sm'
-                      : 'text-[#6B7280] hover:text-[#113819]'
+                      ? 'bg-[#0F172A] text-white shadow-sm'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   <Snowflake className="h-3.5 w-3.5" />
@@ -1357,14 +1357,14 @@ export default function ManageProductsPage() {
               </div>
 
               {recipeModal.mode === 'frozen' ? (
-                <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-4 space-y-3">
-                  <p className="text-xs text-[#113819] leading-relaxed">
+                <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 p-4 space-y-3">
+                  <p className="text-xs text-[#0F172A] leading-relaxed">
                     Enter the stock count for <strong>{recipeModal.product.name}</strong>. It will be
                     added directly to your synced <strong>Inventory</strong> and reduced automatically
                     each time the product is billed.
                   </p>
                   <div>
-                    <label className="block text-xs font-bold text-[#113819] mb-1">
+                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
                       Stock Count to Store in Inventory (pcs)
                     </label>
                     <input
@@ -1379,7 +1379,7 @@ export default function ManageProductsPage() {
                         )
                       }
                       placeholder="e.g. 25"
-                      className="w-full h-10 rounded-xl bg-white border border-[#E5E7EB] px-3 text-sm font-mono font-bold text-[#113819] focus:border-[#4CBB17] focus:outline-none"
+                      className="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] px-3 text-sm font-mono font-bold text-[#0F172A] focus:border-[#047857] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1416,7 +1416,7 @@ export default function ManageProductsPage() {
                                   : null
                               );
                             }}
-                            className="col-span-5 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-semibold text-[#113819]"
+                            className="col-span-5 h-9 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-semibold text-[#0F172A]"
                           >
                             {ingredients.map((ing) => (
                               <option key={ing._id} value={ing._id}>
@@ -1443,9 +1443,9 @@ export default function ManageProductsPage() {
                                   : null
                               )
                             }
-                            className="col-span-2 h-9 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] px-2 text-xs font-mono"
+                            className="col-span-2 h-9 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-mono"
                           />
-                          <span className="col-span-2 text-xs font-bold text-[#6B7280] text-center">
+                          <span className="col-span-2 text-xs font-bold text-[#475569] text-center">
                             {line.unit}
                           </span>
                           <button
@@ -1465,7 +1465,7 @@ export default function ManageProductsPage() {
                             className={`col-span-2 h-9 rounded-lg border text-[10px] font-bold cursor-pointer ${
                               line.isOptional
                                 ? 'bg-amber-50 border-amber-300 text-amber-700'
-                                : 'bg-white border-[#E5E7EB] text-[#6B7280]'
+                                : 'bg-white border-[#E2E8F0] text-[#475569]'
                             }`}
                           >
                             {line.isOptional ? 'Opt ✓' : 'Optional'}
@@ -1508,7 +1508,7 @@ export default function ManageProductsPage() {
                           : null
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAFCE2] text-[#4CBB17] text-xs font-bold cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECFDF5] text-[#047857] text-xs font-bold cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Ingredient Row</span>
@@ -1516,18 +1516,18 @@ export default function ManageProductsPage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setRecipeModal(null)}
-                  className="px-4 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={recipeSaving}
-                  className="px-4 py-1.5 rounded-xl bg-[#4CBB17] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-xl bg-[#047857] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   {recipeSaving
                     ? 'Saving...'

@@ -17,7 +17,7 @@ import { cancelMyOrder, deleteAllMyOrders, deleteMyOrder, getMyOrders } from '..
 import { formatINR } from '../../utils/currency';
 
 const ORDER_BADGE = {
-  confirmed: 'bg-[#EAFCE2] text-[#4CBB17] border-[#4CBB17]/25',
+  confirmed: 'bg-[#ECFDF5] text-[#047857] border-[#047857]/25',
   ready_for_collection: 'bg-amber-50 text-amber-700 border-amber-200',
   completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   cancelled: 'bg-red-50 text-red-700 border-red-200',
@@ -173,9 +173,9 @@ export default function MyOrdersPage() {
             type="button"
             onClick={() => loadOrders()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] shadow-sm cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#4CBB17] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#047857] ${loading ? 'animate-spin' : ''}`} />
             Refresh Bills
           </button>
         </div>
@@ -186,20 +186,20 @@ export default function MyOrdersPage() {
           {[1, 2].map((s) => (
             <div
               key={s}
-              className="h-36 rounded-2xl bg-white border border-[#E5E7EB] animate-pulse"
+              className="h-36 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
             />
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-12 text-center shadow-sm">
-          <ShoppingBag className="h-10 w-10 text-[#4CBB17] mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-[#113819]">No bills generated yet</h2>
-          <p className="text-sm text-[#6B7280] mt-1">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center shadow-sm">
+          <ShoppingBag className="h-10 w-10 text-[#047857] mx-auto mb-3" />
+          <h2 className="text-lg font-bold text-[#0F172A]">No bills generated yet</h2>
+          <p className="text-sm text-[#475569] mt-1">
             Adjust beverage counts on the counter billing screen and click BUY NOW to generate your first bill.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#4CBB17]/20"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-xs font-bold text-white shadow-md shadow-[#047857]/20"
           >
             Open Counter Billing
           </Link>
@@ -214,12 +214,12 @@ export default function MyOrdersPage() {
             return (
               <div
                 key={order._id}
-                className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-sm"
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono font-bold text-sm text-[#113819]">
+                      <span className="font-mono font-bold text-sm text-[#0F172A]">
                         {order.billNumber}
                       </span>
                       <span
@@ -237,19 +237,19 @@ export default function MyOrdersPage() {
                         {ORDER_TEXT[order.orderStatus] || order.orderStatus}
                       </span>
                       {order.orderStatus !== 'cancelled' && (
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#EAFCE2] border border-[#4CBB17]/25 font-mono text-xs font-bold text-[#4CBB17]">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#047857]/25 font-mono text-xs font-bold text-[#047857]">
                           Token #{order.collectionCode}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#6B7280] mt-1">
+                    <p className="text-xs text-[#475569] mt-1">
                       Placed on {new Date(order.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <p className="text-xs text-[#6B7280]">Locked Bill Total</p>
-                    <p className="text-2xl font-extrabold font-mono text-[#113819]">
+                    <p className="text-xs text-[#475569]">Locked Bill Total</p>
+                    <p className="text-2xl font-extrabold font-mono text-[#0F172A]">
                       {formatINR(order.totalAmount)}
                     </p>
                   </div>
@@ -260,15 +260,15 @@ export default function MyOrdersPage() {
                   {(order.items || []).map((item, idx) => (
                     <div
                       key={item.productId || idx}
-                      className="rounded-xl bg-[#F4FCF5] border border-[#E5E7EB] px-3.5 py-2.5 flex items-center justify-between text-xs"
+                      className="rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] px-3.5 py-2.5 flex items-center justify-between text-xs"
                     >
                       <div>
-                        <p className="font-bold text-[#113819]">{item.productName}</p>
-                        <p className="text-[#6B7280] font-mono">
+                        <p className="font-bold text-[#0F172A]">{item.productName}</p>
+                        <p className="text-[#475569] font-mono">
                           {item.quantity} × {formatINR(item.unitPrice)}
                         </p>
                       </div>
-                      <p className="font-mono font-bold text-[#113819]">
+                      <p className="font-mono font-bold text-[#0F172A]">
                         {formatINR(item.lineTotal)}
                       </p>
                     </div>
@@ -276,11 +276,11 @@ export default function MyOrdersPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center justify-end gap-2.5 mt-4 pt-4 border-t border-[#E5E7EB]">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 mt-4 pt-4 border-t border-[#E2E8F0]">
                   <button
                     type="button"
                     onClick={() => setSelectedBill(order)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#E9DFFE] border border-[#4CBB17]/20 text-xs font-semibold text-[#4CBB17] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#E9DFFE] border border-[#047857]/20 text-xs font-semibold text-[#047857] cursor-pointer"
                   >
                     <Receipt className="h-3.5 w-3.5" />
                     View Bill / Receipt
@@ -321,32 +321,32 @@ export default function MyOrdersPage() {
       />
 
       {deleteDialog && (
-        <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
             <div className="p-6 space-y-4">
               <div className="flex items-start gap-3">
                 <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
                   <Trash2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#113819]">
+                  <h3 className="text-base font-extrabold text-[#0F172A]">
                     {deleteDialog.kind === 'all'
                       ? 'Delete All Bills?'
                       : `Delete Bill ${deleteDialog.order?.billNumber || ''}?`}
                   </h3>
-                  <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                     {deleteDialog.kind === 'all'
                       ? `This will permanently remove all ${orders.length} bills from Counter Billing History.`
                       : 'This will permanently remove this bill from Counter Billing History.'}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   disabled={Boolean(busyId) || deletingAll}
                   onClick={() => setDeleteDialog(null)}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs font-bold text-[#113819] hover:bg-gray-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-[#0F172A] hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -111,7 +111,7 @@ export default function CartPage() {
       actions={
         <Link
           to="/customer/dashboard"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] shadow-sm"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] shadow-sm"
         >
           Continue Shopping
         </Link>
@@ -142,15 +142,15 @@ export default function CartPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-12 text-center shadow-sm">
-          <ShoppingBag className="h-10 w-10 text-[#4CBB17] mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-[#113819]">Your cart is empty</h2>
-          <p className="text-sm text-[#6B7280] mt-1">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center shadow-sm">
+          <ShoppingBag className="h-10 w-10 text-[#047857] mx-auto mb-3" />
+          <h2 className="text-lg font-bold text-[#0F172A]">Your cart is empty</h2>
+          <p className="text-sm text-[#475569] mt-1">
             Add beverages from the live market catalogue to generate an order bill.
           </p>
           <Link
             to="/customer/dashboard"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 text-xs font-bold text-[#113819] shadow-md shadow-[#4CBB17]/20"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 text-xs font-bold text-white shadow-md shadow-[#047857]/20"
           >
             Browse Beverages
             <ArrowRight className="h-4 w-4" />
@@ -166,15 +166,15 @@ export default function CartPage() {
               return (
                 <div
                   key={item.productId}
-                  className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                  className="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
                 >
                   <div className="flex items-center gap-4">
                     <ProductImage src={item.image} alt={item.name} className="h-14 w-14" />
                     <div>
-                      <h3 className="font-bold text-[#113819]">{item.name}</h3>
-                      <p className="text-xs text-[#6B7280]">
+                      <h3 className="font-bold text-[#0F172A]">{item.name}</h3>
+                      <p className="text-xs text-[#475569]">
                         Unit Price:{' '}
-                        <span className="font-mono text-[#113819] font-bold">
+                        <span className="font-mono text-[#0F172A] font-bold">
                           {formatINR(effectivePrice)}
                         </span>
                       </p>
@@ -182,35 +182,35 @@ export default function CartPage() {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-4">
-                    <div className="inline-flex items-center rounded-lg bg-[#FAFAFC] border border-[#E5E7EB]">
+                    <div className="inline-flex items-center rounded-lg bg-[#FAFAFC] border border-[#E2E8F0]">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                        className="p-2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
+                        className="p-2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="px-3 text-sm font-mono font-bold text-[#113819]">
+                      <span className="px-3 text-sm font-mono font-bold text-[#0F172A]">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         disabled={item.quantity >= item.availableStock}
                         onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                        className="p-2 text-[#6B7280] hover:text-[#113819] disabled:opacity-40 cursor-pointer"
+                        className="p-2 text-[#475569] hover:text-[#0F172A] disabled:opacity-40 cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
-                    <p className="w-20 text-right font-mono font-extrabold text-[#113819]">
+                    <p className="w-20 text-right font-mono font-extrabold text-[#0F172A]">
                       {formatINR(lineTotal)}
                     </p>
 
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productId)}
-                      className="p-2 rounded-lg text-[#6B7280] hover:text-market-red hover:bg-red-50 cursor-pointer"
+                      className="p-2 rounded-lg text-[#475569] hover:text-market-red hover:bg-red-50 cursor-pointer"
                       title="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -224,35 +224,35 @@ export default function CartPage() {
           {/* Bill Summary & Confirmation */}
           <form
             onSubmit={handleCheckout}
-            className="bg-white border border-[#E5E7EB] rounded-2xl p-6 h-fit space-y-5 shadow-sm"
+            className="bg-white border border-[#E2E8F0] rounded-2xl p-6 h-fit space-y-5 shadow-sm"
           >
-            <div className="pb-4 border-b border-[#E5E7EB]">
+            <div className="pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-[#4CBB17]" />
-                <h2 className="text-base font-bold text-[#113819]">Bill Summary</h2>
+                <Receipt className="h-5 w-5 text-[#047857]" />
+                <h2 className="text-base font-bold text-[#0F172A]">Bill Summary</h2>
               </div>
-              <p className="text-xs text-[#6B7280] mt-1">
+              <p className="text-xs text-[#475569] mt-1">
                 Prices lock at the moment you confirm your bill. Collect &amp; settle at the shop counter.
               </p>
             </div>
 
             <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between text-[#6B7280]">
+              <div className="flex justify-between text-[#475569]">
                 <span>Total Bottles</span>
-                <span className="font-mono font-semibold text-[#113819]">{totalItems}</span>
+                <span className="font-mono font-semibold text-[#0F172A]">{totalItems}</span>
               </div>
-              <div className="flex justify-between text-[#6B7280]">
+              <div className="flex justify-between text-[#475569]">
                 <span>Collection Mode</span>
-                <span className="font-medium text-[#113819]">Physical Shop Pickup</span>
+                <span className="font-medium text-[#0F172A]">Physical Shop Pickup</span>
               </div>
-              <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-[#E5E7EB]">
-                <span className="text-[#113819]">Bill Total</span>
-                <span className="font-mono text-[#4CBB17]">{formatINR(totalAmount)}</span>
+              <div className="flex justify-between text-lg font-extrabold pt-3 border-t border-[#E2E8F0]">
+                <span className="text-[#0F172A]">Bill Total</span>
+                <span className="font-mono text-[#047857]">{formatINR(totalAmount)}</span>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#6B7280] mb-1.5">
+              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
                 Pickup Note (Optional)
               </label>
               <input
@@ -261,14 +261,14 @@ export default function CartPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., Less ice / collect in 5 mins"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none px-3.5 py-2 text-xs text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 focus:outline-none px-3.5 py-2 text-xs text-[#0F172A]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 disabled:opacity-60 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#047857]/25 transition-all cursor-pointer"
             >
               <Receipt className="h-4 w-4" />
               {submitting ? 'Generating Bill...' : 'Confirm Order & Generate Bill'}
@@ -289,7 +289,7 @@ export default function CartPage() {
               setConfirmedOrder(null);
               navigate('/customer/orders');
             }}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-semibold text-[#113819] cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer"
           >
             Track in My Orders
           </button>

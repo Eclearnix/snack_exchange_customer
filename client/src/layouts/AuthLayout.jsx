@@ -17,7 +17,7 @@ export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="min-h-screen w-full bg-white grid grid-cols-1 md:grid-cols-2">
       {/* Left Brand Showcase Panel with Full-Background Video */}
-      <section className="relative min-h-[240px] bg-gradient-to-br from-[#4CBB17] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
+      <section className="relative min-h-[240px] bg-gradient-to-br from-[#047857] to-[#7C4DFF] text-white flex flex-col justify-start px-6 sm:px-12 py-10 overflow-hidden">
         <ShowcaseVideo className="absolute inset-0 w-full h-full object-cover object-center z-0" />
         <div
           className="absolute inset-0 z-[1] pointer-events-none"
@@ -46,13 +46,13 @@ export default function AuthLayout({ title, subtitle, children }) {
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#EAFCE2] border border-gray-200 hover:border-[#4CBB17]/30 shadow-sm text-xs font-semibold text-[#113819] hover:text-[#4CBB17] transition-colors cursor-pointer absolute top-5 left-6"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-[#ECFDF5] border border-gray-200 hover:border-[#047857]/30 shadow-sm text-xs font-semibold text-[#0F172A] hover:text-[#047857] transition-colors cursor-pointer absolute top-5 left-6"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#4CBB17]" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#047857]" />
           Back
         </button>
 
-        <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 shadow-sm text-xs font-semibold text-[#113819] absolute top-5 right-6">
+        <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 shadow-sm text-xs font-semibold text-[#0F172A] absolute top-5 right-6">
           <span className="h-2 w-2 rounded-full bg-market-green" />
           Live Market
         </div>
@@ -60,10 +60,10 @@ export default function AuthLayout({ title, subtitle, children }) {
         <div className="w-full max-w-sm">
           <div className="flex flex-col items-center text-center mb-6">
             <SnackExchangeLogo showTagline />
-            <h1 className="text-2xl font-extrabold text-[#113819] mt-5 tracking-tight">
+            <h1 className="text-2xl font-extrabold text-[#0F172A] mt-5 tracking-tight">
               {title}
             </h1>
-            <p className="text-xs text-[#6B7280] mt-1">{subtitle}</p>
+            <p className="text-xs text-[#475569] mt-1">{subtitle}</p>
           </div>
 
           {children}

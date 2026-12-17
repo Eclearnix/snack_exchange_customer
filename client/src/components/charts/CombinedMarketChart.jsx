@@ -17,8 +17,8 @@ function CombinedTooltip({ active, payload }) {
   const fullTime = payload[0]?.payload?.fullTime;
 
   return (
-    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs min-w-[190px] text-[#113819]">
-      <p className="text-[11px] text-[#6B7280] mb-2">{fullTime}</p>
+    <div className="rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-xl text-xs min-w-[190px] text-[#0F172A]">
+      <p className="text-[11px] text-[#475569] mb-2">{fullTime}</p>
       <div className="space-y-1">
         {payload.map((entry) => (
           <div key={entry.dataKey} className="flex items-center justify-between gap-4">
@@ -45,7 +45,7 @@ export default function CombinedMarketChart({
   if (!products.length || !combinedSeries.length) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-sm text-[#6B7280]"
+        className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-sm text-[#475569]"
         style={{ height }}
       >
         Waiting for live drink prices...
@@ -70,23 +70,23 @@ export default function CombinedMarketChart({
       <div style={{ width: '100%', height }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={combinedSeries} margin={{ top: 10, right: 16, left: -8, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
             <XAxis
               dataKey="time"
               stroke="#9CA3AF"
-              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tick={{ fill: '#475569', fontSize: 11 }}
               tickLine={false}
             />
             <YAxis
               domain={[Math.max(0, minVal - pad), maxVal + pad]}
               stroke="#9CA3AF"
-              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tick={{ fill: '#475569', fontSize: 11 }}
               tickLine={false}
               tickFormatter={(v) => `₹${v}`}
             />
             <Tooltip
               content={<CombinedTooltip />}
-              cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#047857', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="circle" />
             <ReferenceLine y={minVal} stroke="#CBD5E1" strokeDasharray="4 4" />
@@ -108,7 +108,7 @@ export default function CombinedMarketChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[11px] text-[#6B7280]">
+      <p className="text-[11px] text-[#475569]">
         Tip: Each colored line shows one drink&apos;s price in Rupees (₹). Line going up = higher price; line going down = cheaper price.
       </p>
     </div>

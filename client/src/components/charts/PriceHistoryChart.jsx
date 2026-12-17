@@ -17,14 +17,14 @@ function ChartTooltip({ active, payload }) {
   const isDown = point.price < point.previousPrice;
 
   return (
-    <div className="rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2.5 shadow-xl text-xs">
+    <div className="rounded-xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-xl text-xs">
       <div className="flex items-center justify-between gap-4">
-        <p className="font-mono font-extrabold text-[#113819] text-sm">
+        <p className="font-mono font-extrabold text-[#0F172A] text-sm">
           {formatINR(point.price)}
         </p>
         <span
           className={`font-semibold ${
-            isUp ? 'text-emerald-600' : isDown ? 'text-market-red' : 'text-[#6B7280]'
+            isUp ? 'text-emerald-600' : isDown ? 'text-market-red' : 'text-[#475569]'
           }`}
         >
           {isUp
@@ -34,7 +34,7 @@ function ChartTooltip({ active, payload }) {
               : 'No Change'}
         </span>
       </div>
-      <p className="text-[#6B7280] mt-0.5">{point.fullTime}</p>
+      <p className="text-[#475569] mt-0.5">{point.fullTime}</p>
       {point.reason && (
         <p className="text-[#374151] mt-1 max-w-[220px] leading-snug">{point.reason}</p>
       )}
@@ -46,10 +46,10 @@ function StockTickDot({ cx, cy, payload }) {
   if (cx === undefined || cy === undefined) return null;
   const fill =
     payload.stepDir === 'up'
-      ? '#4CBB17'
+      ? '#047857'
       : payload.stepDir === 'down'
         ? '#EF4444'
-        : '#4CBB17';
+        : '#047857';
   return <circle cx={cx} cy={cy} r={3.5} fill={fill} stroke="#FFFFFF" strokeWidth={1.5} />;
 }
 
@@ -60,7 +60,7 @@ export default function PriceHistoryChart({
   if (!history.length) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] text-xs text-[#6B7280]"
+        className="flex items-center justify-center rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] text-xs text-[#475569]"
         style={{ height }}
       >
         Price updates will appear here as drinks are bought.
@@ -87,7 +87,7 @@ export default function PriceHistoryChart({
   const isNetUp = last > first || (last === first && latestPoint.stepDir === 'up');
   const isNetDown = last < first || (last === first && latestPoint.stepDir === 'down');
 
-  const strokeColor = isNetUp ? '#4CBB17' : isNetDown ? '#EF4444' : '#4CBB17';
+  const strokeColor = isNetUp ? '#047857' : isNetDown ? '#EF4444' : '#047857';
   const gradientId = `priceGrad-${strokeColor.replace('#', '')}`;
 
   const prices = chartData.map((d) => d.price);
@@ -99,19 +99,19 @@ export default function PriceHistoryChart({
   return (
     <div className="space-y-3">
       {/* Simple Plain-Language Price Summary Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F4FCF5] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-[#6B7280]">
-            Started at <strong className="font-mono text-[#113819]">{formatINR(first)}</strong>
+          <span className="text-[#475569]">
+            Started at <strong className="font-mono text-[#0F172A]">{formatINR(first)}</strong>
           </span>
-          <span className="text-[#6B7280]">
+          <span className="text-[#475569]">
             Lowest <strong className="font-mono text-emerald-600">{formatINR(low)}</strong>
           </span>
-          <span className="text-[#6B7280]">
+          <span className="text-[#475569]">
             Highest <strong className="font-mono text-market-red">{formatINR(high)}</strong>
           </span>
-          <span className="text-[#6B7280]">
-            Price Now <strong className="font-mono text-[#113819]">{formatINR(last)}</strong>
+          <span className="text-[#475569]">
+            Price Now <strong className="font-mono text-[#0F172A]">{formatINR(last)}</strong>
           </span>
         </div>
 
@@ -121,7 +121,7 @@ export default function PriceHistoryChart({
               ? 'bg-emerald-50 text-emerald-700'
               : netDelta < 0
                 ? 'bg-red-50 text-red-700'
-                : 'bg-[#EAFCE2] text-[#4CBB17]'
+                : 'bg-[#ECFDF5] text-[#047857]'
           }`}
         >
           {netDelta > 0
@@ -141,23 +141,23 @@ export default function PriceHistoryChart({
                 <stop offset="95%" stopColor={strokeColor} stopOpacity={0.03} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
             <XAxis
               dataKey="time"
               stroke="#9CA3AF"
-              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tick={{ fill: '#475569', fontSize: 11 }}
               tickLine={false}
             />
             <YAxis
               domain={[Math.max(0, low - pad), high + pad]}
               stroke="#9CA3AF"
-              tick={{ fill: '#6B7280', fontSize: 11 }}
+              tick={{ fill: '#475569', fontSize: 11 }}
               tickLine={false}
               tickFormatter={(v) => `₹${v}`}
             />
             <Tooltip
               content={<ChartTooltip />}
-              cursor={{ stroke: '#4CBB17', strokeWidth: 1, strokeDasharray: '4 4' }}
+              cursor={{ stroke: '#047857', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <ReferenceLine y={first} stroke="#94A3B8" strokeDasharray="4 4" />
             <Area
@@ -174,9 +174,9 @@ export default function PriceHistoryChart({
         </ResponsiveContainer>
       </div>
 
-      <p className="text-[11px] text-[#6B7280] flex flex-wrap items-center gap-4">
+      <p className="text-[11px] text-[#475569] flex flex-wrap items-center gap-4">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#4CBB17]" />
+          <span className="h-2 w-2 rounded-full bg-[#047857]" />
           Green = Price went up
         </span>
         <span className="inline-flex items-center gap-1.5">

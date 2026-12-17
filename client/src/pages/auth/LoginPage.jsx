@@ -21,18 +21,18 @@ function SnackExchangeLogoIcon() {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="10" fill="#EAFCE2" />
+      <rect width="36" height="36" rx="10" fill="#ECFDF5" />
       <path
         d="M21 7.5L18.5 13"
-        stroke="#4CBB17"
+        stroke="#047857"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
         d="M11 13H25L23.2 27.5C23.08 28.35 22.35 29 21.5 29H14.5C13.65 29 12.92 28.35 12.8 27.5L11 13Z"
-        fill="#4CBB17"
+        fill="#047857"
       />
-      <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#4CBB17" />
+      <rect x="9.5" y="11" width="17" height="2.5" rx="1.25" fill="#047857" />
       <path
         d="M13.5 23.5L16.5 20.5L18.8 22.2L22.5 18"
         stroke="#FFFFFF"
@@ -185,7 +185,7 @@ export default function LoginPage() {
             }}
             className={styles.backBtn}
           >
-            <ArrowLeft size={14} className="text-[#4CBB17]" />
+            <ArrowLeft size={14} className="text-[#047857]" />
             <span>Back</span>
           </button>
 

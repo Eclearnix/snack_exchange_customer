@@ -35,18 +35,18 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#113819]/45 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFC]">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-[#FAFAFC]">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-red-50 text-market-red border border-red-200 flex items-center justify-center">
               <RotateCcw className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-[#113819]">
+              <h3 className="text-sm font-extrabold text-[#0F172A]">
                 Start New Day (Clear All Data)
               </h3>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#475569]">
                 Resets sales, bills &amp; analytics to zero for today
               </p>
             </div>
@@ -55,27 +55,27 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
             type="button"
             disabled={resettingDay}
             onClick={handleClose}
-            className="p-1.5 rounded-lg text-[#6B7280] hover:bg-gray-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#475569] hover:bg-gray-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#113819] space-y-1.5">
+          <div className="rounded-xl bg-red-50/70 border border-red-200 p-3.5 text-xs text-[#0F172A] space-y-1.5">
             <p className="font-bold text-market-red">This will permanently delete:</p>
             <ul className="list-disc pl-4 space-y-1 text-[#4B5563]">
               <li>All past bills, orders, and counter revenue totals</li>
               <li>All price movement charts &amp; analytics history</li>
               <li>Yesterday&apos;s Served, Held, Wasted, and Spoiled counters</li>
             </ul>
-            <p className="pt-1 text-[11px] text-[#6B7280]">
+            <p className="pt-1 text-[11px] text-[#475569]">
               Your drinks menu, photos, price rules, and accounts remain intact, and drink
               prices reset to their starting rate.
             </p>
           </div>
 
-          <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3 text-xs font-semibold text-[#113819] cursor-pointer">
+          <label className="flex items-center gap-2.5 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3 text-xs font-semibold text-[#0F172A] cursor-pointer">
             <input
               type="checkbox"
               checked={resetTanksToZero}
@@ -85,12 +85,12 @@ export default function NewDayResetModal({ open, onClose, onResetComplete }) {
             <span>Also empty all remaining soda tanks to 0 L (refill from scratch)</span>
           </label>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
             <button
               type="button"
               disabled={resettingDay}
               onClick={handleClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#6B7280] hover:text-[#113819] cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
             >
               Cancel
             </button>

@@ -11,10 +11,10 @@ function CustomTickDot({ cx, cy, payload }) {
   if (cx === undefined || cy === undefined) return null;
   const fill =
     payload.stepDir === 'up'
-      ? '#4CBB17'
+      ? '#047857'
       : payload.stepDir === 'down'
         ? '#EF4444'
-        : '#4CBB17';
+        : '#047857';
   return <circle cx={cx} cy={cy} r={3} fill={fill} stroke="#FFFFFF" strokeWidth={1.2} />;
 }
 
@@ -52,7 +52,7 @@ export default function TvSparkline({
         : 'neutral';
 
   const strokeColor =
-    trend === 'up' ? '#4CBB17' : trend === 'down' ? '#EF4444' : '#4CBB17';
+    trend === 'up' ? '#047857' : trend === 'down' ? '#EF4444' : '#047857';
   const fillId = `tvSpark-${trend}-${Math.round(first)}`;
 
   const prices = data.map((d) => d.price);
@@ -61,7 +61,7 @@ export default function TvSparkline({
   const pad = Math.max(0.5, (maxVal - minVal) * 0.25);
 
   return (
-    <div className={`w-full ${heightClass} bg-[#FAFAFC] border border-[#E5E7EB] rounded-xl px-1`}>
+    <div className={`w-full ${heightClass} bg-[#FAFAFC] border border-[#E2E8F0] rounded-xl px-1`}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
           <defs>
@@ -70,7 +70,7 @@ export default function TvSparkline({
               <stop offset="95%" stopColor={strokeColor} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
           <YAxis hide domain={[minVal - pad, maxVal + pad]} />
           <ReferenceLine y={first} stroke="#94A3B8" strokeDasharray="3 3" />
           <Area

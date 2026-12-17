@@ -181,10 +181,10 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden text-[#113819]"
+        className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden text-[#0F172A]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-gradient-to-r from-[#4CBB17] to-[#7C4DFF] px-5 py-4 flex items-center justify-between text-white">
+        <div className="bg-gradient-to-r from-[#047857] to-[#7C4DFF] px-5 py-4 flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
             <QrCode className="h-5 w-5" />
             <div>
@@ -216,20 +216,20 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
             </div>
           )}
 
-          <div className="rounded-2xl bg-white p-3.5 border-2 border-[#4CBB17]/20 shadow-md">
+          <div className="rounded-2xl bg-white p-3.5 border-2 border-[#047857]/20 shadow-md">
             <QRCodeSVG
               value={tvUrl}
               size={204}
               level="M"
               bgColor="#FFFFFF"
-              fgColor="#113819"
+              fgColor="#0F172A"
             />
           </div>
 
-          <p className="mt-3 text-xs font-bold text-[#113819]">
+          <p className="mt-3 text-xs font-bold text-[#0F172A]">
             Point any mobile camera at this QR code
           </p>
-          <p className="mt-1 text-[11px] font-mono text-[#6B7280] break-all bg-[#F4FCF5] border border-[#E5E7EB] rounded-lg px-2.5 py-1.5 w-full">
+          <p className="mt-1 text-[11px] font-mono text-[#475569] break-all bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 w-full">
             {tvUrl}
           </p>
 
@@ -239,12 +239,12 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
               value={customUrlInput}
               onChange={(e) => setCustomUrlInput(e.target.value)}
               placeholder="https://your-site.vercel.app/tv or http://192.168.x.x:5173/tv"
-              className="flex-1 min-w-0 rounded-lg bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-2.5 py-1.5 text-[11px] font-mono text-[#113819]"
+              className="flex-1 min-w-0 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-2.5 py-1.5 text-[11px] font-mono text-[#0F172A]"
               aria-label="Mobile QR Target URL"
             />
             <button
               type="submit"
-              className="px-2.5 py-1.5 rounded-lg bg-[#113819] hover:bg-[#312E81] text-white text-[11px] font-bold cursor-pointer shrink-0"
+              className="px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#312E81] text-white text-[11px] font-bold cursor-pointer shrink-0"
             >
               Set URL
             </button>
@@ -252,7 +252,7 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
               type="button"
               onClick={handleResetUrl}
               title="Reset to current site URL"
-              className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-[#6B7280] cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-[#475569] cursor-pointer shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -262,7 +262,7 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] text-[#4CBB17] text-xs font-bold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#A7F3D0] text-[#047857] text-xs font-bold cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy'}
@@ -270,7 +270,7 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#113819] text-xs font-bold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0F172A] text-xs font-bold cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />
               Print
@@ -279,7 +279,7 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
               href={tvUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#4CBB17] hover:bg-[#4CBB17] text-[#113819] text-xs font-bold"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Open

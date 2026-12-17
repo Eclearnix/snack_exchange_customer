@@ -191,10 +191,10 @@ export default function CustomerProfilePage() {
         <div
           className={`${
             mobileSection === null ? 'flex' : 'hidden'
-          } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}
+          } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm flex-col sm:flex-row sm:items-center sm:justify-between gap-4`}
         >
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#4CBB17] to-[#4CBB17] text-[#113819] flex items-center justify-center text-xl font-extrabold shadow-sm overflow-hidden shrink-0">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#047857] to-[#047857] text-white flex items-center justify-center text-xl font-extrabold shadow-sm overflow-hidden shrink-0">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
@@ -208,21 +208,21 @@ export default function CustomerProfilePage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-[#113819]">{user?.name}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/25">
+                <h2 className="text-lg font-extrabold text-[#0F172A]">{user?.name}</h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#ECFDF5] text-[#047857] border border-[#047857]/25">
                   Counter Staff
                 </span>
               </div>
-              <p className="text-xs text-[#6B7280] mt-0.5 flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-[#4CBB17]" />
+              <p className="text-xs text-[#475569] mt-0.5 flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 text-[#047857]" />
                 {user?.email}
               </p>
             </div>
           </div>
 
-          <div className="text-xs text-[#6B7280] bg-[#F4FCF5] border border-[#E5E7EB] rounded-xl px-4 py-2.5">
+          <div className="text-xs text-[#475569] bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5">
             <span className="block text-[10px] uppercase font-semibold tracking-wider">Member Since</span>
-            <span className="font-bold text-[#113819]">{memberSince}</span>
+            <span className="font-bold text-[#0F172A]">{memberSince}</span>
           </div>
         </div>
 
@@ -235,21 +235,21 @@ export default function CustomerProfilePage() {
                 title: 'Personal Details',
                 subtitle: 'Update counter staff name and phone number',
                 icon: User,
-                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+                iconBg: 'bg-[#ECFDF5] text-[#047857]',
               },
               {
                 key: 'password',
                 title: 'Update Password',
                 subtitle: 'Change your Snack Exchange login password',
                 icon: ShieldCheck,
-                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+                iconBg: 'bg-[#ECFDF5] text-[#047857]',
               },
               {
                 key: 'livetv',
                 title: 'Live TV & Display Settings',
                 subtitle: 'Sync time, siren time, Public Display TV, QR & reset',
                 icon: Tv,
-                iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+                iconBg: 'bg-[#ECFDF5] text-[#047857]',
               },
               ...(activeTemplate
                 ? [
@@ -258,7 +258,7 @@ export default function CustomerProfilePage() {
                       title: 'Receipt Printer Template',
                       subtitle: 'View active receipt layout fixed by Shop Owner',
                       icon: Printer,
-                      iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
+                      iconBg: 'bg-[#ECFDF5] text-[#047857]',
                     },
                   ]
                 : []),
@@ -269,7 +269,7 @@ export default function CustomerProfilePage() {
                   key={item.key}
                   type="button"
                   onClick={() => setMobileSection(item.key)}
-                  className="w-full rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#4CBB17] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 text-left transition-all cursor-pointer"
+                  className="w-full rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.99] p-4 shadow-sm flex items-center justify-between gap-3 text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div
@@ -278,11 +278,11 @@ export default function CustomerProfilePage() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-extrabold text-[#113819]">{item.title}</p>
-                      <p className="text-xs text-[#6B7280] truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-sm font-extrabold text-[#0F172A]">{item.title}</p>
+                      <p className="text-xs text-[#475569] truncate mt-0.5">{item.subtitle}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#4CBB17] shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#047857] shrink-0" />
                 </button>
               );
             })}
@@ -307,17 +307,17 @@ export default function CustomerProfilePage() {
             onSubmit={handleSaveProfile}
             className={`${
               mobileSection === 'profile' ? 'block' : 'hidden'
-            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4 max-w-2xl`}
+            } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4 max-w-2xl`}
           >
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <User className="h-4 w-4 text-[#4CBB17]" />
-              <h3 className="text-base font-bold text-[#113819]">Personal Details</h3>
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+              <User className="h-4 w-4 text-[#047857]" />
+              <h3 className="text-base font-bold text-[#0F172A]">Personal Details</h3>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">Full Name</label>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">Full Name</label>
               <div className="relative">
-                <User className="h-4 w-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
@@ -325,41 +325,41 @@ export default function CustomerProfilePage() {
                   maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#0F172A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">Phone Number</label>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">Phone Number</label>
               <div className="relative">
-                <Phone className="h-4 w-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none pl-10 pr-4 py-2.5 text-sm text-[#0F172A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Email Address (Read-only)
               </label>
               <input
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="w-full rounded-xl bg-gray-100 border border-[#E5E7EB] px-4 py-2.5 text-sm text-[#6B7280] cursor-not-allowed"
+                className="w-full rounded-xl bg-gray-100 border border-[#E2E8F0] px-4 py-2.5 text-sm text-[#475569] cursor-not-allowed"
               />
             </div>
 
             <button
               type="submit"
               disabled={savingProfile}
-              className="w-full rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-sm transition-all cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-60"
             >
               {savingProfile ? 'Saving Changes...' : 'Save Profile'}
             </button>
@@ -370,30 +370,30 @@ export default function CustomerProfilePage() {
             onSubmit={handleChangePassword}
             className={`${
               mobileSection === 'password' ? 'block' : 'hidden'
-            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4 max-w-2xl`}
+            } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4 max-w-2xl`}
           >
-            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-              <ShieldCheck className="h-4 w-4 text-[#4CBB17]" />
-              <h3 className="text-base font-bold text-[#113819]">Change Password</h3>
+            <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+              <ShieldCheck className="h-4 w-4 text-[#047857]" />
+              <h3 className="text-base font-bold text-[#0F172A]">Change Password</h3>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Current Password
               </label>
               <div className="relative">
-                <KeyRound className="h-4 w-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showCurrent ? 'text' : 'password'}
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#0F172A]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                 >
                   {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -401,23 +401,23 @@ export default function CustomerProfilePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 New Password
               </label>
               <div className="relative">
-                <KeyRound className="h-4 w-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showNew ? 'text' : 'password'}
                   required
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#113819]"
+                  className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none pl-10 pr-10 py-2.5 text-sm text-[#0F172A]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                 >
                   {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -425,7 +425,7 @@ export default function CustomerProfilePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#113819] mb-1.5">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Confirm New Password
               </label>
               <input
@@ -434,14 +434,14 @@ export default function CustomerProfilePage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#0F172A]"
               />
             </div>
 
             <button
               type="submit"
               disabled={savingPassword}
-              className="w-full rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full rounded-xl bg-[#0F172A] hover:bg-[#047857] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               {savingPassword ? 'Updating Password...' : 'Update Password'}
             </button>
@@ -452,28 +452,28 @@ export default function CustomerProfilePage() {
         <div
           className={`${
             mobileSection === 'livetv' ? 'block' : 'hidden'
-          } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-4`}
+          } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4`}
         >
-          <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3">
-            <Tv className="h-4 w-4 text-[#4CBB17]" />
-            <h3 className="text-base font-bold text-[#113819]">Live TV Dashboard Settings</h3>
+          <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+            <Tv className="h-4 w-4 text-[#047857]" />
+            <h3 className="text-base font-bold text-[#0F172A]">Live TV Dashboard Settings</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <form
               onSubmit={handleSaveSyncTime}
-              className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3"
+              className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 space-y-3"
             >
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#4CBB17]" />
+                <Clock className="h-4 w-4 text-[#047857]" />
                 <div>
                   <label
                     htmlFor="settings-sync-seconds"
-                    className="block text-sm font-bold text-[#113819]"
+                    className="block text-sm font-bold text-[#0F172A]"
                   >
                     Sync Time (sec)
                   </label>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-[#475569]">
                     How often the Live TV dashboard refreshes &amp; rotates (5–3600 sec).
                   </p>
                 </div>
@@ -487,12 +487,12 @@ export default function CustomerProfilePage() {
                   step={1}
                   value={syncSecondsInput}
                   onChange={(e) => setSyncSecondsInput(e.target.value)}
-                  className="flex-1 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#113819]"
+                  className="flex-1 rounded-xl bg-white border border-[#E2E8F0] focus:border-[#047857] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#0F172A]"
                 />
                 <button
                   type="submit"
                   disabled={savingSync}
-                  className="rounded-xl bg-[#4CBB17] hover:brightness-95 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-60"
+                  className="rounded-xl bg-[#047857] hover:brightness-95 px-4 py-2 text-xs font-bold text-white shadow-sm cursor-pointer disabled:opacity-60"
                 >
                   {savingSync ? 'Saving...' : 'Save Sync Time'}
                 </button>
@@ -501,18 +501,18 @@ export default function CustomerProfilePage() {
 
             <form
               onSubmit={handleSaveSirenDuration}
-              className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-4 space-y-3"
+              className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-4 space-y-3"
             >
               <div className="flex items-center gap-2">
                 <BellRing className="h-4 w-4 text-red-500" />
                 <div>
                   <label
                     htmlFor="settings-alert-seconds"
-                    className="block text-sm font-bold text-[#113819]"
+                    className="block text-sm font-bold text-[#0F172A]"
                   >
                     Siren / Alert Time (sec)
                   </label>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-[#475569]">
                     How long the Live TV price-break siren spotlight stays visible (2–120 sec).
                   </p>
                 </div>
@@ -526,7 +526,7 @@ export default function CustomerProfilePage() {
                   step={1}
                   value={sirenSecondsInput}
                   onChange={(e) => setSirenSecondsInput(e.target.value)}
-                  className="flex-1 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#4CBB17] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#113819]"
+                  className="flex-1 rounded-xl bg-white border border-[#E2E8F0] focus:border-[#047857] focus:outline-none px-3 py-2 text-sm font-mono font-bold text-[#0F172A]"
                 />
                 <button
                   type="submit"
@@ -539,14 +539,14 @@ export default function CustomerProfilePage() {
             </form>
           </div>
 
-          <div className="rounded-xl bg-[#F4FCF5] border border-[#4CBB17]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="rounded-xl bg-[#F1F5F9] border border-[#047857]/25 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#4CBB17]/15 text-[#4CBB17] flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-[#047857]/15 text-[#047857] flex items-center justify-center shrink-0">
                 <Tv className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#113819]">Public Display TV</p>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-sm font-bold text-[#0F172A]">Public Display TV</p>
+                <p className="text-xs text-[#475569]">
                   Launch the live customer-facing price board &amp; siren display screen.
                 </p>
               </div>
@@ -554,7 +554,7 @@ export default function CustomerProfilePage() {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
                 to="/tv"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#113819] hover:bg-[#4CBB17] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] hover:bg-[#047857] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors"
               >
                 <span>Open Public Display TV</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -562,7 +562,7 @@ export default function CustomerProfilePage() {
               <button
                 type="button"
                 onClick={() => setQrModalOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#EAFCE2] hover:bg-[#D2F5C4] border border-[#4CBB17]/25 px-3.5 py-2.5 text-xs font-bold text-[#4CBB17] shadow-sm cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ECFDF5] hover:bg-[#A7F3D0] border border-[#047857]/25 px-3.5 py-2.5 text-xs font-bold text-[#047857] shadow-sm cursor-pointer"
               >
                 <QrCode className="h-3.5 w-3.5" />
                 <span>Live TV QR</span>
@@ -584,39 +584,39 @@ export default function CustomerProfilePage() {
           <div
             className={`${
               mobileSection === 'printer' ? 'block' : 'hidden'
-            } rounded-2xl bg-white border border-[#E5E7EB] p-6 shadow-sm space-y-3`}
+            } rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-3`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
-                <Printer className="h-4 w-4 text-[#4CBB17]" />
-                <h3 className="text-base font-bold text-[#113819]">
+                <Printer className="h-4 w-4 text-[#047857]" />
+                <h3 className="text-base font-bold text-[#0F172A]">
                   Active Receipt Printer Template
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAFCE2] text-[#4CBB17] border border-[#4CBB17]/30 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#047857]/30 text-[11px] font-bold">
                 <Lock className="h-3 w-3" />
                 Fixed by Shop Owner
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Template Name</span>
-                <p className="font-bold text-[#113819] mt-0.5">{activeTemplate.name || 'Default Counter Receipt'}</p>
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#475569]">Template Name</span>
+                <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.name || 'Default Counter Receipt'}</p>
               </div>
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Paper &amp; Alignment</span>
-                <p className="font-bold text-[#113819] mt-0.5">
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#475569]">Paper &amp; Alignment</span>
+                <p className="font-bold text-[#0F172A] mt-0.5">
                   {activeTemplate.paperWidth || '80mm'} • {activeTemplate.align === 'left' ? 'Left' : 'Center'}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] p-3">
-                <span className="text-[10px] font-bold uppercase text-[#6B7280]">Header Title</span>
-                <p className="font-bold text-[#113819] mt-0.5">{activeTemplate.storeName || 'SNACK EXCHANGE'}</p>
+              <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3">
+                <span className="text-[10px] font-bold uppercase text-[#475569]">Header Title</span>
+                <p className="font-bold text-[#0F172A] mt-0.5">{activeTemplate.storeName || 'SNACK EXCHANGE'}</p>
               </div>
             </div>
             {activeTemplate.address && (
-              <p className="text-xs text-[#6B7280]">
-                <span className="font-semibold text-[#113819]">Receipt Address:</span> {activeTemplate.address}
+              <p className="text-xs text-[#475569]">
+                <span className="font-semibold text-[#0F172A]">Receipt Address:</span> {activeTemplate.address}
               </p>
             )}
           </div>

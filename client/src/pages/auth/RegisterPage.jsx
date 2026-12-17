@@ -89,7 +89,7 @@ export default function RegisterPage() {
   };
 
   const inputClass =
-    'w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:bg-white focus:border-[#4CBB17] focus:ring-2 focus:ring-[#4CBB17]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#113819] placeholder:text-gray-400 transition-all';
+    'w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/15 focus:outline-none pl-10 pr-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-gray-400 transition-all';
 
   return (
     <AuthLayout
@@ -178,7 +178,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#4CBB17] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#047857] cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -207,7 +207,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirm((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#4CBB17] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#047857] cursor-pointer"
                 aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -219,7 +219,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting || googleSubmitting}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4CBB17] to-[#4CBB17] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-[#113819] shadow-lg shadow-[#4CBB17]/25 transition-all cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] hover:brightness-95 disabled:opacity-60 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#047857]/25 transition-all cursor-pointer"
         >
           {submitting ? 'Creating Account...' : 'Register'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
@@ -236,21 +236,21 @@ export default function RegisterPage() {
         type="button"
         disabled={submitting || googleSubmitting}
         onClick={handleGoogleSignUp}
-        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#113819] shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors cursor-pointer disabled:opacity-60"
       >
         <GoogleIcon size={18} />
         <span>{googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}</span>
       </button>
 
-      <p className="mt-5 text-center text-xs text-[#6B7280]">
+      <p className="mt-5 text-center text-xs text-[#475569]">
         Already have an account?{' '}
-        <Link to="/login" className="text-[#4CBB17] hover:text-[#4CBB17] hover:underline font-bold">
+        <Link to="/login" className="text-[#047857] hover:text-[#047857] hover:underline font-bold">
           Login
         </Link>
       </p>
 
       <p className="mt-2 text-center text-[11.5px]">
-        <Link to="/tv" className="text-[#4CBB17] hover:underline font-medium">
+        <Link to="/tv" className="text-[#047857] hover:underline font-medium">
           Open Public Live TV Market Board
         </Link>
       </p>

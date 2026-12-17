@@ -37,14 +37,14 @@ function CounterPinGate() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4FCF5] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] p-7 shadow-xl space-y-5">
+    <div className="min-h-screen bg-[#F1F5F9] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] p-7 shadow-xl space-y-5">
         <div className="flex items-center justify-between">
           <SnackExchangeLogo />
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280] hover:text-[#EF4444] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#EF4444] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign Out</span>
@@ -52,15 +52,15 @@ function CounterPinGate() {
         </div>
 
         <div className="flex items-center gap-3 pt-1">
-          <div className="h-11 w-11 rounded-xl bg-[#EAFCE2] flex items-center justify-center shrink-0">
-            <KeyRound className="h-5 w-5 text-[#4CBB17]" />
+          <div className="h-11 w-11 rounded-xl bg-[#ECFDF5] flex items-center justify-center shrink-0">
+            <KeyRound className="h-5 w-5 text-[#047857]" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-[#113819]">
+            <h1 className="text-lg font-extrabold text-[#0F172A]">
               Enter Snack Exchange Password
             </h1>
-            <p className="text-xs text-[#6B7280]">
-              Signed in as <span className="font-semibold text-[#113819]">{user?.email || user?.name}</span>. Enter the 6-digit password set by the Shop Owner to continue.
+            <p className="text-xs text-[#475569]">
+              Signed in as <span className="font-semibold text-[#0F172A]">{user?.email || user?.name}</span>. Enter the 6-digit password set by the Shop Owner to continue.
             </p>
           </div>
         </div>
@@ -69,7 +69,7 @@ function CounterPinGate() {
           <div>
             <label
               htmlFor="counter-pin-input"
-              className="block text-xs font-bold uppercase tracking-wide text-[#6B7280] mb-1.5"
+              className="block text-xs font-bold uppercase tracking-wide text-[#475569] mb-1.5"
             >
               6-Digit Snack Exchange Password
             </label>
@@ -86,13 +86,13 @@ function CounterPinGate() {
                   if (errorMsg) setErrorMsg('');
                 }}
                 placeholder="••••••"
-                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E5E7EB] focus:border-[#4CBB17] focus:bg-white focus:outline-none px-4 py-3 pr-11 text-center text-xl font-mono font-extrabold tracking-[0.45em] text-[#113819]"
+                className="w-full rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] focus:border-[#047857] focus:bg-white focus:outline-none px-4 py-3 pr-11 text-center text-xl font-mono font-extrabold tracking-[0.45em] text-[#0F172A]"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPin((s) => !s)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#113819] cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                 aria-label="Toggle password visibility"
               >
                 {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -104,7 +104,7 @@ function CounterPinGate() {
           <button
             type="submit"
             disabled={submitting || pin.length !== 6}
-            className="w-full rounded-xl bg-[#4CBB17] hover:brightness-95 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-50"
+            className="w-full rounded-xl bg-[#047857] hover:brightness-95 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:opacity-50"
           >
             {submitting ? 'Verifying...' : 'Verify & Access Counter'}
           </button>
@@ -120,9 +120,9 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4FCF5] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-[#6B7280]">
-          <div className="h-8 w-8 rounded-full border-2 border-[#4CBB17] border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-[#F1F5F9] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-[#475569]">
+          <div className="h-8 w-8 rounded-full border-2 border-[#047857] border-t-transparent animate-spin" />
           <p className="text-sm font-medium">Verifying session...</p>
         </div>
       </div>

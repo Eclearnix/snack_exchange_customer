@@ -24,9 +24,9 @@ const VARIANT_CONFIG = {
   success: {
     defaultTitle: 'Success',
     border: 'border-emerald-200',
-    iconBg: 'bg-emerald-50 text-[#4CBB17]',
+    iconBg: 'bg-emerald-50 text-[#047857]',
     titleColor: 'text-emerald-950',
-    barColor: 'bg-[#4CBB17]',
+    barColor: 'bg-[#047857]',
     Icon: CheckCircle2,
   },
   warning: {
@@ -39,10 +39,10 @@ const VARIANT_CONFIG = {
   },
   info: {
     defaultTitle: 'Notice',
-    border: 'border-[#4CBB17]/25',
-    iconBg: 'bg-[#EAFCE2] text-[#4CBB17]',
-    titleColor: 'text-[#113819]',
-    barColor: 'bg-[#4CBB17]',
+    border: 'border-[#047857]/25',
+    iconBg: 'bg-[#ECFDF5] text-[#047857]',
+    titleColor: 'text-[#0F172A]',
+    barColor: 'bg-[#047857]',
     Icon: Info,
   },
 };
@@ -195,7 +195,7 @@ export function ToastProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-gray-400 hover:text-[#113819] hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-gray-400 hover:text-[#0F172A] hover:bg-gray-100 transition-colors cursor-pointer"
                   aria-label="Close notification"
                 >
                   <X className="h-3.5 w-3.5" />
