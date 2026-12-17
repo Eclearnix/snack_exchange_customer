@@ -11,6 +11,18 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 export const ToastContext = createContext(null);
 
 const DEFAULT_DURATION_MS = 4000;
+const NOTIF_STORAGE_KEY = 'se_customer_notifications_v1';
+const MAX_NOTIFICATIONS = 60;
+
+const readStoredNotifications = () => {
+  try {
+    const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 const VARIANT_CONFIG = {
   error: {
@@ -49,7 +61,28 @@ const VARIANT_CONFIG = {
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const [notifications, setNotifications] = useState(() => readStoredNotifications());
   const timersRef = useRef(new Map());
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifications.slice(0, MAX_NOTIFICATIONS)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [notifications]);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => (n.read ? n : { ...n, read: true })));
+  }, []);
+
+  const deleteNotification = useCallback((id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  const dropAllNotifications = useCallback(() => {
+    setNotifications([]);
+  }, []);
 
   const dismissToast = useCallback((id) => {
     const timer = timersRef.current.get(id);
@@ -66,7 +99,31 @@ export function ToastProvider({ children }) {
       if (!cleanMessage) return null;
 
       const safeType = VARIANT_CONFIG[type] ? type : 'info';
+      const resolvedTitle = title || VARIANT_CONFIG[safeType].defaultTitle;
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      setNotifications((prev) => {
+        const latest = prev[0];
+        if (
+          latest &&
+          latest.message === cleanMessage &&
+          latest.type === safeType &&
+          Date.now() - new Date(latest.createdAt).getTime() < 3000
+        ) {
+          return prev;
+        }
+        return [
+          {
+            id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            type: safeType,
+            title: resolvedTitle,
+            message: cleanMessage,
+            createdAt: new Date().toISOString(),
+            read: false,
+          },
+          ...prev,
+        ].slice(0, MAX_NOTIFICATIONS);
+      });
 
       setToasts((prev) => {
         // Replace existing identical active toast so repeated events refresh the 4s timer cleanly
@@ -146,6 +203,11 @@ export function ToastProvider({ children }) {
     };
   }, []);
 
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
   const value = useMemo(
     () => ({
       showToast,
@@ -154,8 +216,25 @@ export function ToastProvider({ children }) {
       showWarning,
       showInfo,
       dismissToast,
+      notifications,
+      unreadCount,
+      markAllNotificationsRead,
+      deleteNotification,
+      dropAllNotifications,
     }),
-    [showToast, showError, showSuccess, showWarning, showInfo, dismissToast]
+    [
+      showToast,
+      showError,
+      showSuccess,
+      showWarning,
+      showInfo,
+      dismissToast,
+      notifications,
+      unreadCount,
+      markAllNotificationsRead,
+      deleteNotification,
+      dropAllNotifications,
+    ]
   );
 
   return (

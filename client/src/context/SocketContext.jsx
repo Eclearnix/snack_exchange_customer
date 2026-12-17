@@ -1,6 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import { getShopSettings } from '../services/product.service';
 
 export const SocketContext = createContext(null);
@@ -19,6 +20,7 @@ const resolveSocketUrl = () => {
 
 export function SocketProvider({ children }) {
   const { token, isAuthenticated } = useAuth();
+  const toastCtx = useToast();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
   const [apiConnected, setApiConnected] = useState(false);
@@ -147,6 +149,39 @@ export function SocketProvider({ children }) {
         if (Number.isFinite(nextSirenSec) && nextSirenSec >= 2) {
           setSirenAlertDurationSec(nextSirenSec);
         }
+      }
+    });
+
+    client.on('local_inventory:alert', (payload) => {
+      if (isAuthenticated && payload?.message) {
+        toastCtx?.showWarning?.(payload.message, 'Inventory Alert');
+      }
+    });
+
+    client.on('product:created', (payload) => {
+      if (isAuthenticated && payload?.product?.name) {
+        toastCtx?.showInfo?.(`New product added: ${payload.product.name}`, 'Product Added');
+      }
+    });
+
+    client.on('product:deleted', (payload) => {
+      if (isAuthenticated && (payload?.name || payload?.productId)) {
+        toastCtx?.showWarning?.(
+          `Product removed: ${payload.name || payload.productId}`,
+          'Product Removed'
+        );
+      }
+    });
+
+    client.on('inventory:updated', (payload) => {
+      if (!isAuthenticated || !payload) return;
+      const name = payload.productId?.name || payload.productName;
+      const avail = Number(payload.availableStock ?? 0);
+      const low = Number(payload.lowStockThreshold ?? 10);
+      if (name && avail <= 0) {
+        toastCtx?.showWarning?.(`${name} is now out of stock.`, 'Stock Alert');
+      } else if (name && avail <= low) {
+        toastCtx?.showWarning?.(`${name} is running low (${avail} left).`, 'Low Stock Alert');
       }
     });
 
