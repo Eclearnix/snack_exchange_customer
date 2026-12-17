@@ -1,4 +1,4 @@
-const CACHE_NAME = 'se-counter-pwa-v2';
+const CACHE_NAME = 'se-counter-pwa-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
