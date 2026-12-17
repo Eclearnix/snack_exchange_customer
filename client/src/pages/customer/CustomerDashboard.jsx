@@ -1083,8 +1083,9 @@ export default function CustomerDashboard() {
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove All Expired ({ingredients.filter((i) => i.isExpired).length})</span>
-                </div>
+                </button>
               )}
+              </div>
             </div>
             {ingredients.length === 0 ? (
               <p className="py-6 text-center text-xs text-[#475569]">No ingredients added yet.</p>
@@ -2245,7 +2246,7 @@ export default function CustomerDashboard() {
                 >
                   <Trash2 className="h-3 w-3" />
                   Clear
-                </div>
+                </button>
               )}
             </div>
 
