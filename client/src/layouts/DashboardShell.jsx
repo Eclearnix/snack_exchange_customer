@@ -152,7 +152,7 @@ export default function DashboardShell({ title, description, actions = null, chi
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#F1F5F9] text-[#0F172A] flex flex-col">
       {/* Desktop Hover-Expandable Side Panel (Nav + Settings/Actions) */}
       <aside
         className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-16 hover:w-72 transition-all duration-200 ease-out group flex-col justify-between bg-white/95 backdrop-blur border-r border-[#E2E8F0] shadow-sm hover:shadow-xl overflow-hidden print:hidden"
@@ -280,46 +280,12 @@ export default function DashboardShell({ title, description, actions = null, chi
                 <span>Install</span>
               </button>
             )}
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                isConnected
-                  ? 'bg-[#ECFDF5] text-[#047857] border-[#047857]/25'
-                  : connectionStatus === 'offline'
-                    ? 'bg-red-50 text-red-700 border-red-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'
-              }`}
-            >
-              <span className="relative flex items-center justify-center shrink-0">
-                {renderUserAvatar('h-5 w-5 text-[10px]')}
-                <span
-                  className={`absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full ring-1 ring-white ${
-                    isConnected
-                      ? 'bg-market-green animate-pulse'
-                      : connectionStatus === 'offline'
-                        ? 'bg-market-red'
-                        : 'bg-amber-500'
-                  }`}
-                />
-              </span>
-              <span className="max-w-[72px] truncate">
-                {user?.name || (isConnected ? 'Online' : connectionStatus === 'offline' ? 'Offline' : '...')}
-              </span>
-            </span>
-
             <NotificationBell />
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5 text-market-red" />
-              <span>Logout</span>
-            </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full lg:pl-20 px-3 sm:px-6 lg:pr-8 py-4 pb-24 lg:pb-6">
+      <main className="flex-1 w-full max-w-full overflow-x-hidden lg:pl-20 px-3 sm:px-6 lg:pr-8 py-4 pb-24 lg:pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 print:hidden">
           <div className="flex items-start gap-3">
             <button

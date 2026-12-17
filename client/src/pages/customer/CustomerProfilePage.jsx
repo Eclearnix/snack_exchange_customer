@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BellRing,
@@ -11,6 +11,7 @@ import {
   EyeOff,
   KeyRound,
   Lock,
+  LogOut,
   Mail,
   Phone,
   Printer,
@@ -40,7 +41,8 @@ import {
 } from '../../utils/bluetoothPrinter';
 
 export default function CustomerProfilePage() {
-  const { user, updateLocalUser } = useAuth();
+  const navigate = useNavigate();
+  const { user, updateLocalUser, logout } = useAuth();
   const { tvSyncIntervalSec, sirenAlertDurationSec, refreshShopSettings } = useSocket();
   const { showError, showSuccess } = useToast();
 
@@ -300,9 +302,22 @@ export default function CustomerProfilePage() {
             </div>
           </div>
 
-          <div className="text-xs text-[#475569] bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5">
-            <span className="block text-[10px] uppercase font-semibold tracking-wider">Member Since</span>
-            <span className="font-bold text-[#0F172A]">{memberSince}</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="text-xs text-[#475569] bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl px-4 py-2.5">
+              <span className="block text-[10px] uppercase font-semibold tracking-wider">Member Since</span>
+              <span className="font-bold text-[#0F172A]">{memberSince}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/login', { replace: true });
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF2F2] hover:bg-red-100 border border-[#FECACA] text-xs font-extrabold text-[#DC2626] cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
+            </button>
           </div>
         </div>
 
