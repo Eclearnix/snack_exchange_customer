@@ -66,6 +66,7 @@ export default function ManageProductsPage() {
   const [ingThreshold, setIngThreshold] = useState('100');
   const [ingCost, setIngCost] = useState('');
   const [ingExpiry, setIngExpiry] = useState('');
+  const [ingSearch, setIngSearch] = useState('');
   const [ingBusy, setIngBusy] = useState('');
   const [restockDrafts, setRestockDrafts] = useState({});
   const [restockCostDrafts, setRestockCostDrafts] = useState({});
@@ -743,13 +744,30 @@ export default function ManageProductsPage() {
               </button>
             )}
 
+            <div className="relative">
+              <Search className="h-4 w-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={ingSearch}
+                onChange={(e) => setIngSearch(e.target.value)}
+                placeholder="Search ingredient in inventory..."
+                className="w-full h-10 rounded-2xl bg-white border border-[#E2E8F0] focus:border-[#047857] focus:outline-none pl-9 pr-3 text-xs text-[#0F172A] shadow-sm"
+              />
+            </div>
+
             {ingredients.length === 0 ? (
               <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center text-xs text-[#475569]">
                 No ingredients in inventory yet. Add your first ingredient above.
               </div>
             ) : (
               <div className="space-y-2.5">
-                {ingredients.map((ing) => {
+                {ingredients
+                  .filter((ing) => {
+                    const q = ingSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return `${ing.name || ''} ${ing.unit || ''}`.toLowerCase().includes(q);
+                  })
+                  .map((ing) => {
                   const isExpired = Boolean(ing.isExpired);
                   const isLow = !isExpired && Number(ing.currentStock || 0) <= Number(ing.lowStockThreshold || 0);
                   return (
