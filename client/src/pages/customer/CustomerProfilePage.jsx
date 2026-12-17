@@ -23,6 +23,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import LiveTvQrModal from '../../components/common/LiveTvQrModal';
+import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import api from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
@@ -67,6 +68,21 @@ export default function CustomerProfilePage() {
   const [btConnecting, setBtConnecting] = useState(false);
   const [btTesting, setBtTesting] = useState(false);
   const [btError, setBtError] = useState('');
+  const [testReceiptOrder, setTestReceiptOrder] = useState(null);
+
+  const buildSampleTestOrder = () => ({
+    _id: `test-${Date.now()}`,
+    billNumber: 'TEST-001',
+    collectionCode: 'T01',
+    fulfillmentMode: 'walk_in',
+    paymentMethod: 'cash',
+    createdAt: new Date().toISOString(),
+    customerName: 'Test Print',
+    items: [{ productName: 'Sample Item', quantity: 1, unitPrice: 25, lineTotal: 25 }],
+    subtotalAmount: 25,
+    discountAmount: 0,
+    totalAmount: 25,
+  });
 
   const handleConnectBluetooth = async () => {
     setBtConnecting(true);
@@ -665,52 +681,66 @@ export default function CustomerProfilePage() {
             )}
           </div>
 
-          {!btSupported ? (
+          {!btSupported && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              Web Bluetooth is not supported in this browser. Open this app in Chrome or Edge on Android/Desktop (HTTPS) to connect a Bluetooth thermal printer.
+              Web Bluetooth is not supported in this browser. Open this app in Chrome or Edge on Android/Desktop (HTTPS) for direct Bluetooth printing, or use <strong>System / PDF Test Print</strong> below.
             </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {!btDevice ? (
+          )}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {btSupported && !btDevice && (
+              <button
+                type="button"
+                onClick={handleConnectBluetooth}
+                disabled={btConnecting}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Bluetooth className="h-4 w-4" />
+                {btConnecting ? 'Connecting...' : 'Connect Bluetooth Printer'}
+              </button>
+            )}
+
+            {btSupported && (
+              <button
+                type="button"
+                onClick={handleTestBluetoothPrint}
+                disabled={btTesting}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <Printer className="h-4 w-4" />
+                {btTesting ? 'Printing...' : 'Bluetooth Test Print'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setTestReceiptOrder(buildSampleTestOrder())}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-slate-50 text-[#0F172A] text-xs font-bold transition-all cursor-pointer"
+            >
+              <Printer className="h-4 w-4 text-[#047857]" />
+              System / PDF Test Print
+            </button>
+
+            {btSupported && btDevice && (
+              <>
                 <button
                   type="button"
                   onClick={handleConnectBluetooth}
                   disabled={btConnecting}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-slate-50 text-[#0F172A] text-xs font-bold transition-all disabled:opacity-60 cursor-pointer"
                 >
-                  <Bluetooth className="h-4 w-4" />
-                  {btConnecting ? 'Connecting...' : 'Connect Bluetooth Printer'}
+                  Switch Printer
                 </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleTestBluetoothPrint}
-                    disabled={btTesting}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60 cursor-pointer"
-                  >
-                    <Printer className="h-4 w-4" />
-                    {btTesting ? 'Printing...' : 'Test Print'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConnectBluetooth}
-                    disabled={btConnecting}
-                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-slate-50 text-[#0F172A] text-xs font-bold transition-all disabled:opacity-60 cursor-pointer"
-                  >
-                    Switch Printer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDisconnectBluetooth}
-                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-red-100 text-[#DC2626] text-xs font-bold transition-all cursor-pointer"
-                  >
-                    Disconnect
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={handleDisconnectBluetooth}
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-red-100 text-[#DC2626] text-xs font-bold transition-all cursor-pointer"
+                >
+                  Disconnect
+                </button>
+              </>
+            )}
+          </div>
 
           {btError && (
             <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
@@ -759,6 +789,11 @@ export default function CustomerProfilePage() {
       </div>
 
       <LiveTvQrModal open={qrModalOpen} onClose={() => setQrModalOpen(false)} />
+      <OrderReceiptModal
+        isOpen={Boolean(testReceiptOrder)}
+        order={testReceiptOrder}
+        onClose={() => setTestReceiptOrder(null)}
+      />
       <NewDayResetModal
         open={resetModalOpen}
         onClose={() => setResetModalOpen(false)}
