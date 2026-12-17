@@ -173,6 +173,7 @@ export default function CounterStockPage() {
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'products'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
+  const [refillCost, setRefillCost] = useState({});
   const [loading, setLoading] = useState(() => !cachedStock);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -368,10 +369,12 @@ export default function CounterStockPage() {
         productId,
         quantity: qtyAmount,
         type: typeOverride || stockInType[productId] || 'STOCK_IN',
+        purchaseCost: Math.max(0, Number(refillCost[productId] || 0)),
         reason:
           stockInReason[productId]?.trim() ||
           (isSodaTank ? 'Counter soda tank refill' : 'Counter unit stock refill'),
       });
+      setRefillCost((prev) => ({ ...prev, [productId]: '' }));
       showSuccess(
         isSodaTank
           ? `Added ${formatVolume(qtyAmount, getInvServingMl(invItem))} to ${productName}.`
@@ -1053,7 +1056,18 @@ export default function CounterStockPage() {
                             setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
                           placeholder="Litres"
-                          className="w-24 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-3 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
+                          className="w-20 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={refillCost[pid] ?? ''}
+                          onChange={(e) =>
+                            setRefillCost((prev) => ({ ...prev, [pid]: e.target.value }))
+                          }
+                          placeholder="₹ Cost"
+                          className="w-20 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                         />
                         <button
                           type="button"

@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  clearPurchaseCosts,
   copyFromZoho,
   createIngredient,
   deleteIngredient,
+  deletePurchaseCost,
   getIngredientHistory,
   getLocalInventoryOverview,
+  getPurchaseCosts,
   saveProductRecipe,
   updateIngredient,
 } from '../controllers/localInventory.controller.js';
@@ -69,6 +72,9 @@ const requirePosEditor = (req, _res, next) => {
 router.use(authenticate, authorizeRoles('customer', 'owner', 'admin'));
 
 router.get('/', getLocalInventoryOverview);
+router.get('/purchase-costs', getPurchaseCosts);
+router.delete('/purchase-costs/:entryId', requirePrimaryOwner, deletePurchaseCost);
+router.delete('/purchase-costs', requirePrimaryOwner, clearPurchaseCosts);
 router.post('/copy-from-zoho', requirePrimaryOwner, copyFromZoho);
 router.post('/ingredients', requirePosEditor, validateBody(createIngredientSchema), createIngredient);
 router.get('/ingredients/:ingredientId/history', getIngredientHistory);

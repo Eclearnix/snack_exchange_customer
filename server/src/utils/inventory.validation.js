@@ -17,6 +17,7 @@ export const stockInSchema = z.object({
     .min(1, 'Product ID is required'),
   quantity: positiveInt,
   type: z.enum(['INITIAL_STOCK', 'STOCK_IN']).optional().default('STOCK_IN'),
+  purchaseCost: z.coerce.number().min(0).optional().default(0),
   expiryDate: z.string().trim().nullable().optional(),
   reason: z.string().trim().max(250).optional().default('Incoming stock replenishment'),
 });

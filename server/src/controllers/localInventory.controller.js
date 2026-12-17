@@ -99,3 +99,42 @@ export const copyFromZoho = async (req, res, next) => {
     return next(error);
   }
 };
+
+export const getPurchaseCosts = async (_req, res, next) => {
+  try {
+    const data = await localInventoryService.listPurchaseCosts();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Purchase costs retrieved',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deletePurchaseCost = async (req, res, next) => {
+  try {
+    const data = await localInventoryService.deletePurchaseCostEntry(req.params.entryId);
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Purchase cost entry deleted',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const clearPurchaseCosts = async (_req, res, next) => {
+  try {
+    const data = await localInventoryService.clearPurchaseCostEntries();
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'All purchase cost entries cleared',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

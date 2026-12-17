@@ -41,6 +41,7 @@ export const stockIn = async (req, res, next) => {
     const inventory = await inventoryService.addStock({
       ...req.body,
       userId: req.user._id,
+      userName: req.user?.name || '',
     });
 
     return sendSuccess(res, {

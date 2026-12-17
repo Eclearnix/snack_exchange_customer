@@ -3,6 +3,7 @@ import Ingredient, { INGREDIENT_UNITS } from '../models/Ingredient.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import ProductRecipe from '../models/ProductRecipe.js';
+import PurchaseEntry from '../models/PurchaseEntry.js';
 import {
   emitLocalInventoryAlert,
   emitLocalInventoryUpdated,
@@ -325,6 +326,22 @@ export const createIngredient = async (payload, actingUser = null) => {
   });
 
   const overview = await emitAlertSnapshotIfAny();
+
+  if (purchaseCost > 0) {
+    await PurchaseEntry.create({
+      itemType: 'ingredient',
+      itemId: ingredient._id,
+      itemName: ingredient.name,
+      quantity: initialStock,
+      unit: ingredient.unit,
+      purchaseCost,
+      expiryDate: ingredient.expiryDate || null,
+      note: 'Opening ingredient purchase',
+      purchasedBy: actingUser?._id || null,
+      purchasedByName: actingUser?.name || '',
+    });
+  }
+
   return { ingredient, ...overview };
 };
 
@@ -448,6 +465,21 @@ export const updateIngredient = async (ingredientId, payload, actingUser = null)
 
   await ingredient.save();
 
+  if (payload.purchaseCost !== undefined && Number(payload.purchaseCost) > 0) {
+    await PurchaseEntry.create({
+      itemType: 'ingredient',
+      itemId: ingredient._id,
+      itemName: ingredient.name,
+      quantity: Number(payload.restockAmount || payload.adjustAmount || 0),
+      unit: ingredient.unit,
+      purchaseCost: Math.round(Number(payload.purchaseCost) * 100) / 100,
+      expiryDate: ingredient.expiryDate || null,
+      note: String(payload.note || 'Ingredient restock purchase').trim(),
+      purchasedBy: actingUser?._id || null,
+      purchasedByName: actingUser?.name || '',
+    });
+  }
+
   // Keep recipe display names synced if ingredient was renamed
   if (payload.name !== undefined) {
     await ProductRecipe.updateMany(
@@ -458,6 +490,22 @@ export const updateIngredient = async (ingredientId, payload, actingUser = null)
   }
 
   const overview = await emitAlertSnapshotIfAny();
+
+  if (purchaseCost > 0) {
+    await PurchaseEntry.create({
+      itemType: 'ingredient',
+      itemId: ingredient._id,
+      itemName: ingredient.name,
+      quantity: initialStock,
+      unit: ingredient.unit,
+      purchaseCost,
+      expiryDate: ingredient.expiryDate || null,
+      note: 'Opening ingredient purchase',
+      purchasedBy: actingUser?._id || null,
+      purchasedByName: actingUser?.name || '',
+    });
+  }
+
   return { ingredient, ...overview };
 };
 
@@ -897,4 +945,39 @@ export const restoreLocalIngredientsForOrder = async (
 
   await emitAlertSnapshotIfAny();
   return { restored };
+};
+
+export const listPurchaseCosts = async () => {
+  const entries = await PurchaseEntry.find({}).sort({ createdAt: -1 }).limit(300).lean();
+  let totalSpend = 0;
+  let ingredientSpend = 0;
+  let productSpend = 0;
+
+  for (const e of entries) {
+    const cost = Number(e.purchaseCost || 0);
+    totalSpend += cost;
+    if (e.itemType === 'ingredient') ingredientSpend += cost;
+    if (e.itemType === 'product') productSpend += cost;
+  }
+
+  return {
+    entries,
+    totalSpend: Math.round(totalSpend * 100) / 100,
+    ingredientSpend: Math.round(ingredientSpend * 100) / 100,
+    productSpend: Math.round(productSpend * 100) / 100,
+    count: entries.length,
+  };
+};
+
+export const deletePurchaseCostEntry = async (entryId) => {
+  if (!mongoose.Types.ObjectId.isValid(entryId)) {
+    throw new ApiError(400, 'Invalid purchase entry ID.');
+  }
+  await PurchaseEntry.findByIdAndDelete(entryId);
+  return listPurchaseCosts();
+};
+
+export const clearPurchaseCostEntries = async () => {
+  await PurchaseEntry.deleteMany({});
+  return listPurchaseCosts();
 };

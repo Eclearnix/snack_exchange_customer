@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Inventory from '../models/Inventory.js';
 import Product, { isPlanetSodaCategory } from '../models/Product.js';
+import PurchaseEntry from '../models/PurchaseEntry.js';
 import { ApiError } from '../utils/ApiError.js';
 import { emitInventoryUpdated } from '../sockets/socket.js';
 
@@ -184,9 +185,11 @@ export const addStock = async ({
   productId,
   quantity,
   type = 'STOCK_IN',
+  purchaseCost = 0,
   expiryDate = undefined,
   reason = 'Incoming stock replenishment',
   userId = null,
+  userName = '',
 }) => {
   ensureValidObjectId(productId);
 
@@ -269,6 +272,22 @@ export const addStock = async ({
 
   await syncPriceAfterStockChange(productId, userId);
 
+  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  if (costNum > 0) {
+    await PurchaseEntry.create({
+      itemType: 'product',
+      itemId: product._id,
+      itemName: product.name,
+      quantity,
+      unit: isSodaTank ? 'servings' : 'pcs',
+      purchaseCost: costNum,
+      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
+      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      purchasedBy: userId || null,
+      purchasedByName: userName || '',
+    });
+  }
+
   const refreshed = await Inventory.findOne({ productId }).populate(
     'productId',
     'name category image currentPrice status'
@@ -337,6 +356,22 @@ export const updateInventory = async (productId, payload, userId = null) => {
     }
 
     await syncPriceAfterStockChange(productId, userId);
+
+  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  if (costNum > 0) {
+    await PurchaseEntry.create({
+      itemType: 'product',
+      itemId: product._id,
+      itemName: product.name,
+      quantity,
+      unit: isSodaTank ? 'servings' : 'pcs',
+      purchaseCost: costNum,
+      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
+      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      purchasedBy: userId || null,
+      purchasedByName: userName || '',
+    });
+  }
 
     const refreshed = await Inventory.findOne({ productId }).populate(
       'productId',
@@ -460,6 +495,22 @@ export const updateInventory = async (productId, payload, userId = null) => {
   );
 
   await syncPriceAfterStockChange(productId, userId);
+
+  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  if (costNum > 0) {
+    await PurchaseEntry.create({
+      itemType: 'product',
+      itemId: product._id,
+      itemName: product.name,
+      quantity,
+      unit: isSodaTank ? 'servings' : 'pcs',
+      purchaseCost: costNum,
+      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
+      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      purchasedBy: userId || null,
+      purchasedByName: userName || '',
+    });
+  }
 
   const refreshed = await Inventory.findOne({ productId }).populate(
     'productId',
