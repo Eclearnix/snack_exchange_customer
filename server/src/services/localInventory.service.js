@@ -490,22 +490,6 @@ export const updateIngredient = async (ingredientId, payload, actingUser = null)
   }
 
   const overview = await emitAlertSnapshotIfAny();
-
-  if (purchaseCost > 0) {
-    await PurchaseEntry.create({
-      itemType: 'ingredient',
-      itemId: ingredient._id,
-      itemName: ingredient.name,
-      quantity: initialStock,
-      unit: ingredient.unit,
-      purchaseCost,
-      expiryDate: ingredient.expiryDate || null,
-      note: 'Opening ingredient purchase',
-      purchasedBy: actingUser?._id || null,
-      purchasedByName: actingUser?.name || '',
-    });
-  }
-
   return { ingredient, ...overview };
 };
 
