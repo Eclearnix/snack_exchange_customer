@@ -754,9 +754,11 @@ export const deductLocalIngredientsForOrder = async (
     if (unitsOrdered <= 0) continue;
 
     for (const line of recipe.ingredients) {
-      if (line.isOptional) continue;
       const ing = ingMap.get(String(line.ingredientId));
       if (!ing) continue;
+      if (line.isOptional && (Number(ing.currentStock || 0) <= 0 || isDateExpired(ing.expiryDate))) {
+        continue;
+      }
 
       const qtyInIngUnit = convertIngredientUnits(
         line.quantityPerUnit * unitsOrdered,
