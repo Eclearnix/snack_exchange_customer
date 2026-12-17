@@ -66,17 +66,19 @@ export default function CustomerProfilePage() {
   const [btDevice, setBtDevice] = useState(() => getConnectedBluetoothPrinter());
   const [btConnecting, setBtConnecting] = useState(false);
   const [btTesting, setBtTesting] = useState(false);
+  const [btError, setBtError] = useState('');
 
   const handleConnectBluetooth = async () => {
     setBtConnecting(true);
+    setBtError('');
     try {
       const name = await connectBluetoothPrinter();
       setBtDevice(name);
       showSuccess(`Bluetooth printer connected: ${name}`);
     } catch (err) {
-      if (err?.name !== 'NotFoundError') {
-        showError(err?.message || 'Could not connect Bluetooth printer');
-      }
+      const msg = err?.message || 'Could not connect Bluetooth printer.';
+      setBtError(msg);
+      showError(msg, 'Bluetooth Connection');
     } finally {
       setBtConnecting(false);
     }
@@ -85,19 +87,22 @@ export default function CustomerProfilePage() {
   const handleDisconnectBluetooth = () => {
     disconnectBluetoothPrinter();
     setBtDevice(null);
+    setBtError('');
     showSuccess('Bluetooth printer disconnected');
   };
 
   const handleTestBluetoothPrint = async () => {
     setBtTesting(true);
+    setBtError('');
     try {
       const sampleOrder = {
         billNumber: 'TEST-001',
-        tokenNumber: 1,
+        collectionCode: 'T01',
+        fulfillmentMode: 'walk_in',
+        paymentMethod: 'cash',
         createdAt: new Date().toISOString(),
         customerName: 'Test Print',
-        paymentMethod: 'cash',
-        items: [{ name: 'Sample Item', quantity: 1, price: 25 }],
+        items: [{ productName: 'Sample Item', quantity: 1, lineTotal: 25 }],
         totalAmount: 25,
       };
       const text = formatReceiptForEscPos(sampleOrder, activeTemplate || {});
@@ -105,9 +110,9 @@ export default function CustomerProfilePage() {
       setBtDevice(getConnectedBluetoothPrinter());
       showSuccess('Test receipt sent to Bluetooth printer!');
     } catch (err) {
-      if (err?.name !== 'NotFoundError') {
-        showError(err?.message || 'Bluetooth test print failed');
-      }
+      const msg = err?.message || 'Bluetooth test print failed.';
+      setBtError(msg);
+      showError(msg, 'Bluetooth Print Failed');
     } finally {
       setBtTesting(false);
     }
@@ -704,6 +709,12 @@ export default function CustomerProfilePage() {
                   </button>
                 </>
               )}
+            </div>
+          )}
+
+          {btError && (
+            <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
+              {btError}
             </div>
           )}
 
