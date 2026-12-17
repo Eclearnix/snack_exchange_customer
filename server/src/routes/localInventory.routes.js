@@ -73,8 +73,8 @@ router.use(authenticate, authorizeRoles('customer', 'owner', 'admin'));
 
 router.get('/', getLocalInventoryOverview);
 router.get('/purchase-costs', getPurchaseCosts);
-router.delete('/purchase-costs/:entryId', requirePrimaryOwner, deletePurchaseCost);
-router.delete('/purchase-costs', requirePrimaryOwner, clearPurchaseCosts);
+router.delete('/purchase-costs/:entryId', deletePurchaseCost);
+router.delete('/purchase-costs', clearPurchaseCosts);
 router.post('/copy-from-zoho', requirePrimaryOwner, copyFromZoho);
 router.post('/ingredients', requirePosEditor, validateBody(createIngredientSchema), createIngredient);
 router.get('/ingredients/:ingredientId/history', getIngredientHistory);
