@@ -1299,17 +1299,34 @@ export default function CustomerDashboard() {
                               setRecipeStep('products');
                             }
                           }}
-                          className="rounded-2xl bg-[#FAFAFC] border border-[#E2E8F0] hover:border-[#047857] hover:bg-white active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                          className="rounded-2xl bg-[#FAFAFC] border border-[#E2E8F0] hover:border-[#047857] hover:bg-white active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between gap-2.5 min-h-[112px] cursor-pointer"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
-                              {category}
-                            </span>
+                            <div className="h-12 w-12 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
+                              <ProductImage
+                                src={
+                                  recipeProducts.find(
+                                    (rp) =>
+                                      (String(rp.category || '').toLowerCase() === category.toLowerCase() ||
+                                        (category.toLowerCase() === 'mrp items' &&
+                                          String(rp.parentCategory || '').toLowerCase() === 'mrp items')) &&
+                                      rp.image
+                                  )?.image
+                                }
+                                alt={category}
+                                className="h-full w-full"
+                              />
+                            </div>
                             <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                           </div>
-                          <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
-                            {count} {count === 1 ? 'item' : 'items'}
-                          </span>
+                          <div>
+                            <span className="block text-sm font-extrabold text-[#0F172A] leading-snug">
+                              {category}
+                            </span>
+                            <span className="inline-flex items-center mt-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
+                              {count} {count === 1 ? 'item' : 'items'}
+                            </span>
+                          </div>
                         </button>
                       );
                     })}
@@ -1990,17 +2007,34 @@ export default function CustomerDashboard() {
                             setDesktopStep('products');
                           }
                         }}
-                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[100px] cursor-pointer"
+                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between gap-2.5 min-h-[112px] cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
-                            {category}
-                          </span>
+                          <div className="h-12 w-12 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E2E8F0] shrink-0">
+                            <ProductImage
+                              src={
+                                products.find(
+                                  (p) =>
+                                    (String(p.category || '').toLowerCase() === category.toLowerCase() ||
+                                      (category.toLowerCase() === 'mrp items' &&
+                                        String(p.parentCategory || '').toLowerCase() === 'mrp items')) &&
+                                    p.image
+                                )?.image
+                              }
+                              alt={category}
+                              className="h-full w-full"
+                            />
+                          </div>
                           <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                         </div>
-                        <span className="inline-flex items-center self-start mt-2 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
-                          {count} {count === 1 ? 'item' : 'items'}
-                        </span>
+                        <div>
+                          <span className="block text-sm font-extrabold text-[#0F172A] leading-snug">
+                            {category}
+                          </span>
+                          <span className="inline-flex items-center mt-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
+                            {count} {count === 1 ? 'item' : 'items'}
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
