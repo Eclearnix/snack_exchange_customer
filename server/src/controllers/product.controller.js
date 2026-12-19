@@ -116,11 +116,14 @@ export const updateOwnerProduct = async (req, res, next) => {
  */
 export const deleteOwnerProduct = async (req, res, next) => {
   try {
-    const product = await productService.deactivateProduct(req.params.id);
+    const isPermanent = String(req.query?.permanent || '').toLowerCase() === 'true';
+    const product = isPermanent
+      ? await productService.permanentlyDeleteProduct(req.params.id)
+      : await productService.deactivateProduct(req.params.id);
     emitProductsUpdated({ action: 'deleted', productId: product?._id });
     return sendSuccess(res, {
       statusCode: 200,
-      message: 'Product deactivated successfully',
+      message: isPermanent ? 'Product deleted permanently' : 'Product deactivated successfully',
       data: { product },
     });
   } catch (error) {

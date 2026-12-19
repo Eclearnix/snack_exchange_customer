@@ -6,6 +6,7 @@ import Product, {
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
+import ProductRecipe from '../models/ProductRecipe.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
 import { ensurePriceConfigForProduct } from './pricing.service.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -320,5 +321,26 @@ export const deactivateProduct = async (productId) => {
 
   product.status = 'inactive';
   await product.save();
+  return product;
+};
+
+/**
+ * Permanently delete a product and its associated inventory, pricing, and recipe records.
+ */
+export const permanentlyDeleteProduct = async (productId) => {
+  ensureValidObjectId(productId);
+
+  const product = await Product.findByIdAndDelete(productId);
+  if (!product) {
+    throw new ApiError(404, 'Product not found.');
+  }
+
+  await Promise.all([
+    Inventory.deleteMany({ productId }),
+    PriceConfig.deleteMany({ productId }),
+    PriceHistory.deleteMany({ productId }),
+    ProductRecipe.deleteMany({ productId }),
+  ]);
+
   return product;
 };

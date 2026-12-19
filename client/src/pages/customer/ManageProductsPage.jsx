@@ -557,7 +557,7 @@ export default function ManageProductsPage() {
             className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white text-xs font-bold transition-colors cursor-pointer"
           >
             <Edit3 className="h-3.5 w-3.5" />
-            <span>Edit Drink</span>
+            <span>Edit Product</span>
           </button>
 
           <button
@@ -590,7 +590,7 @@ export default function ManageProductsPage() {
   return (
     <DashboardShell
       title="Manage Products"
-      description="Add new drinks, update photos and prices, or show/hide drinks at the counter."
+      description="Add new products, update photos and prices, or show/hide products at the counter."
       actions={
         <div className="hidden lg:flex flex-wrap items-center gap-2">
           <Link
@@ -609,7 +609,7 @@ export default function ManageProductsPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#047857] to-[#047857] text-white text-xs font-bold shadow-sm hover:brightness-95 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Add New Drink</span>
+            <span>Add a Product</span>
           </button>
           <button
             type="button"
