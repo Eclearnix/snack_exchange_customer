@@ -79,27 +79,27 @@ export default function ProductCard({
         </div>
 
         <div className="flex items-center justify-between gap-1.5">
-          <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFC]">
+          <div className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#FAFAFC] overflow-hidden">
             <button
               type="button"
               disabled={qty <= 0}
               onClick={() => onChangeQty?.(pid, Math.max(0, qty - 1))}
-              className="p-1 text-[#475569] hover:text-[#0F172A] disabled:opacity-40 cursor-pointer"
+              className="h-10 w-10 sm:h-9 sm:w-9 flex items-center justify-center text-[#475569] hover:text-[#0F172A] hover:bg-slate-200/60 active:bg-slate-200 disabled:opacity-40 cursor-pointer transition-colors"
               aria-label={`Decrease ${product.name}`}
             >
-              <Minus className="h-3 w-3" />
+              <Minus className="h-4 w-4 stroke-[2.5]" />
             </button>
-            <span className="px-2 text-xs font-mono font-extrabold text-[#0F172A] min-w-[1.4rem] text-center">
+            <span className="px-2.5 text-sm font-mono font-extrabold text-[#0F172A] min-w-[2rem] text-center">
               {qty}
             </span>
             <button
               type="button"
               disabled={isOutOfStock || qty >= maxAllowed}
               onClick={() => onChangeQty?.(pid, Math.min(maxAllowed, qty + 1))}
-              className="p-1 text-[#047857] hover:text-[#047857] disabled:opacity-40 cursor-pointer"
+              className="h-10 w-10 sm:h-9 sm:w-9 flex items-center justify-center text-[#047857] hover:bg-[#ECFDF5] active:bg-[#D1FAE5] disabled:opacity-40 cursor-pointer transition-colors"
               aria-label={`Increase ${product.name}`}
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-4 w-4 stroke-[2.5]" />
             </button>
           </div>
 

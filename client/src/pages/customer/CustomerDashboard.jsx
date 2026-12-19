@@ -2315,22 +2315,22 @@ export default function CustomerDashboard() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#FAFAFC]">
+                        <div className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#FAFAFC] overflow-hidden">
                           <button
                             type="button"
                             onClick={() => handleQtyChange(product._id, Math.max(0, quantity - 1))}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#0F172A] hover:bg-gray-200/60 rounded-l-lg cursor-pointer"
+                            className="h-9 w-9 flex items-center justify-center text-base font-extrabold text-[#0F172A] hover:bg-gray-200/60 cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="w-6 text-center text-[11px] font-bold font-mono">
+                          <span className="w-8 text-center text-xs font-extrabold font-mono">
                             {quantity}
                           </span>
                           <button
                             type="button"
                             disabled={isPlanetSoda && quantity >= avail}
                             onClick={() => handleQtyChange(product._id, quantity + 1)}
-                            className="h-6 w-6 flex items-center justify-center text-xs font-bold text-[#047857] hover:bg-[#ECFDF5] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                            className="h-9 w-9 flex items-center justify-center text-base font-extrabold text-[#047857] hover:bg-[#ECFDF5] disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
