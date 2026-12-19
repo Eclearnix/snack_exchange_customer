@@ -2381,12 +2381,12 @@ export default function CustomerDashboard() {
               })}
             </div>
 
-            {/* Payment Method: Cash / UPI / Card */}
-            <div className="grid grid-cols-3 gap-2">
+            {/* Payment Method: Cash only on PWA (< xl), Cash / UPI / Card on Desktop */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-2">
               {[
-                { key: 'counter_cash', label: 'Cash', icon: Banknote },
-                { key: 'upi', label: 'UPI', icon: Smartphone },
-                { key: 'card', label: 'Card', icon: CreditCard },
+                { key: 'counter_cash', label: 'Cash', icon: Banknote, desktopOnly: false },
+                { key: 'upi', label: 'UPI', icon: Smartphone, desktopOnly: true },
+                { key: 'card', label: 'Card', icon: CreditCard, desktopOnly: true },
               ].map((p) => {
                 const Icon = p.icon;
                 return (
@@ -2394,7 +2394,9 @@ export default function CustomerDashboard() {
                     key={p.key}
                     type="button"
                     onClick={() => setPaymentMethod(p.key)}
-                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    className={`${
+                      p.desktopOnly ? 'hidden xl:inline-flex' : 'inline-flex'
+                    } items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       paymentMethod === p.key
                         ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-sm'
                         : 'bg-[#FAFAFC] text-[#475569] border-[#E2E8F0] hover:border-[#0F172A]/30'
