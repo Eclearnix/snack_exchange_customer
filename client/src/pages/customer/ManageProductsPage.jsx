@@ -1045,6 +1045,13 @@ export default function ManageProductsPage() {
                   .filter((c) => c !== 'All')
                   .map((category) => {
                     const count = categoryCounts.get(category) ?? 0;
+                    const catSample = products.find(
+                      (p) =>
+                        (String(p.category || '').toLowerCase() === category.toLowerCase() ||
+                          (category.toLowerCase() === 'mrp items' &&
+                            String(p.parentCategory || '').toLowerCase() === 'mrp items')) &&
+                        p.image
+                    );
                     return (
                       <button
                         key={category}
@@ -1069,17 +1076,26 @@ export default function ManageProductsPage() {
                             setMobileStep('products');
                           }
                         }}
-                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-4 text-left shadow-sm transition-all flex flex-col justify-between min-h-[96px] cursor-pointer"
+                        className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] active:scale-[0.98] p-3.5 text-left shadow-sm transition-all flex flex-col justify-between gap-2.5 min-h-[112px] cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-extrabold text-[#0F172A] leading-snug">
-                            {category}
-                          </span>
+                          <div className="h-12 w-12 rounded-xl overflow-hidden bg-[#FAFAFC] border border-[#E2E8F0] shrink-0">
+                            <ProductImage
+                              src={catSample?.image}
+                              alt={category}
+                              className="h-full w-full"
+                            />
+                          </div>
                           <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 mt-0.5" />
                         </div>
-                        <span className="inline-flex items-center self-start mt-2 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
-                          {count} {count === 1 ? 'item' : 'items'}
-                        </span>
+                        <div>
+                          <span className="block text-sm font-extrabold text-[#0F172A] leading-snug">
+                            {category}
+                          </span>
+                          <span className="inline-flex items-center mt-1.5 px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F172A] text-[11px] font-bold">
+                            {count} {count === 1 ? 'item' : 'items'}
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
