@@ -200,28 +200,8 @@ export const addStock = async ({
 
   const existing = await ensureInventoryForProduct(productId);
   const isSodaTank = product.inventoryMode === 'soda_tank' || isPlanetSodaCategory(product.category);
-  const servingMl = getServingMl(existing);
-  const tankLitres = getTankLitres(existing);
-  const maxServings = getTankCapacityServings(tankLitres, servingMl);
   const previousAvailable = existing.availableStock;
-
-  if (isSodaTank && previousAvailable + quantity > maxServings) {
-    const remainingServings = Math.max(0, maxServings - previousAvailable);
-    if (remainingServings === 0) {
-      throw new ApiError(
-        400,
-        `${product.name} tank is already full (${formatLitresLabel(previousAvailable, servingMl)} / ${tankLitres} L limit). Increase Tank Capacity first to add more soda.`
-      );
-    }
-    throw new ApiError(
-      400,
-      `Cannot add ${formatLitresLabel(quantity, servingMl)} to ${product.name}. Tank limit is ${tankLitres} L (only ${formatLitresLabel(remainingServings, servingMl)} space left). Increase Tank Capacity first to exceed ${tankLitres} L.`
-    );
-  }
-
-  const filterQuery = isSodaTank
-    ? { productId, availableStock: { $lte: maxServings - quantity } }
-    : { productId };
+  const filterQuery = { productId };
 
   const parsedExpiry =
     expiryDate === undefined
@@ -279,10 +259,10 @@ export const addStock = async ({
       itemId: product._id,
       itemName: product.name,
       quantity,
-      unit: isSodaTank ? 'servings' : 'pcs',
+      unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
       expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
       purchasedByName: userName || '',
     });
@@ -364,10 +344,10 @@ export const updateInventory = async (productId, payload, userId = null) => {
       itemId: product._id,
       itemName: product.name,
       quantity,
-      unit: isSodaTank ? 'servings' : 'pcs',
+      unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
       expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
       purchasedByName: userName || '',
     });
@@ -503,10 +483,10 @@ export const updateInventory = async (productId, payload, userId = null) => {
       itemId: product._id,
       itemName: product.name,
       quantity,
-      unit: isSodaTank ? 'servings' : 'pcs',
+      unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
       expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda stock purchase' : 'Product stock purchase'),
+      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
       purchasedByName: userName || '',
     });

@@ -334,32 +334,13 @@ export default function CounterStockPage() {
     const invItem = items.find((i) => i.productId?._id === productId);
     const isSodaTank = isSodaTankProduct(invItem?.productId);
 
-    if (isSodaTank) {
-      const servingMl = getInvServingMl(invItem);
-      const tankLitres = getInvTankLitres(invItem);
-      const fullServings = getFullTankServings(tankLitres, servingMl);
-      const currentAvailable = invItem?.availableStock || 0;
-      const remainingServings = Math.max(0, fullServings - currentAvailable);
-
-      if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
-        showError(
-          `Please enter Litres in steps of ${servingMl / 1000} L (${servingMl} ml).`,
-          'Invalid Volume'
-        );
-        return;
-      }
-
-      if (invItem && qtyAmount > remainingServings) {
-        showError(
-          remainingServings === 0
-            ? `${productName} tank is already full (${tankLitres} L limit). Increase Tank Size first to add more soda.`
-            : `Cannot add ${formatVolume(qtyAmount, servingMl)}. Tank limit is ${tankLitres} L (only ${formatVolume(remainingServings, servingMl)} space left). Increase Tank Size first to exceed ${tankLitres} L.`,
-          'Tank Limit Reached'
-        );
-        return;
-      }
-    } else if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
-      showError('Please enter a whole positive unit count (e.g. 10).', 'Invalid Quantity');
+    if (!Number.isInteger(qtyAmount) || qtyAmount < 1) {
+      showError(
+        isSodaTank
+          ? 'Please enter a whole positive bottle count (e.g. 24).'
+          : 'Please enter a whole positive unit count (e.g. 10).',
+        'Invalid Quantity'
+      );
       return;
     }
 
@@ -377,7 +358,7 @@ export default function CounterStockPage() {
       setRefillCost((prev) => ({ ...prev, [productId]: '' }));
       showSuccess(
         isSodaTank
-          ? `Added ${formatVolume(qtyAmount, getInvServingMl(invItem))} to ${productName}.`
+          ? `Added ${qtyAmount} bottles to ${productName}.`
           : `Added ${qtyAmount} pcs to ${productName}.`
       );
       setRefillLitres((prev) => ({ ...prev, [productId]: '' }));
@@ -397,12 +378,11 @@ export default function CounterStockPage() {
       handleOpenAction(inv, 'damaged');
       return;
     }
-    const servingMl = getInvServingMl(inv);
-    const qty = isSodaTank ? litresToServings(raw, servingMl) : Math.round(Number(raw));
+    const qty = Math.round(Number(raw));
     if (!Number.isInteger(qty) || qty < 1) {
       showError(
         isSodaTank
-          ? `Please enter Litres in steps of ${servingMl / 1000} L (${servingMl} ml).`
+          ? 'Please enter a whole positive bottle count.'
           : 'Please enter a whole positive unit count.',
         'Invalid Quantity'
       );
@@ -411,7 +391,7 @@ export default function CounterStockPage() {
     if (qty > (inv.availableStock || 0)) {
       showError(
         isSodaTank
-          ? `Cannot remove ${formatVolume(qty, servingMl)}; only ${formatVolume(inv.availableStock || 0, servingMl)} left.`
+          ? `Cannot remove ${qty} bottles; only ${inv.availableStock || 0} bottles left.`
           : `Cannot remove ${qty} pcs; only ${inv.availableStock || 0} pcs left.`,
         'Insufficient Stock'
       );
@@ -953,7 +933,7 @@ export default function CounterStockPage() {
                       </h3>
                       <p className="text-xs font-mono font-bold text-[#047857]">
                         {formatINR(product.currentPrice)}
-                        {isSodaTank ? ` / ${servingMl} ml` : ''}
+                        {isSodaTank ? ' / bottle' : ''}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <label className="text-[10px] font-bold text-[#475569]">Exp:</label>
@@ -1007,10 +987,10 @@ export default function CounterStockPage() {
                           ? 'Product Expired'
                           : isSodaTank
                             ? isOut
-                              ? 'Tank Empty'
+                              ? 'Out of Stock'
                               : isLow
-                                ? `Low (${formatVolume(available, servingMl)})`
-                              : `${formatVolume(available, servingMl)} Left`
+                                ? `Low (${available} bottles)`
+                                : `${available} bottles Left`
                           : !hasRecipe
                             ? 'No Recipe Set'
                             : isOut
@@ -1031,23 +1011,15 @@ export default function CounterStockPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => handleOpenAction(inv, 'capacity')}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5]/80 border border-[#047857]/20 hover:border-[#047857] text-xs font-semibold text-[#0F172A] cursor-pointer"
-                          >
-                            <Boxes className="h-3.5 w-3.5 text-[#047857]" />
-                            <span>Limit: {tankLitres} L</span>
-                          </button>
-                          <button
-                            type="button"
                             onClick={() => handleOpenAction(inv, 'threshold')}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/80 border border-amber-200 hover:border-amber-400 text-xs font-semibold text-[#0F172A] cursor-pointer"
                           >
                             <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                            <span>Alert: {formatVolume(threshold, servingMl)}</span>
+                            <span>Alert: {threshold} bottles</span>
                           </button>
                         </div>
                         <span className="text-xs font-mono font-bold text-[#0F172A]">
-                          {formatVolume(available, servingMl)} / {tankLitres} L
+                          {available} bottles Left
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
@@ -1055,23 +1027,23 @@ export default function CounterStockPage() {
                           className={`h-full rounded-full transition-all ${
                             isOut ? 'bg-[#EF4444]' : isLow ? 'bg-amber-500' : 'bg-[#047857]'
                           }`}
-                          style={{ width: `${fillRatio}%` }}
+                          style={{ width: `${Math.min(100, available > 0 ? Math.max(12, Math.round((available / Math.max(threshold * 4, available)) * 100)) : 0)}%` }}
                         />
                       </div>
                     </div>
 
-                    {/* Compact Bottom Action Row (planet Sodas only) */}
+                    {/* Compact Bottom Action Row (planet Sodas direct bottle stock) */}
                     <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="number"
-                          min={servingMl / 1000}
-                          step={servingMl / 1000}
+                          min="1"
+                          step="1"
                           value={refillLitres[pid] ?? ''}
                           onChange={(e) =>
                             setRefillLitres((prev) => ({ ...prev, [pid]: e.target.value }))
                           }
-                          placeholder="Litres"
+                          placeholder="Bottles"
                           className="w-20 h-9 rounded-xl bg-white/95 border border-[#E2E8F0] px-2.5 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#047857]"
                         />
                         <input
@@ -1092,13 +1064,13 @@ export default function CounterStockPage() {
                             submitRefill(
                               pid,
                               product.name,
-                              litresToServings(refillLitres[pid], servingMl),
+                              Math.round(Number(refillLitres[pid] || 0)),
                               'STOCK_IN'
                             )
                           }
                           className="h-9 px-3 rounded-xl bg-[#ECFDF5] border border-[#047857]/20 hover:bg-[#047857] text-xs font-bold text-[#047857] hover:text-white transition-colors cursor-pointer disabled:opacity-45"
                         >
-                          + Fill
+                          + Add Bottles
                         </button>
                         <button
                           type="button"
@@ -1106,19 +1078,9 @@ export default function CounterStockPage() {
                           onClick={() => handleRemoveStock(inv, true)}
                           className="h-9 px-3 rounded-xl bg-red-50/80 border border-red-200 hover:bg-red-100 text-xs font-bold text-[#EF4444] transition-colors cursor-pointer disabled:opacity-45"
                         >
-                          — Remove Litres
+                          — Remove
                         </button>
                       </div>
-
-                      <button
-                        type="button"
-                        disabled={submitting || topUpServings === 0}
-                        onClick={() => submitRefill(pid, product.name, topUpServings, 'STOCK_IN')}
-                        className="ml-auto h-9 px-4 rounded-xl bg-[#047857] hover:brightness-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                      >
-                        <PackagePlus className="h-3.5 w-3.5" />
-                        <span>Fill Tank</span>
-                      </button>
                     </div>
                   </>
                 ) : (
