@@ -36,6 +36,10 @@ export const deactivateCounterProduct = (id) => {
   return api.delete(`/owner/products/${id}`);
 };
 
+export const deleteCounterProductPermanently = (id) => {
+  return api.delete(`/owner/products/${id}`, { params: { permanent: 'true' } });
+};
+
 export const uploadCounterProductImage = (payload) => {
   return api.post('/owner/products/upload-image', payload);
 };

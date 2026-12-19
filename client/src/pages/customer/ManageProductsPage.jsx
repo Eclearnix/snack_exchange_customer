@@ -27,6 +27,7 @@ import {
   createCounterProduct,
   createPosIngredient,
   deactivateCounterProduct,
+  deleteCounterProductPermanently,
   deletePosIngredient,
   getManageableProducts,
   getPosIngredientsOverview,
@@ -456,6 +457,19 @@ export default function ManageProductsPage() {
     }
   };
 
+  const handleDeleteProductPermanently = async (product) => {
+    setBusyId(`del:${product._id}`);
+    try {
+      await deleteCounterProductPermanently(product._id);
+      setProducts((prev) => prev.filter((p) => p._id !== product._id));
+      showSuccess(`Deleted ${product.name} completely.`);
+    } catch (err) {
+      showError(err?.message || 'Could not delete product.', 'Delete Failed');
+    } finally {
+      setBusyId('');
+    }
+  };
+
   if (!allowCounterProductManipulation) {
     return (
       <DashboardShell
@@ -562,7 +576,7 @@ export default function ManageProductsPage() {
 
           <button
             type="button"
-            disabled={busyId === product._id}
+            disabled={busyId === product._id || busyId === `del:${product._id}`}
             onClick={() => handleToggleStatus(product)}
             className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
               isActive
@@ -581,6 +595,17 @@ export default function ManageProductsPage() {
                 <span>Show</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            disabled={busyId === product._id || busyId === `del:${product._id}`}
+            onClick={() => handleDeleteProductPermanently(product)}
+            title="Delete product permanently"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{busyId === `del:${product._id}` ? '...' : 'Delete'}</span>
           </button>
         </div>
       </div>
