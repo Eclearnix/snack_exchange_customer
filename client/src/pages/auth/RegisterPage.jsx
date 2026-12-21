@@ -9,7 +9,7 @@ import { requestGoogleAccessToken } from '../../utils/googleAuth';
 import { getDashboardPathByRole } from '../../utils/roleRedirect';
 
 export default function RegisterPage() {
-  const { register, loginWithGoogle } = useAuth();
+  const { register, loginWithGoogle, logout } = useAuth();
   const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
 
@@ -65,8 +65,14 @@ export default function RegisterPage() {
         phone: cleanPhone,
         password: formData.password,
       });
-      showSuccess(`Welcome to Snack Exchange, ${user.name}!`, 'Account Created');
-      navigate(getDashboardPathByRole(user.role), { replace: true });
+      showSuccess(
+        `Account created for ${user.name}! Please sign in manually or with Google.`,
+        'Registration Complete'
+      );
+      navigate('/login', {
+        replace: true,
+        state: { registeredEmail: cleanEmail, skipShowcase: true },
+      });
     } catch (err) {
       showError(err.message, 'Registration Failed');
     } finally {
@@ -79,8 +85,15 @@ export default function RegisterPage() {
     try {
       const accessToken = await requestGoogleAccessToken();
       const user = await loginWithGoogle({ accessToken });
-      showSuccess(`Welcome, ${user.name}!`, 'Google Sign-Up');
-      navigate(getDashboardPathByRole(user.role), { replace: true });
+      logout();
+      showSuccess(
+        `Account created for ${user.name}! Please sign in manually or with Google.`,
+        'Registration Complete'
+      );
+      navigate('/login', {
+        replace: true,
+        state: { registeredEmail: user.email || '', skipShowcase: true },
+      });
     } catch (err) {
       showError(err.message, 'Google Sign-Up Failed');
     } finally {

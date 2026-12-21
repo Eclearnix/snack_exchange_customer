@@ -76,15 +76,11 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
-  const register = useCallback(
-    async (payload) => {
-      const response = await registerCustomer(payload);
-      const { token: accessToken, user: registeredUser, counterPinRequired: pinReq } = response.data;
-      persistSession(accessToken, registeredUser, pinReq);
-      return registeredUser;
-    },
-    [persistSession]
-  );
+  const register = useCallback(async (payload) => {
+    const response = await registerCustomer(payload);
+    const { user: registeredUser } = response.data;
+    return registeredUser;
+  }, []);
 
   const loginWithGoogle = useCallback(
     async (tokenPayload) => {

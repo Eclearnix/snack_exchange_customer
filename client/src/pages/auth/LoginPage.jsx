@@ -56,15 +56,18 @@ export default function LoginPage() {
   const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [showLoginForm, setShowLoginForm] = useState(false);
+  const [showLoginForm, setShowLoginForm] = useState(
+    Boolean(location.state?.registeredEmail || location.state?.skipShowcase)
+  );
 
   useEffect(() => {
+    if (showLoginForm) return undefined;
     const timer = setTimeout(() => setShowLoginForm(true), 5000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [showLoginForm]);
 
   const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) || '';
-  const initialEmail = location.state?.resetEmail || savedEmail;
+  const initialEmail = location.state?.registeredEmail || location.state?.resetEmail || savedEmail;
 
   const [formData, setFormData] = useState({
     email: initialEmail,
