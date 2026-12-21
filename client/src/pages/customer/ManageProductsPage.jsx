@@ -224,25 +224,37 @@ export default function ManageProductsPage() {
   };
 
   const handleRestockIngredient = async (ing) => {
-    const amount = Number(restockDrafts[ing._id] || 0);
-    if (!Number.isFinite(amount) || amount <= 0) return;
+    const rawAmount = restockDrafts[ing._id];
+    const amount = rawAmount === undefined || rawAmount === '' ? 0 : Number(rawAmount);
+    const hasCost = restockCostDrafts[ing._id] !== undefined && restockCostDrafts[ing._id] !== '';
+    const hasExpiry = Boolean(restockExpiryDrafts[ing._id]);
+    if ((!Number.isFinite(amount) || amount <= 0) && !hasCost && !hasExpiry) return;
+    if (rawAmount !== undefined && rawAmount !== '' && (!Number.isFinite(amount) || amount < 0)) return;
     setIngBusy(`restock:${ing._id}`);
     try {
       const payload = {
-        restockAmount: amount,
-        note: 'PWA Inventory restock',
+        note: amount > 0 ? 'PWA Inventory restock' : 'PWA Inventory expiry/cost update',
       };
-      if (restockCostDrafts[ing._id] !== undefined && restockCostDrafts[ing._id] !== '') {
+      if (amount > 0) {
+        payload.restockAmount = amount;
+      }
+      if (hasCost) {
         payload.purchaseCost = Math.max(0, Number(restockCostDrafts[ing._id] || 0));
       }
-      if (restockExpiryDrafts[ing._id]) {
+      if (hasExpiry) {
         payload.expiryDate = restockExpiryDrafts[ing._id];
       }
       await updatePosIngredient(ing._id, payload);
       setRestockDrafts((prev) => ({ ...prev, [ing._id]: '' }));
       setRestockCostDrafts((prev) => ({ ...prev, [ing._id]: '' }));
       setRestockExpiryDrafts((prev) => ({ ...prev, [ing._id]: '' }));
-      showSuccess(`Restocked ${ing.name} (+${amount} ${ing.unit}).`);
+      showSuccess(
+        amount > 0
+          ? `Restocked ${ing.name} (+${amount} ${ing.unit}).`
+          : hasExpiry
+            ? `Updated expiry date for ${ing.name}.`
+            : `Updated ${ing.name}.`
+      );
       await loadIngredients();
     } catch (err) {
       showError(err.message, 'Restock Failed');
@@ -273,6 +285,10 @@ export default function ManageProductsPage() {
       String(existing[0].ingredientName || '').trim().toLowerCase() ===
         String(rp.name || '').trim().toLowerCase();
 
+    const matchedIng = ingredients.find(
+      (i) => String(i.name || '').trim().toLowerCase() === String(rp.name || '').trim().toLowerCase()
+    );
+
     setRecipeModal({
       product: rp,
       mode: isFrozenExisting ? 'frozen' : 'ingredients',
@@ -283,6 +299,10 @@ export default function ManageProductsPage() {
         isOptional: Boolean(r.isOptional),
       })),
       frozenCount: isFrozenExisting && rp.maxMakeableUnits != null ? String(rp.maxMakeableUnits) : '',
+      frozenCost: '',
+      frozenExpiry: matchedIng?.expiryDate
+        ? new Date(matchedIng.expiryDate).toISOString().slice(0, 10)
+        : '',
     });
   };
 
@@ -303,12 +323,22 @@ export default function ManageProductsPage() {
           (i) => String(i.name || '').trim().toLowerCase() === targetName.toLowerCase()
         );
         let ingredientId = existingIng?._id;
+        const hasFrozenCost =
+          recipeModal.frozenCost !== undefined && recipeModal.frozenCost !== '';
+        const hasFrozenExpiry = Boolean(recipeModal.frozenExpiry);
         if (existingIng) {
-          if (count > 0) {
-            await updatePosIngredient(existingIng._id, {
-              restockAmount: count,
-              note: 'Frozen product stock added (PWA)',
-            });
+          const updatePayload = {
+            note: 'Frozen product stock added (PWA)',
+          };
+          if (count > 0) updatePayload.restockAmount = count;
+          if (hasFrozenCost) {
+            updatePayload.purchaseCost = Math.max(0, Number(recipeModal.frozenCost || 0));
+          }
+          if (hasFrozenExpiry) {
+            updatePayload.expiryDate = recipeModal.frozenExpiry;
+          }
+          if (count > 0 || hasFrozenCost || hasFrozenExpiry) {
+            await updatePosIngredient(existingIng._id, updatePayload);
           }
         } else {
           const createdRes = await createPosIngredient({
@@ -316,6 +346,8 @@ export default function ManageProductsPage() {
             unit: 'pcs',
             currentStock: count,
             lowStockThreshold: 5,
+            purchaseCost: hasFrozenCost ? Math.max(0, Number(recipeModal.frozenCost || 0)) : 0,
+            expiryDate: hasFrozenExpiry ? recipeModal.frozenExpiry : null,
           });
           ingredientId = createdRes?.data?.ingredient?._id;
         }
@@ -1546,6 +1578,41 @@ export default function ManageProductsPage() {
                       placeholder="e.g. 25"
                       className="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] px-3 text-sm font-mono font-bold text-[#0F172A] focus:border-[#047857] focus:outline-none"
                     />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                        Purchase Cost (₹, optional)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={recipeModal.frozenCost ?? ''}
+                        onChange={(e) =>
+                          setRecipeModal((prev) =>
+                            prev ? { ...prev, frozenCost: e.target.value } : null
+                          )
+                        }
+                        placeholder="e.g. 250"
+                        className="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] px-3 text-sm font-mono text-[#0F172A] focus:border-[#047857] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                        Expiry Date (optional)
+                      </label>
+                      <input
+                        type="date"
+                        value={recipeModal.frozenExpiry ?? ''}
+                        onChange={(e) =>
+                          setRecipeModal((prev) =>
+                            prev ? { ...prev, frozenExpiry: e.target.value } : null
+                          )
+                        }
+                        className="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] px-3 text-sm text-[#0F172A] focus:border-[#047857] focus:outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               ) : (
