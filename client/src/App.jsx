@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
@@ -18,6 +19,7 @@ import ManageProductsPage from './pages/customer/ManageProductsPage';
 import CounterStockPage from './pages/customer/CounterStockPage';
 import MarketTvPage from './pages/public/MarketTvPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
+import { reconnectSavedBluetoothPrinter } from './utils/bluetoothPrinter';
 
 function RootRedirect() {
   const { isAuthenticated, loading, user } = useAuth();
@@ -38,6 +40,10 @@ function RootRedirect() {
 }
 
 export default function App() {
+  useEffect(() => {
+    reconnectSavedBluetoothPrinter().catch(() => {});
+  }, []);
+
   return (
     <ToastProvider>
       <AuthProvider>

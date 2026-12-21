@@ -38,6 +38,7 @@ import {
   getConnectedBluetoothPrinter,
   isBluetoothSupported,
   printEscPosText,
+  reconnectSavedBluetoothPrinter,
 } from '../../utils/bluetoothPrinter';
 
 export default function CustomerProfilePage() {
@@ -71,6 +72,20 @@ export default function CustomerProfilePage() {
   const [btTesting, setBtTesting] = useState(false);
   const [btError, setBtError] = useState('');
   const [testReceiptOrder, setTestReceiptOrder] = useState(null);
+
+  useEffect(() => {
+    const syncPrinter = (event) => {
+      const nextName = event?.detail?.name ?? getConnectedBluetoothPrinter();
+      setBtDevice(nextName);
+    };
+    window.addEventListener('se:bt-printer-changed', syncPrinter);
+    reconnectSavedBluetoothPrinter()
+      .then((name) => {
+        if (name) setBtDevice(name);
+      })
+      .catch(() => {});
+    return () => window.removeEventListener('se:bt-printer-changed', syncPrinter);
+  }, []);
 
   const buildSampleTestOrder = () => ({
     _id: `test-${Date.now()}`,
