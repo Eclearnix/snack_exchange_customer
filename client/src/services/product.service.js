@@ -12,6 +12,10 @@ export const getShopSettings = () => {
   return api.get('/settings');
 };
 
+export const getPublicShopSettings = () => {
+  return api.get('/settings/public');
+};
+
 export const updateTvSyncInterval = (payload) => {
   return api.patch('/settings/sync-interval', payload);
 };

@@ -15,8 +15,10 @@ import {
   MIN_TV_SYNC_INTERVAL_SEC,
   normalizePrinterTemplate,
   normalizeSirenAlertDurationSec,
+  normalizeMenuCardDurationMin,
   normalizeSyncIntervalSec,
   updateCounterAccessPin,
+  updateMenuCardDuration,
   updatePrinterTemplateSettings,
   updateShopSettings,
   updateSirenAlertDuration,
@@ -54,12 +56,20 @@ const sirenDurationSchema = z.object({
     ),
 });
 
+const menuCardDurationSchema = z.object({
+  menuCardDurationMin: z.coerce
+    .number({ invalid_type_error: 'menuCardDurationMin must be a number' })
+    .min(1, 'Minimum Menu Card timing is 1 minute')
+    .max(120, 'Maximum Menu Card timing is 120 minutes'),
+});
+
 const updateSettingsSchema = z.object({
   allowCounterProductManipulation: z.boolean({
     required_error: 'allowCounterProductManipulation boolean is required',
   }),
   tvSyncIntervalSec: syncIntervalSchema.shape.tvSyncIntervalSec.optional(),
   sirenAlertDurationSec: sirenDurationSchema.shape.sirenAlertDurationSec.optional(),
+  menuCardDurationMin: menuCardDurationSchema.shape.menuCardDurationMin.optional(),
 });
 
 const counterPinSchema = z.object({
@@ -78,6 +88,7 @@ router.get('/public', async (_req, res, next) => {
       data: {
         tvSyncIntervalSec: normalizeSyncIntervalSec(settings?.tvSyncIntervalSec),
         sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings?.sirenAlertDurationSec),
+        menuCardDurationMin: normalizeMenuCardDurationMin(settings?.menuCardDurationMin),
         printerTemplate: normalizePrinterTemplate(settings?.printerTemplate),
       },
     });
@@ -148,6 +159,25 @@ router.patch(
       return sendSuccess(res, {
         statusCode: 200,
         message: `Siren price-break display time updated to ${settings.sirenAlertDurationSec} seconds.`,
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+router.patch(
+  '/menu-card-timings',
+  authorizeRoles('owner', 'admin'),
+  requirePrimaryOwner,
+  validateBody(menuCardDurationSchema),
+  async (req, res, next) => {
+    try {
+      const settings = await updateMenuCardDuration(req.body, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: `Menu Card session timing updated to ${settings.menuCardDurationMin} minute(s).`,
         data: { settings },
       });
     } catch (error) {

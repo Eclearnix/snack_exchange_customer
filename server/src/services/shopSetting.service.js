@@ -12,6 +12,10 @@ export const DEFAULT_SIREN_ALERT_DURATION_SEC = 5;
 export const MIN_SIREN_ALERT_DURATION_SEC = 2;
 export const MAX_SIREN_ALERT_DURATION_SEC = 120;
 
+export const DEFAULT_MENU_CARD_DURATION_MIN = 5;
+export const MIN_MENU_CARD_DURATION_MIN = 1;
+export const MAX_MENU_CARD_DURATION_MIN = 120;
+
 const clampSettingSeconds = (value, fallback, min, max) => {
   const num = Math.round(Number(value));
   if (!Number.isFinite(num) || num <= 0) {
@@ -36,11 +40,20 @@ export const normalizeSirenAlertDurationSec = (value) =>
     MAX_SIREN_ALERT_DURATION_SEC
   );
 
+export const normalizeMenuCardDurationMin = (value) =>
+  clampSettingSeconds(
+    value,
+    DEFAULT_MENU_CARD_DURATION_MIN,
+    MIN_MENU_CARD_DURATION_MIN,
+    MAX_MENU_CARD_DURATION_MIN
+  );
+
 const emitSettingsPayload = (settings) => {
   emitShopSettingsUpdated({
     allowCounterProductManipulation: Boolean(settings.allowCounterProductManipulation),
     tvSyncIntervalSec: normalizeSyncIntervalSec(settings.tvSyncIntervalSec),
     sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings.sirenAlertDurationSec),
+    menuCardDurationMin: normalizeMenuCardDurationMin(settings.menuCardDurationMin),
     updatedAt: settings.updatedAt || new Date().toISOString(),
   });
 };
@@ -74,7 +87,7 @@ export const getShopSettings = async () => {
  * Update shop-wide permissions controlled by the Primary Shop Owner.
  */
 export const updateShopSettings = async (
-  { allowCounterProductManipulation, tvSyncIntervalSec, sirenAlertDurationSec },
+  { allowCounterProductManipulation, tvSyncIntervalSec, sirenAlertDurationSec, menuCardDurationMin },
   userId
 ) => {
   const setFields = {
@@ -88,6 +101,9 @@ export const updateShopSettings = async (
   }
   if (sirenAlertDurationSec !== undefined) {
     setFields.sirenAlertDurationSec = normalizeSirenAlertDurationSec(sirenAlertDurationSec);
+  }
+  if (menuCardDurationMin !== undefined) {
+    setFields.menuCardDurationMin = normalizeMenuCardDurationMin(menuCardDurationMin);
   }
 
   const settings = await withDbRetry(() =>
@@ -152,6 +168,19 @@ export const updateSirenAlertDuration = async ({ sirenAlertDurationSec }, userId
       fieldName: 'sirenAlertDurationSec',
       value: normalizeSirenAlertDurationSec(sirenAlertDurationSec),
       setOnInsertDefaults: { tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC },
+    },
+    userId
+  );
+
+export const updateMenuCardDuration = async ({ menuCardDurationMin }, userId) =>
+  updateTimingField(
+    {
+      fieldName: 'menuCardDurationMin',
+      value: normalizeMenuCardDurationMin(menuCardDurationMin),
+      setOnInsertDefaults: {
+        tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC,
+        sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC,
+      },
     },
     userId
   );
@@ -232,6 +261,7 @@ export const formatSafeShopSettings = (settings) => {
   return {
     ...plain,
     counterPinEnabled,
+    menuCardDurationMin: normalizeMenuCardDurationMin(plain.menuCardDurationMin),
     printerTemplate: activeTemplate,
     printerTemplates: rawList,
     activePrinterTemplateId: String(plain.activePrinterTemplateId || activeTemplate.id || 'default'),

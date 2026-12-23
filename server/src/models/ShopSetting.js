@@ -24,6 +24,12 @@ const shopSettingSchema = new mongoose.Schema(
       min: 2,
       max: 120,
     },
+    menuCardDurationMin: {
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 120,
+    },
     counterAccessPinHash: {
       type: String,
       default: '',
