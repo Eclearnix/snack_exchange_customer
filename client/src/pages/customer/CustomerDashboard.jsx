@@ -70,6 +70,21 @@ export default function CustomerDashboard() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [mobileStep, setMobileStep] = useState('categories'); // 'categories' | 'diet' | 'products' | 'bill'
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+
+  useEffect(() => {
+    const onShellBack = (e) => {
+      if (mobileStep === 'bill') {
+        e.preventDefault();
+        setMobileStep('products');
+      } else if (mobileStep === 'products' || mobileStep === 'diet') {
+        e.preventDefault();
+        setMobileStep('categories');
+        setSearch('');
+      }
+    };
+    window.addEventListener('se:pwa-back', onShellBack);
+    return () => window.removeEventListener('se:pwa-back', onShellBack);
+  }, [mobileStep]);
   const [desktopStep, setDesktopStep] = useState('categories'); // 'categories' | 'diet' | 'products'
   const [desktopDietFilter, setDesktopDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
@@ -1718,14 +1733,6 @@ export default function CustomerDashboard() {
                 return (
                   <div className="space-y-4">
                     <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setMobileStep('categories')}
-                        className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-                      >
-                        <ArrowLeft className="h-5 w-5" />
-                        <span>Categories</span>
-                      </button>
                       <span className="text-sm font-extrabold text-[#0F172A] truncate">
                         {selectedCategory}
                       </span>
@@ -1818,17 +1825,6 @@ export default function CustomerDashboard() {
                   <div className="space-y-4">
                     <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMobileStep('categories');
-                            setSearch('');
-                          }}
-                          className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-                        >
-                          <ArrowLeft className="h-5 w-5" />
-                          <span>Categories</span>
-                        </button>
                         <span className="text-sm font-extrabold text-[#0F172A] truncate">
                           {selectedCategory}
                         </span>
@@ -2292,14 +2288,6 @@ export default function CustomerDashboard() {
           }`}
         >
           <div className="xl:hidden flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileStep('products')}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span>Add More Items</span>
-            </button>
             <button
               type="button"
               onClick={() => setMobileStep('categories')}

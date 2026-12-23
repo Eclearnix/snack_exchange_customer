@@ -142,6 +142,9 @@ export default function DashboardShell({ title, description, actions = null, chi
   };
 
   const handleBack = () => {
+    const evt = new CustomEvent('se:pwa-back', { cancelable: true });
+    const notCancelled = window.dispatchEvent(evt);
+    if (!notCancelled) return;
     if (window.history.state?.idx > 0) {
       navigate(-1);
       return;
@@ -294,7 +297,7 @@ export default function DashboardShell({ title, description, actions = null, chi
             <button
               type="button"
               onClick={handleBack}
-              className="mt-0.5 inline-flex items-center gap-2.5 px-6 py-3.5 lg:px-3 lg:py-1.5 min-h-[48px] lg:min-h-0 rounded-2xl lg:rounded-xl bg-red-600 hover:bg-red-700 lg:bg-white lg:hover:bg-[#ECFDF5] border border-red-600 lg:border-[#E2E8F0] lg:hover:border-[#047857]/40 text-base lg:text-xs font-extrabold lg:font-semibold text-white lg:text-[#0F172A] lg:hover:text-[#047857] shadow-md lg:shadow-sm transition-colors cursor-pointer shrink-0"
+              className="mt-0.5 inline-flex items-center gap-2.5 px-6 py-3.5 lg:px-3 lg:py-1.5 min-h-[48px] lg:min-h-0 rounded-2xl lg:rounded-xl bg-[#047857] hover:bg-[#065F46] lg:bg-white lg:hover:bg-[#ECFDF5] border border-[#047857] lg:border-[#E2E8F0] lg:hover:border-[#047857]/40 text-base lg:text-xs font-extrabold lg:font-semibold text-white lg:text-[#0F172A] lg:hover:text-[#047857] shadow-md lg:shadow-sm transition-colors cursor-pointer shrink-0"
               aria-label="Go back"
             >
               <ArrowLeft className="h-5 w-5 lg:h-3.5 lg:w-3.5 text-white lg:text-[#047857]" />

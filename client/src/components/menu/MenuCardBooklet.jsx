@@ -12,13 +12,29 @@ const stripVariantSuffix = (name = '') =>
     .trim()
     .toLowerCase();
 
-export default function MenuCardBooklet() {
+export default function MenuCardBooklet({ useShellBack = false }) {
   const { socket } = useSocket();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+
+  useEffect(() => {
+    if (!useShellBack) return undefined;
+    const onShellBack = (e) => {
+      if (selectedCategory) {
+        e.preventDefault();
+        setSelectedCategory('');
+        setDietFilter('all');
+      } else if (search.trim()) {
+        e.preventDefault();
+        setSearch('');
+      }
+    };
+    window.addEventListener('se:pwa-back', onShellBack);
+    return () => window.removeEventListener('se:pwa-back', onShellBack);
+  }, [useShellBack, selectedCategory, search]);
 
   const loadProducts = useCallback(async ({ silent = false } = {}) => {
     try {
@@ -308,17 +324,21 @@ export default function MenuCardBooklet() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {!isSearching ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('');
-                  setDietFilter('all');
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Categories
-              </button>
+              !useShellBack ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('');
+                    setDietFilter('all');
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Categories
+                </button>
+              ) : (
+                <span />
+              )
             ) : (
               <span className="text-sm font-extrabold text-[#0F172A]">
                 Search results for &ldquo;{search}&rdquo;

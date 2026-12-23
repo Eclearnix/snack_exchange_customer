@@ -22,7 +22,7 @@ export default function CustomerMenuCardPage() {
         </button>
       }
     >
-      <MenuCardBooklet />
+      <MenuCardBooklet useShellBack />
       <MenuCardQrModal isOpen={qrOpen} onClose={() => setQrOpen(false)} />
     </DashboardShell>
   );

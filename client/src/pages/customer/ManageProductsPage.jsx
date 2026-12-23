@@ -60,6 +60,21 @@ export default function ManageProductsPage() {
   const [mobileDietFilter, setMobileDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
   const [mobileFeature, setMobileFeature] = useState(null); // null | 'inventory' | 'recipes'
+
+  useEffect(() => {
+    const onShellBack = (e) => {
+      if (mobileFeature) {
+        e.preventDefault();
+        setMobileFeature(null);
+      } else if (mobileStep === 'products' || mobileStep === 'diet') {
+        e.preventDefault();
+        setMobileStep('categories');
+        setSearch('');
+      }
+    };
+    window.addEventListener('se:pwa-back', onShellBack);
+    return () => window.removeEventListener('se:pwa-back', onShellBack);
+  }, [mobileFeature, mobileStep]);
   const [ingData, setIngData] = useState({ ingredients: [], products: [] });
   const [ingName, setIngName] = useState('');
   const [ingUnit, setIngUnit] = useState('g');
@@ -922,14 +937,6 @@ export default function ManageProductsPage() {
           <div className="space-y-4">
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileFeature(null)}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-                >
-                  <ArrowLeft className="h-5 w-5" />
-                  <span>Back</span>
-                </button>
                 <span className="text-sm font-extrabold text-[#0F172A]">Set Recipes</span>
               </div>
 
@@ -1167,14 +1174,6 @@ export default function ManageProductsPage() {
             return (
               <div className="space-y-4">
                 <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileStep('categories')}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                    <span>Categories</span>
-                  </button>
                   <span className="text-sm font-extrabold text-[#0F172A] truncate">
                     {selectedCategory}
                   </span>
@@ -1243,17 +1242,6 @@ export default function ManageProductsPage() {
               <div className="space-y-4">
                 <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileStep('categories');
-                        setSearch('');
-                      }}
-                      className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-                    >
-                      <ArrowLeft className="h-5 w-5" />
-                      <span>Categories</span>
-                    </button>
                     <span className="text-sm font-extrabold text-[#0F172A] truncate">
                       {selectedCategory}
                     </span>

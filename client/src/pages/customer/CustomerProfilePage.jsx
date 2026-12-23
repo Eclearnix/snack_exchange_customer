@@ -87,6 +87,17 @@ export default function CustomerProfilePage() {
     return () => window.removeEventListener('se:bt-printer-changed', syncPrinter);
   }, []);
 
+  useEffect(() => {
+    const onShellBack = (e) => {
+      if (mobileSection) {
+        e.preventDefault();
+        setMobileSection(null);
+      }
+    };
+    window.addEventListener('se:pwa-back', onShellBack);
+    return () => window.removeEventListener('se:pwa-back', onShellBack);
+  }, [mobileSection]);
+
   const buildSampleTestOrder = () => ({
     _id: `test-${Date.now()}`,
     billNumber: 'TEST-001',
@@ -395,18 +406,7 @@ export default function CustomerProfilePage() {
               );
             })}
           </div>
-        ) : (
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileSection(null)}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span>All Settings</span>
-            </button>
-          </div>
-        )}
+        ) : null}
 
         {/* Selected Setting Panel */}
         <div className="grid grid-cols-1 gap-6">
