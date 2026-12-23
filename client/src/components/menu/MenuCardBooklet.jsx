@@ -139,10 +139,14 @@ export default function MenuCardBooklet() {
         key={product._id}
         className="rounded-2xl bg-[#FAFAFC] hover:bg-white border border-[#E2E8F0] hover:border-[#047857]/40 p-3.5 transition-all flex gap-3.5 items-start shadow-2xs"
       >
-        <div className="relative h-24 w-24 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
+        <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
           <img
             src={imgSrc}
             alt={product.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = getDefaultProductImage(product.name, product.category);
+            }}
             className="h-full w-full object-cover"
             loading="lazy"
           />
@@ -267,10 +271,14 @@ export default function MenuCardBooklet() {
                 }}
                 className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
               >
-                <div className="relative h-28 sm:h-32 w-full bg-[#F8FAFC] overflow-hidden">
+                <div className="relative h-32 sm:h-36 w-full bg-[#F8FAFC] overflow-hidden">
                   <img
                     src={cat.image}
                     alt={cat.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = getDefaultProductImage('', cat.name);
+                    }}
                     className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
