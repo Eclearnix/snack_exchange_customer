@@ -703,14 +703,6 @@ export default function ManageProductsPage() {
         {mobileFeature === 'inventory' ? (
           <div className="space-y-4">
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-sm flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setMobileFeature(null)}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 text-base font-extrabold text-white shadow-md cursor-pointer"
-              >
-                <ArrowLeft className="h-5 w-5" />
-                <span>Back</span>
-              </button>
               <span className="text-sm font-extrabold text-[#0F172A]">
                 Inventory ({ingredients.length})
               </span>
