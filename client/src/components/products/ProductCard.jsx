@@ -27,8 +27,10 @@ export default function ProductCard({
     0,
     Number(product.stock?.availableStock ?? product.availableStock ?? 0)
   );
-  const isExpired = Boolean(product.stock?.isExpired || hasExpiredIngredient);
   const hasRecipe = makeableUnits !== null && makeableUnits !== undefined;
+  const isExpired = Boolean(
+    isPlanetSoda || !hasRecipe ? product.stock?.isExpired : hasExpiredIngredient
+  );
   const availableStock = isExpired
     ? 0
     : isPlanetSoda
