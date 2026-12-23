@@ -17,7 +17,11 @@ import {
 import StockCandlestickChart from '../../components/charts/StockCandlestickChart';
 import OscillatorChart from '../../components/charts/OscillatorChart';
 import ProductImage from '../../components/products/ProductImage';
-import LiveTvQrModal, { LiveTvQrBadge } from '../../components/common/LiveTvQrModal';
+import LiveTvQrModal, {
+  LiveTvQrBadge,
+  MenuCardQrBadge,
+  MenuCardQrModal,
+} from '../../components/common/LiveTvQrModal';
 import {
   SimpleAllDrinksPriceChart,
   SimpleBottlesSoldChart,
@@ -71,6 +75,7 @@ export default function MarketTvPage() {
   const [priceBreakAlert, setPriceBreakAlert] = useState(null);
   const [alertCountdownSec, setAlertCountdownSec] = useState(DEFAULT_SIREN_SPOTLIGHT_SEC);
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [menuQrOpen, setMenuQrOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(() => isSirenAudioUnlocked());
   const soundEnabledRef = useRef(true);
@@ -872,6 +877,19 @@ export default function MarketTvPage() {
 
           <button
             type="button"
+            onClick={() => setMenuQrOpen(true)}
+            title="Show Digital Menu Card QR Code"
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+              isDay
+                ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
+                : 'bg-emerald-950/70 hover:bg-emerald-900 border-emerald-700 text-emerald-200'
+            }`}
+          >
+            <QrCode className="h-3.5 w-3.5 text-[#047857]" />
+            <span className="hidden md:inline">Menu QR</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setQrModalOpen(true)}
             title="Show Large Live TV QR Code for Mobile"
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
@@ -1221,10 +1239,16 @@ export default function MarketTvPage() {
                           })()}
                         </div>
 
-                        <LiveTvQrBadge
-                          onOpenModal={() => setQrModalOpen(true)}
-                          isDay={isDay}
-                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <MenuCardQrBadge
+                            onOpenModal={() => setMenuQrOpen(true)}
+                            isDay={isDay}
+                          />
+                          <LiveTvQrBadge
+                            onOpenModal={() => setQrModalOpen(true)}
+                            isDay={isDay}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1266,6 +1290,7 @@ export default function MarketTvPage() {
       </div>
 
       <LiveTvQrModal isOpen={qrModalOpen} onClose={() => setQrModalOpen(false)} />
+      <MenuCardQrModal isOpen={menuQrOpen} onClose={() => setMenuQrOpen(false)} />
     </div>
   );
 }

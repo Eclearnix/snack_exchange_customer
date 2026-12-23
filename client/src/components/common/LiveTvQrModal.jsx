@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   Check,
   Copy,
   ExternalLink,
@@ -52,6 +53,22 @@ export const getLiveTvUrl = () => {
     }
   }
   return getDefaultLiveTvUrl();
+};
+
+export const getMenuCardUrl = () => {
+  const tvUrl = getLiveTvUrl();
+  try {
+    const parsed = new URL(tvUrl);
+    parsed.pathname = '/menu-card';
+    parsed.search = '';
+    parsed.hash = '';
+    return parsed.toString();
+  } catch {
+    if (typeof window !== 'undefined') {
+      return `${window.location.origin}/menu-card`;
+    }
+    return '/menu-card';
+  }
 };
 
 const isLocalhostUrl = (url) => {
@@ -280,6 +297,162 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#047857] hover:bg-[#047857] text-white text-xs font-bold"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Open
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Compact scannable QR code card for the Digital Menu Card on Public TV Display.
+ */
+export function MenuCardQrBadge({ onOpenModal, isDay = false }) {
+  const [menuUrl, setMenuUrl] = useState(() => getMenuCardUrl());
+
+  useEffect(() => {
+    const syncUrl = () => setMenuUrl(getMenuCardUrl());
+    window.addEventListener('snack-tv-url-updated', syncUrl);
+    window.addEventListener('storage', syncUrl);
+    return () => {
+      window.removeEventListener('snack-tv-url-updated', syncUrl);
+      window.removeEventListener('storage', syncUrl);
+    };
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={onOpenModal}
+      title="Scan with mobile camera to view our Digital Menu Card"
+      className={`group inline-flex items-center gap-2 rounded-xl border p-1.5 pr-2.5 transition-all cursor-pointer shrink-0 ${
+        isDay
+          ? 'bg-emerald-50/80 hover:bg-emerald-100/80 border-emerald-200 text-slate-800'
+          : 'bg-emerald-950/60 hover:bg-emerald-900/70 border-emerald-700/70 text-white'
+      }`}
+    >
+      <div className="rounded-lg bg-white p-1 shadow-xs shrink-0">
+        <QRCodeSVG
+          value={menuUrl}
+          size={58}
+          level="M"
+          bgColor="#FFFFFF"
+          fgColor="#111827"
+        />
+      </div>
+      <div className="text-left leading-tight">
+        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">
+          <BookOpen className="h-3 w-3" />
+          Menu Card
+        </span>
+        <p className={`text-[11px] font-bold mt-0.5 ${isDay ? 'text-slate-900' : 'text-white'}`}>
+          Scan Menu
+        </p>
+        <p className={`text-[9px] ${isDay ? 'text-slate-500' : 'text-slate-300'}`}>
+          Dishes &amp; prices
+        </p>
+      </div>
+    </button>
+  );
+}
+
+/**
+ * Large scannable modal for the Digital Menu Card QR.
+ */
+export function MenuCardQrModal({ isOpen, onClose }) {
+  const [copied, setCopied] = useState(false);
+  const [menuUrl, setMenuUrl] = useState(() => getMenuCardUrl());
+
+  useEffect(() => {
+    if (isOpen) {
+      setMenuUrl(getMenuCardUrl());
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(menuUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Digital Menu Card QR Code"
+    >
+      <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#047857] text-white">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5" />
+            <div>
+              <h3 className="text-sm font-extrabold">Digital Menu Card QR</h3>
+              <p className="text-[11px] text-emerald-100">
+                Customers can scan to view dishes, images &amp; prices
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+            aria-label="Close Menu QR modal"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 flex flex-col items-center text-center">
+          <div className="p-4 rounded-2xl bg-white border-2 border-[#E2E8F0] shadow-sm">
+            <QRCodeSVG
+              value={menuUrl}
+              size={204}
+              level="M"
+              bgColor="#FFFFFF"
+              fgColor="#0F172A"
+            />
+          </div>
+
+          <p className="mt-3 text-xs font-bold text-[#0F172A]">
+            Scan to open Snack Exchange Menu Card
+          </p>
+          <p className="mt-1 text-[11px] font-mono text-[#475569] break-all bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 w-full">
+            {menuUrl}
+          </p>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 w-full print:hidden">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#A7F3D0] text-[#047857] text-xs font-bold cursor-pointer"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0F172A] text-xs font-bold cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print
+            </button>
+            <a
+              href={menuUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#047857] text-white text-xs font-bold"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Open

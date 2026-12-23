@@ -17,7 +17,9 @@ import CustomerAnalyticsPage from './pages/customer/CustomerAnalyticsPage';
 import CustomerProfilePage from './pages/customer/CustomerProfilePage';
 import ManageProductsPage from './pages/customer/ManageProductsPage';
 import CounterStockPage from './pages/customer/CounterStockPage';
+import CustomerMenuCardPage from './pages/customer/CustomerMenuCardPage';
 import MarketTvPage from './pages/public/MarketTvPage';
+import PublicMenuCardPage from './pages/public/PublicMenuCardPage';
 import { getDashboardPathByRole } from './utils/roleRedirect';
 import { reconnectSavedBluetoothPrinter } from './utils/bluetoothPrinter';
 
@@ -53,6 +55,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/tv" element={<MarketTvPage />} />
+              <Route path="/menu-card" element={<PublicMenuCardPage />} />
 
               <Route
                 path="/login"
@@ -128,6 +131,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['customer']}>
                     <CounterStockPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/menu-card"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <CustomerMenuCardPage />
                   </ProtectedRoute>
                 }
               />

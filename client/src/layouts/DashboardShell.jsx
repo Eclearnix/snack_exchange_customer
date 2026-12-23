@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
+  BookOpen,
   Boxes,
   ClipboardList,
   Download,
@@ -22,6 +23,7 @@ import { useSocket } from '../hooks/useSocket';
 
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
+  { label: 'Menu Card', to: '/customer/menu-card', icon: BookOpen },
   { label: 'Live TV', to: '/tv', icon: Tv },
   { label: 'Bill History', to: '/customer/orders', icon: ClipboardList },
   { label: 'Sales Analytics', to: '/customer/analytics', icon: BarChart3 },
@@ -97,6 +99,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           { label: 'Stocks', to: '/customer/manage-stock', icon: Boxes },
         ]
       : []),
+    { label: 'Menu Card', to: '/customer/menu-card', icon: BookOpen },
     { label: 'Settings', to: '/customer/profile', icon: Settings },
   ];
 
