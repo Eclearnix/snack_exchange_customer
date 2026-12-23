@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
@@ -47,7 +48,8 @@ export default function App() {
   }, []);
 
   return (
-    <ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
       <AuthProvider>
         <SocketProvider>
           <CartProvider>
@@ -158,5 +160,6 @@ export default function App() {
       </SocketProvider>
     </AuthProvider>
     </ToastProvider>
+    </ThemeProvider>
   );
 }
