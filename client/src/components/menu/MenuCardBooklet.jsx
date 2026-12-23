@@ -155,7 +155,7 @@ export default function MenuCardBooklet({ useShellBack = false }) {
         key={product._id}
         className="rounded-2xl bg-[#FAFAFC] hover:bg-white border border-[#E2E8F0] hover:border-[#047857]/40 p-3.5 transition-all flex gap-3.5 items-start shadow-2xs"
       >
-        <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
+        <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] p-1 shrink-0 flex items-center justify-center">
           <img
             src={imgSrc}
             alt={product.name}
@@ -163,7 +163,7 @@ export default function MenuCardBooklet({ useShellBack = false }) {
               e.currentTarget.onerror = null;
               e.currentTarget.src = getDefaultProductImage(product.name, product.category);
             }}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
             loading="lazy"
           />
           <span
@@ -276,7 +276,7 @@ export default function MenuCardBooklet({ useShellBack = false }) {
               {categoryCards.length} categories
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
             {categoryCards.map((cat) => (
               <button
                 key={cat.name}
@@ -287,7 +287,7 @@ export default function MenuCardBooklet({ useShellBack = false }) {
                 }}
                 className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
               >
-                <div className="relative h-32 sm:h-36 w-full bg-[#F8FAFC] overflow-hidden">
+                <div className="relative h-28 sm:h-40 w-full bg-white border-b border-[#F1F5F9] p-2 overflow-hidden flex items-center justify-center">
                   <img
                     src={cat.image}
                     alt={cat.name}
@@ -295,19 +295,19 @@ export default function MenuCardBooklet({ useShellBack = false }) {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = getDefaultProductImage('', cat.name);
                     }}
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
-                  <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
+                  <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5]/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
                     {cat.count} {cat.count === 1 ? 'item' : 'items'}
                   </span>
                 </div>
-                <div className="p-3 flex items-center justify-between gap-2">
+                <div className="p-2.5 sm:p-3 flex items-center justify-between gap-1.5">
                   <div className="min-w-0">
-                    <p className="text-sm font-extrabold text-[#0F172A] truncate">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
                       {cat.name}
                     </p>
-                    <p className="text-[11px] text-[#475569] mt-0.5">
+                    <p className="text-[10px] sm:text-[11px] text-[#475569] mt-0.5">
                       {cat.vegCount > 0 ? `${cat.vegCount} Veg` : ''}
                       {cat.vegCount > 0 && cat.nonVegCount > 0 ? ' • ' : ''}
                       {cat.nonVegCount > 0 ? `${cat.nonVegCount} Non-Veg` : ''}
