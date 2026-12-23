@@ -132,28 +132,6 @@ export default function CustomerAnalyticsPage() {
         </div>
       }
     >
-      <div className="flex items-center justify-end gap-2 mb-4">
-        <button
-          type="button"
-          onClick={() => loadAnalytics()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] shadow-sm cursor-pointer disabled:opacity-60"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 text-[#047857] ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleDropStats}
-          disabled={droppingStats}
-          title="Delete amount statistics and graph statistics"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-extrabold tracking-wide text-white shadow-sm cursor-pointer disabled:opacity-60"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          <span>{droppingStats ? 'DROPPING...' : 'DROP'}</span>
-        </button>
-      </div>
-
       {loading && !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((item) => (
