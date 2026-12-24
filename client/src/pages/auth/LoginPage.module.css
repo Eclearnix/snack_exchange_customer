@@ -590,3 +590,87 @@
     right: 14px;
   }
 }
+
+
+/* Dark Mode Overrides for Login Page */
+:global(html.dark) .pageWrapper,
+:global(html.dark) .loginCard,
+:global(html.dark) .formPanel {
+  background-color: #121212;
+  color: #ffffff;
+}
+
+:global(html.dark) .backBtn,
+:global(html.dark) .liveBadge {
+  background-color: #1a1a1a;
+  border-color: #2f2f2f;
+  color: #ffffff;
+}
+
+:global(html.dark) .brandSnack,
+:global(html.dark) .brandTagline,
+:global(html.dark) .formTitle {
+  color: #ffffff;
+}
+
+:global(html.dark) .formSubtitle,
+:global(html.dark) .rememberLabel,
+:global(html.dark) .registerPrompt {
+  color: #e2e8f0;
+}
+
+:global(html.dark) .input {
+  background-color: #1e1e1e;
+  border-color: #2f2f2f;
+  color: #ffffff;
+}
+
+:global(html.dark) .input::placeholder {
+  color: #94a3b8;
+}
+
+:global(html.dark) .input:focus {
+  background-color: #242424;
+  border-color: #047857;
+}
+
+:global(html.dark) .togglePasswordBtn,
+:global(html.dark) .inputIcon {
+  color: #cbd5e1;
+}
+
+:global(html.dark) .togglePasswordBtn:hover {
+  color: #ffffff;
+}
+
+:global(html.dark) .divider {
+  color: #cbd5e1;
+}
+
+:global(html.dark) .divider::before,
+:global(html.dark) .divider::after {
+  background-color: #2f2f2f;
+}
+
+:global(html.dark) .googleBtn {
+  background-color: #1a1a1a;
+  border-color: #2f2f2f;
+  color: #ffffff;
+}
+
+:global(html.dark) .googleBtn:hover {
+  background-color: #242424;
+  border-color: #047857;
+}
+
+:global(html.dark) .errorAlert {
+  background-color: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+:global(html.dark) .infoAlert {
+  background-color: rgba(4, 120, 87, 0.22);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
