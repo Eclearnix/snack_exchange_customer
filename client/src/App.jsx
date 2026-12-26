@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import OfflineWarningOverlay from './components/common/OfflineWarningOverlay';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { CartProvider } from './context/CartContext';
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
+        <OfflineWarningOverlay />
       <AuthProvider>
         <SocketProvider>
           <CartProvider>
