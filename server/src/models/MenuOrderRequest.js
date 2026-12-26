@@ -56,7 +56,8 @@ const menuOrderRequestSchema = new mongoose.Schema(
     },
     customerPhone: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
       trim: true,
       maxlength: 25,
     },
@@ -79,6 +80,15 @@ const menuOrderRequestSchema = new mongoose.Schema(
     respondedAt: {
       type: Date,
       default: null,
+    },
+    billedOrderId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Order',
+      default: null,
+    },
+    billNumber: {
+      type: String,
+      default: '',
     },
   },
   { timestamps: true }

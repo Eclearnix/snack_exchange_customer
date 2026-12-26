@@ -6,6 +6,7 @@ import {
   Clock,
   Inbox,
   Phone,
+  Printer,
   QrCode,
   RefreshCw,
   User,
@@ -14,6 +15,7 @@ import {
 import DashboardShell from '../../layouts/DashboardShell';
 import MenuCardBooklet from '../../components/menu/MenuCardBooklet';
 import { MenuCardQrModal } from '../../components/common/LiveTvQrModal';
+import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
@@ -30,6 +32,27 @@ export default function OrdersHubPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [qrOpen, setQrOpen] = useState(false);
+  const [printOrder, setPrintOrder] = useState(null);
+
+  const buildPrintableOrder = (order) => ({
+    _id: order.billedOrderId || order._id,
+    billNumber: order.billNumber || order.requestCode,
+    collectionCode: order.requestCode,
+    fulfillmentMode: 'walk_in',
+    paymentMethod: 'counter_cash',
+    createdAt: order.respondedAt || order.createdAt || new Date().toISOString(),
+    customerName: order.customerName,
+    customerPhone: order.customerPhone || '',
+    items: (order.items || []).map((i) => ({
+      productName: i.productName,
+      quantity: i.quantity,
+      unitPrice: i.unitPrice,
+      lineTotal: i.lineTotal,
+    })),
+    subtotalAmount: order.totalAmount,
+    discountAmount: 0,
+    totalAmount: order.totalAmount,
+  });
 
   const loadOrders = useCallback(async ({ silent = false } = {}) => {
     try {
@@ -239,10 +262,12 @@ export default function OrdersHubPage() {
                             <User className="h-3.5 w-3.5 text-[#047857]" />
                             {order.customerName}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono text-[#475569]">
-                            <Phone className="h-3.5 w-3.5 text-[#047857]" />
-                            {order.customerPhone}
-                          </span>
+                          {order.customerPhone && (
+                            <span className="inline-flex items-center gap-1 font-mono text-[#475569]">
+                              <Phone className="h-3.5 w-3.5 text-[#047857]" />
+                              {order.customerPhone}
+                            </span>
+                          )}
                         </div>
                       </div>
                       <span
@@ -308,9 +333,21 @@ export default function OrdersHubPage() {
                           </button>
                         </div>
                       ) : (
-                        <span className="text-xs font-bold text-[#475569]">
-                          {isAccepted ? 'Confirmed to customer' : 'Declined'}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-[#475569]">
+                            {isAccepted ? 'Confirmed to customer' : 'Declined'}
+                          </span>
+                          {isAccepted && (
+                            <button
+                              type="button"
+                              onClick={() => setPrintOrder(buildPrintableOrder(order))}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold cursor-pointer"
+                            >
+                              <Printer className="h-3.5 w-3.5" />
+                              <span>Print</span>
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -320,6 +357,13 @@ export default function OrdersHubPage() {
           )}
         </div>
       )}
+
+      <OrderReceiptModal
+        isOpen={Boolean(printOrder)}
+        order={printOrder}
+        onClose={() => setPrintOrder(null)}
+        autoPrintBluetooth
+      />
     </DashboardShell>
   );
 }

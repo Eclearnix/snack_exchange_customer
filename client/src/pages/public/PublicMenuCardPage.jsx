@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   Clock,
   Phone,
   QrCode,
@@ -22,6 +24,18 @@ import {
 import { getPublicShopSettings } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
 
+const MY_ORDERS_STORAGE_KEY = 'se_public_menu_orders_v1';
+
+const readStoredMyOrders = () => {
+  try {
+    const raw = localStorage.getItem(MY_ORDERS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 const formatCountdown = (totalSec) => {
   const safe = Math.max(0, Math.floor(totalSec));
   const mins = Math.floor(safe / 60);
@@ -37,14 +51,27 @@ export default function PublicMenuCardPage() {
   const [expired, setExpired] = useState(false);
   const alertedRef = useRef(false);
 
-  // Cart & Order Request state
+  // Cart, My Orders & Order Request state
+  const [view, setView] = useState('menu'); // 'menu' | 'my_orders'
+  const [myOrders, setMyOrders] = useState(() => readStoredMyOrders());
   const [productMap, setProductMap] = useState({});
   const [cartQuantities, setCartQuantities] = useState({});
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [activeRequest, setActiveRequest] = useState(null);
+  const [activeRequest, setActiveRequest] = useState(() => {
+    const stored = readStoredMyOrders();
+    return stored[0] || null;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MY_ORDERS_STORAGE_KEY, JSON.stringify(myOrders.slice(0, 30)));
+    } catch {
+      // ignore storage errors
+    }
+  }, [myOrders]);
 
   useEffect(() => {
     let mounted = true;
@@ -92,48 +119,64 @@ export default function PublicMenuCardPage() {
     return () => clearInterval(timer);
   }, [expired, durationMin]);
 
-  // Listen for counter person Accept / Reject confirmation
-  useEffect(() => {
-    if (!activeRequest?._id) return undefined;
-
-    const handleUpdated = (updated) => {
-      if (String(updated?._id) !== String(activeRequest._id)) return;
-      if (updated.status !== activeRequest.status) {
-        setActiveRequest((prev) => (prev ? { ...prev, ...updated } : updated));
-        if (updated.status === 'accepted') {
+  // Listen & poll for counter person Accept / Reject confirmation across all pending My Orders
+  const applyOrderStatusUpdate = useCallback(
+    (updated) => {
+      if (!updated?._id) return;
+      setMyOrders((prev) => {
+        let changedTo = null;
+        const next = prev.map((o) => {
+          if (String(o._id) !== String(updated._id)) return o;
+          if (o.status !== updated.status) {
+            changedTo = updated.status;
+          }
+          return { ...o, ...updated };
+        });
+        if (changedTo === 'accepted') {
           showSuccess(
-            `Your order ${updated.requestCode} has been confirmed by the counter!`,
+            `Order Confirmed! Your order ${updated.requestCode} has been accepted by the counter.`,
             'Order Confirmed'
           );
-        } else if (updated.status === 'rejected') {
+        } else if (changedTo === 'rejected') {
           showError(
             `Your order ${updated.requestCode} was declined by the counter.`,
             'Order Rejected'
           );
         }
-      }
-    };
+        return next;
+      });
+      setActiveRequest((prev) =>
+        prev && String(prev._id) === String(updated._id) ? { ...prev, ...updated } : prev
+      );
+    },
+    [showSuccess, showError]
+  );
 
-    if (socket) {
-      socket.on('menu-order:updated', handleUpdated);
-    }
+  useEffect(() => {
+    if (!socket) return undefined;
+    socket.on('menu-order:updated', applyOrderStatusUpdate);
+    return () => socket.off('menu-order:updated', applyOrderStatusUpdate);
+  }, [socket, applyOrderStatusUpdate]);
 
-    let pollId;
-    if (activeRequest.status === 'pending') {
-      pollId = setInterval(() => {
-        getMenuOrderRequestStatus(activeRequest._id)
+  useEffect(() => {
+    const pendingIds = myOrders.filter((o) => o.status === 'pending').map((o) => o._id);
+    if (pendingIds.length === 0) return undefined;
+
+    const checkPending = () => {
+      pendingIds.forEach((id) => {
+        getMenuOrderRequestStatus(id)
           .then((res) => {
-            if (res?.data?.orderRequest) handleUpdated(res.data.orderRequest);
+            if (res?.data?.orderRequest) {
+              applyOrderStatusUpdate(res.data.orderRequest);
+            }
           })
           .catch(() => {});
-      }, 4000);
-    }
-
-    return () => {
-      if (socket) socket.off('menu-order:updated', handleUpdated);
-      if (pollId) clearInterval(pollId);
+      });
     };
-  }, [activeRequest, socket, showSuccess, showError]);
+
+    const pollId = setInterval(checkPending, 4000);
+    return () => clearInterval(pollId);
+  }, [myOrders, applyOrderStatusUpdate]);
 
   const handleProductsLoaded = useCallback((list) => {
     const next = {};
@@ -193,8 +236,8 @@ export default function PublicMenuCardPage() {
       showError('Please enter your name (at least 2 characters).');
       return;
     }
-    if (!/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
-      showError('Please enter a valid phone number.');
+    if (cleanPhone && !/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
+      showError('Please enter a valid phone number or leave it blank.');
       return;
     }
     if (cartItems.length === 0) {
@@ -210,7 +253,10 @@ export default function PublicMenuCardPage() {
         items: cartItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       });
       const created = res?.data?.orderRequest;
-      setActiveRequest(created);
+      if (created) {
+        setMyOrders((prev) => [created, ...prev.filter((o) => o._id !== created._id)]);
+        setActiveRequest(created);
+      }
       setCartQuantities({});
       setOrderModalOpen(false);
       showSuccess(
@@ -229,7 +275,7 @@ export default function PublicMenuCardPage() {
   return (
     <div className="min-h-screen w-full bg-[#F1F5F9] text-[#0F172A] flex flex-col pb-24">
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <SnackExchangeLogo />
           </div>
@@ -246,10 +292,32 @@ export default function PublicMenuCardPage() {
                 {formatCountdown(remainingSec)}
               </span>
             )}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setView((v) => (v === 'my_orders' ? 'menu' : 'my_orders'))}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-extrabold cursor-pointer transition-colors ${
+                view === 'my_orders'
+                  ? 'bg-[#047857] border-[#047857] text-white'
+                  : 'bg-white border-[#E2E8F0] hover:border-[#047857]/50 text-[#0F172A]'
+              }`}
+            >
+              <ClipboardList className="h-3.5 w-3.5" />
+              <span>My Orders</span>
+              {myOrders.length > 0 && (
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                    view === 'my_orders'
+                      ? 'bg-white text-[#047857]'
+                      : 'bg-[#ECFDF5] text-[#047857]'
+                  }`}
+                >
+                  {myOrders.length}
+                </span>
+              )}
+            </button>
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs font-extrabold">
               <BookOpen className="h-3.5 w-3.5 text-[#047857]" />
-              <span className="hidden sm:inline">Digital Menu Card</span>
-              <span className="sm:hidden">Menu</span>
+              <span>Menu Card</span>
             </div>
           </div>
         </div>
@@ -295,7 +363,7 @@ export default function PublicMenuCardPage() {
                 </p>
                 <p className="text-xs mt-0.5">
                   {activeRequest.status === 'accepted'
-                    ? `Thank you, ${activeRequest.customerName}! Your order (${formatINR(activeRequest.totalAmount)}) has been confirmed by the counter.`
+                    ? `Thank you, ${activeRequest.customerName}! Your order (${formatINR(activeRequest.totalAmount)}) is confirmed by the counter.`
                     : activeRequest.status === 'rejected'
                       ? 'Please check with the counter person for assistance.'
                       : 'Waiting for the counter person to accept your order...'}
@@ -313,7 +381,86 @@ export default function PublicMenuCardPage() {
           </div>
         )}
 
-        {expired ? (
+        {view === 'my_orders' ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setView('menu')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to Menu Card</span>
+              </button>
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#0F172A]">My Orders</h1>
+            </div>
+
+            {myOrders.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center">
+                <ClipboardList className="h-10 w-10 text-[#94A3B8] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#0F172A]">No orders placed yet</p>
+                <p className="text-xs text-[#475569] mt-1">
+                  Add items from the Menu Card and tap Order to place your first request.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {myOrders.map((order) => {
+                  const isAccepted = order.status === 'accepted';
+                  const isPending = order.status === 'pending';
+                  return (
+                    <div
+                      key={order._id}
+                      className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-mono font-extrabold text-[#047857]">
+                            {order.requestCode}
+                          </span>
+                          <p className="text-sm font-extrabold text-[#0F172A] mt-0.5">
+                            {order.customerName}
+                            {order.customerPhone ? ` • ${order.customerPhone}` : ''}
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border ${
+                            isAccepted
+                              ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                              : isPending
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-red-50 text-red-700 border-red-200'
+                          }`}
+                        >
+                          {isAccepted ? 'Order Confirmed' : isPending ? 'Pending' : 'Declined'}
+                        </span>
+                      </div>
+
+                      <div className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3 space-y-1.5">
+                        {(order.items || []).map((item, idx) => (
+                          <div key={idx} className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#0F172A]">
+                              {item.productName} × {item.quantity}
+                            </span>
+                            <span className="font-mono font-bold text-[#0F172A]">
+                              {formatINR(item.lineTotal)}
+                            </span>
+                          </div>
+                        ))}
+                        <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-sm font-extrabold">
+                          <span>Total</span>
+                          <span className="font-mono text-[#047857]">
+                            {formatINR(order.totalAmount)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : expired ? (
           <div className="max-w-md mx-auto mt-10 rounded-3xl bg-white border border-[#E2E8F0] p-8 text-center shadow-md space-y-4">
             <div className="h-14 w-14 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto">
               <QrCode className="h-7 w-7" />
@@ -347,7 +494,7 @@ export default function PublicMenuCardPage() {
       </main>
 
       {/* Sticky Bottom Cart Bar */}
-      {!expired && totalCartQty > 0 && (
+      {!expired && view === 'menu' && totalCartQty > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2E8F0] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -374,7 +521,7 @@ export default function PublicMenuCardPage() {
         </div>
       )}
 
-      {/* Customer Name & Phone Modal */}
+      {/* Customer Name (Mandatory) & Phone (Optional) Modal */}
       {orderModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
@@ -419,7 +566,7 @@ export default function PublicMenuCardPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  Your Name
+                  Your Name <span className="text-red-600">*</span>
                 </label>
                 <div className="relative">
                   <User className="h-4 w-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -437,16 +584,15 @@ export default function PublicMenuCardPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] mb-1">
-                  Phone Number
+                  Phone Number <span className="text-xs font-normal text-[#64748B]">(Optional)</span>
                 </label>
                 <div className="relative">
                   <Phone className="h-4 w-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
-                    required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="Enter phone number"
+                    placeholder="Enter phone number (optional)"
                     className="w-full h-10 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] pl-9 pr-3 text-sm text-[#0F172A] focus:bg-white focus:border-[#047857] focus:outline-none"
                   />
                 </div>

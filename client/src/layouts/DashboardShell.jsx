@@ -56,7 +56,7 @@ export default function DashboardShell({ title, description, actions = null, chi
     const onNewMenuOrder = (order) => {
       if (!order?.requestCode) return;
       showInfo(
-        `New QR order ${order.requestCode} from ${order.customerName} (${order.customerPhone}).`,
+        `New QR order ${order.requestCode} from ${order.customerName}${order.customerPhone ? ` (${order.customerPhone})` : ''}.`,
         'Incoming QR Order'
       );
     };

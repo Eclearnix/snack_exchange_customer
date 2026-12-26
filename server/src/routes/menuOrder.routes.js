@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { authenticate, authorizeRoles } from '../middleware/auth.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
 import MenuOrderRequest from '../models/MenuOrderRequest.js';
+import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { emitMenuOrderCreated, emitMenuOrderUpdated } from '../sockets/socket.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -15,7 +16,12 @@ const createMenuOrderSchema = z.object({
   customerPhone: z
     .string()
     .trim()
-    .regex(/^[0-9+\-\s()]{7,20}$/, 'Please enter a valid phone number'),
+    .max(25)
+    .optional()
+    .default('')
+    .refine((val) => !val || /^[0-9+\-\s()]{7,20}$/.test(val), {
+      message: 'Please enter a valid phone number',
+    }),
   items: z
     .array(
       z.object({
@@ -92,7 +98,7 @@ router.post('/', validateBody(createMenuOrderSchema), async (req, res, next) => 
 router.get('/:id/status', async (req, res, next) => {
   try {
     const order = await MenuOrderRequest.findById(req.params.id)
-      .select('_id requestCode status customerName totalAmount respondedAt createdAt')
+      .select('_id requestCode status customerName customerPhone items totalAmount billNumber respondedAt createdAt')
       .lean();
     if (!order) {
       throw new ApiError(404, 'Order request not found.');
@@ -140,20 +146,55 @@ router.patch(
       const { action } = req.body;
       const nextStatus = action === 'accept' ? 'accepted' : 'rejected';
 
-      const updated = await MenuOrderRequest.findByIdAndUpdate(
-        req.params.id,
-        {
-          $set: {
-            status: nextStatus,
-            respondedAt: new Date(),
-          },
-        },
-        { new: true }
-      ).lean();
-
-      if (!updated) {
+      const existing = await MenuOrderRequest.findById(req.params.id).lean();
+      if (!existing) {
         throw new ApiError(404, 'Order request not found.');
       }
+
+      let billedOrder = null;
+      const updateSet = {
+        status: nextStatus,
+        respondedAt: new Date(),
+      };
+
+      if (nextStatus === 'accepted' && !existing.billedOrderId) {
+        const totalQuantity = (existing.items || []).reduce(
+          (sum, item) => sum + Number(item.quantity || 0),
+          0
+        );
+        const billNumber = `SE-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
+        const createdOrder = await Order.create({
+          billNumber,
+          collectionCode: existing.requestCode,
+          customerId: req.user._id,
+          customerName: existing.customerName,
+          customerPhone: existing.customerPhone || '',
+          items: (existing.items || []).map((item) => ({
+            productId: item.productId,
+            productName: item.productName,
+            category: item.category || 'Menu Items',
+            quantity: Number(item.quantity || 1),
+            unitPrice: Math.max(1, Number(item.unitPrice || 1)),
+            lineTotal: Math.max(1, Number(item.lineTotal || 1)),
+          })),
+          totalQuantity: Math.max(1, totalQuantity),
+          totalAmount: Math.max(1, Number(existing.totalAmount || 1)),
+          orderStatus: 'completed',
+          paymentStatus: 'paid',
+          collectionStatus: 'collected',
+          paymentMethod: 'counter_cash',
+          fulfillmentMode: 'walk_in',
+        });
+        billedOrder = createdOrder.toJSON();
+        updateSet.billedOrderId = createdOrder._id;
+        updateSet.billNumber = createdOrder.billNumber;
+      }
+
+      const updated = await MenuOrderRequest.findByIdAndUpdate(
+        req.params.id,
+        { $set: updateSet },
+        { new: true }
+      ).lean();
 
       emitMenuOrderUpdated(updated);
 
@@ -161,9 +202,9 @@ router.patch(
         statusCode: 200,
         message:
           nextStatus === 'accepted'
-            ? `Order ${updated.requestCode} accepted!`
+            ? `Order ${updated.requestCode} accepted & saved to Billing History!`
             : `Order ${updated.requestCode} rejected.`,
-        data: { orderRequest: updated },
+        data: { orderRequest: updated, billedOrder },
       });
     } catch (error) {
       return next(error);
