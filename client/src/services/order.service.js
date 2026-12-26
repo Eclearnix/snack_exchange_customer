@@ -23,3 +23,20 @@ export const deleteMyOrder = (orderId) => {
 export const deleteAllMyOrders = () => {
   return api.delete('/orders');
 };
+
+
+export const createMenuOrderRequest = (payload) => {
+  return api.post('/menu-orders', payload);
+};
+
+export const getMenuOrderRequestStatus = (id) => {
+  return api.get(`/menu-orders/${id}/status`);
+};
+
+export const getIncomingMenuOrders = () => {
+  return api.get('/menu-orders');
+};
+
+export const respondMenuOrderRequest = (id, action) => {
+  return api.patch(`/menu-orders/${id}/respond`, { action });
+};

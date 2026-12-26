@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, Search } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronRight, Minus, Plus, Search } from 'lucide-react';
 import ProductImage from '../products/ProductImage';
 import { useSocket } from '../../hooks/useSocket';
 import { getProducts } from '../../services/product.service';
@@ -12,7 +12,13 @@ const stripVariantSuffix = (name = '') =>
     .trim()
     .toLowerCase();
 
-export default function MenuCardBooklet({ useShellBack = false }) {
+export default function MenuCardBooklet({
+  useShellBack = false,
+  enableCart = false,
+  cartQuantities = {},
+  onChangeCartQty,
+  onProductsLoaded,
+}) {
   const { socket } = useSocket();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,7 +51,9 @@ export default function MenuCardBooklet({ useShellBack = false }) {
         : Array.isArray(res?.data)
           ? res.data
           : [];
-      setProducts(list.filter((p) => p && p.isActive !== false));
+      const activeList = list.filter((p) => p && p.isActive !== false);
+      setProducts(activeList);
+      onProductsLoaded?.(activeList);
     } catch {
       // Keep existing products if transient network error
     } finally {
@@ -198,6 +206,55 @@ export default function MenuCardBooklet({ useShellBack = false }) {
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[#475569]">
                   Re-order: {formatINR(variants.reorderPrice)}
                 </span>
+              )}
+            </div>
+          )}
+
+          {enableCart && (
+            <div className="mt-2.5 flex items-center justify-end">
+              {Number(cartQuantities[product._id] || 0) <= 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onChangeCartQty?.(product._id, 1, product)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add to Cart</span>
+                </button>
+              ) : (
+                <div className="inline-flex items-center rounded-xl border border-[#047857]/40 bg-[#ECFDF5] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeCartQty?.(
+                        product._id,
+                        Math.max(0, Number(cartQuantities[product._id] || 0) - 1),
+                        product
+                      )
+                    }
+                    className="h-8 w-8 flex items-center justify-center text-[#047857] hover:bg-[#D1FAE5] cursor-pointer"
+                    aria-label={`Remove ${product.name}`}
+                  >
+                    <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                  </button>
+                  <span className="px-2.5 text-xs font-mono font-extrabold text-[#065F46]">
+                    {cartQuantities[product._id]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeCartQty?.(
+                        product._id,
+                        Number(cartQuantities[product._id] || 0) + 1,
+                        product
+                      )
+                    }
+                    className="h-8 w-8 flex items-center justify-center text-[#047857] hover:bg-[#D1FAE5] cursor-pointer"
+                    aria-label={`Add ${product.name}`}
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                  </button>
+                </div>
               )}
             </div>
           )}

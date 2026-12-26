@@ -19,6 +19,7 @@ import ownerOrderRoutes from './routes/ownerOrder.routes.js';
 import ownerTeamRoutes from './routes/ownerTeam.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import shopSettingRoutes from './routes/shopSetting.routes.js';
+import menuOrderRoutes from './routes/menuOrder.routes.js';
 import zohoRoutes from './routes/zoho.routes.js';
 import localInventoryRoutes from './routes/localInventory.routes.js';
 import sePosRoutes from './routes/sePos.routes.js';
@@ -105,6 +106,7 @@ app.use('/api/owner/orders', ownerOrderRoutes);
 app.use('/api/owner/team', ownerTeamRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/settings', shopSettingRoutes);
+app.use('/api/menu-orders', requireDatabase, menuOrderRoutes);
 app.use('/api/zoho', requireDatabase, zohoRoutes);
 
 // 404 & centralized error handling

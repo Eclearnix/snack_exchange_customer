@@ -254,3 +254,22 @@ export const emitProductsUpdated = (payload = {}) => {
       updatedAt: new Date().toISOString(),
     });
 };
+
+export const emitMenuOrderCreated = (orderRequest) => {
+  if (!ioInstance || !orderRequest) return;
+  ioInstance
+    .to([SOCKET_ROOMS.CUSTOMERS, SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN])
+    .emit('menu-order:created', orderRequest);
+};
+
+export const emitMenuOrderUpdated = (orderRequest) => {
+  if (!ioInstance || !orderRequest) return;
+  ioInstance
+    .to([
+      SOCKET_ROOMS.PUBLIC_MARKET,
+      SOCKET_ROOMS.CUSTOMERS,
+      SOCKET_ROOMS.OWNER,
+      SOCKET_ROOMS.ADMIN,
+    ])
+    .emit('menu-order:updated', orderRequest);
+};

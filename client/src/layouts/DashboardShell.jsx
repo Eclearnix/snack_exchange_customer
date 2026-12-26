@@ -12,6 +12,7 @@ import {
   Receipt,
   RefreshCw,
   Settings,
+  ShoppingBag,
   Sun,
   Tv,
   User,
@@ -23,9 +24,11 @@ import SnackExchangeLogo from '../components/common/SnackExchangeLogo';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
+import { useToast } from '../hooks/useToast';
 
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
+  { label: 'Orders', to: '/customer/orders-hub', icon: ShoppingBag },
   { label: 'Menu Card', to: '/customer/menu-card', icon: BookOpen },
   { label: 'Live TV', to: '/tv', icon: Tv },
   { label: 'Bill History', to: '/customer/orders', icon: ClipboardList },
@@ -37,15 +40,30 @@ export default function DashboardShell({ title, description, actions = null, chi
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const {
+    socket,
     connected: socketConnected,
     isConnected,
     connectionStatus,
     allowCounterProductManipulation,
   } = useSocket();
+  const { showInfo } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [installPrompt, setInstallPrompt] = useState(null);
   const [pwaRefreshing, setPwaRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onNewMenuOrder = (order) => {
+      if (!order?.requestCode) return;
+      showInfo(
+        `New QR order ${order.requestCode} from ${order.customerName} (${order.customerPhone}).`,
+        'Incoming QR Order'
+      );
+    };
+    socket.on('menu-order:created', onNewMenuOrder);
+    return () => socket.off('menu-order:created', onNewMenuOrder);
+  }, [socket, showInfo]);
 
   const handleMobileRefresh = () => {
     setPwaRefreshing(true);
@@ -103,7 +121,7 @@ export default function DashboardShell({ title, description, actions = null, chi
           { label: 'Stocks', to: '/customer/manage-stock', icon: Boxes },
         ]
       : []),
-    { label: 'Menu Card', to: '/customer/menu-card', icon: BookOpen },
+    { label: 'Orders', to: '/customer/orders-hub', icon: ShoppingBag },
     { label: 'Settings', to: '/customer/profile', icon: Settings },
   ];
 
