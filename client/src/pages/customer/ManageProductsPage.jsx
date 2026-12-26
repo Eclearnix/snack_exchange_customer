@@ -23,6 +23,7 @@ import ProductCardBackground from '../../components/products/ProductCardBackgrou
 import CounterProductFormModal from '../../components/products/CounterProductFormModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
+import SnackSelect from '../../components/common/SnackSelect';
 import {
   createCounterProduct,
   createPosIngredient,
@@ -724,17 +725,14 @@ export default function ManageProductsPage() {
                 className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs text-[#0F172A] focus:border-[#047857] focus:outline-none"
               />
               <div className="grid grid-cols-3 gap-2">
-                <select
+                <SnackSelect
                   value={ingUnit}
-                  onChange={(e) => setIngUnit(e.target.value)}
-                  className="h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-semibold text-[#0F172A] focus:border-[#047857] focus:outline-none"
-                >
-                  {['g', 'ml', 'l', 'pcs'].map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setIngUnit}
+                  size="sm"
+                  searchable={false}
+                  options={['g', 'ml', 'l', 'pcs'].map((u) => ({ value: u, label: u }))}
+                  className="h-9"
+                />
                 <input
                   type="number"
                   min="0"
@@ -1605,37 +1603,39 @@ export default function ManageProductsPage() {
                     <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                       {recipeModal.lines.map((line, idx) => (
                         <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                          <select
-                            value={line.ingredientId}
-                            onChange={(e) => {
-                              const picked = ingredients.find(
-                                (i) => String(i._id) === e.target.value
-                              );
-                              setRecipeModal((prev) =>
-                                prev
-                                  ? {
-                                      ...prev,
-                                      lines: prev.lines.map((l, i) =>
-                                        i === idx
-                                          ? {
-                                              ...l,
-                                              ingredientId: e.target.value,
-                                              unit: picked?.unit || l.unit,
-                                            }
-                                          : l
-                                      ),
-                                    }
-                                  : null
-                              );
-                            }}
-                            className="col-span-5 h-9 rounded-lg bg-[#FAFAFC] border border-[#E2E8F0] px-2 text-xs font-semibold text-[#0F172A]"
-                          >
-                            {ingredients.map((ing) => (
-                              <option key={ing._id} value={ing._id}>
-                                {ing.name} ({ing.unit})
-                              </option>
-                            ))}
-                          </select>
+                          <div className="col-span-5">
+                            <SnackSelect
+                              value={line.ingredientId}
+                              size="sm"
+                              placeholder="-- Select Ingredient --"
+                              onChange={(nextId) => {
+                                const picked = ingredients.find(
+                                  (i) => String(i._id) === nextId
+                                );
+                                setRecipeModal((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        lines: prev.lines.map((l, i) =>
+                                          i === idx
+                                            ? {
+                                                ...l,
+                                                ingredientId: nextId,
+                                                unit: picked?.unit || l.unit,
+                                              }
+                                            : l
+                                        ),
+                                      }
+                                    : null
+                                );
+                              }}
+                              options={ingredients.map((ing) => ({
+                                value: ing._id,
+                                label: `${ing.name} (${ing.unit})`,
+                              }))}
+                              className="h-9 rounded-lg"
+                            />
+                          </div>
                           <input
                             type="number"
                             min="0.01"

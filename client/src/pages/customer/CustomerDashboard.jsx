@@ -31,6 +31,7 @@ import ProductImage from '../../components/products/ProductImage';
 import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import NewDayResetModal from '../../components/analytics/NewDayResetModal';
 import LiveTvQrModal from '../../components/common/LiveTvQrModal';
+import SnackSelect from '../../components/common/SnackSelect';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
@@ -1018,17 +1019,14 @@ export default function CustomerDashboard() {
             </div>
             <div>
               <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Unit</label>
-              <select
+              <SnackSelect
                 value={ingUnit}
-                onChange={(e) => setIngUnit(e.target.value)}
-                className="w-full h-9 rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] px-3 text-xs font-semibold text-[#0F172A] focus:border-[#047857] focus:outline-none"
-              >
-                {['g', 'ml', 'l', 'pcs'].map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
+                onChange={setIngUnit}
+                size="sm"
+                searchable={false}
+                options={['g', 'ml', 'l', 'pcs'].map((u) => ({ value: u, label: u }))}
+                className="h-9"
+              />
             </div>
             <div>
               <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
@@ -2650,32 +2648,31 @@ export default function CustomerDashboard() {
                       key={idx}
                       className="grid grid-cols-12 gap-2 items-center bg-[#FAFAFC] border border-[#E2E8F0] rounded-xl p-2.5"
                     >
-                      <select
-                        required
-                        value={line.ingredientId}
-                        onChange={(e) => {
-                          const nextId = e.target.value;
-                          const nextIng = ingredientById.get(String(nextId));
-                          setRecipeModal((prev) => {
-                            if (!prev) return null;
-                            const nextLines = [...prev.lines];
-                            nextLines[idx] = {
-                              ...nextLines[idx],
-                              ingredientId: nextId,
-                              unit: nextIng?.unit || 'g',
-                            };
-                            return { ...prev, lines: nextLines };
-                          });
-                        }}
-                        className="col-span-5 h-9 rounded-lg bg-white border border-[#E2E8F0] px-2.5 text-xs font-semibold"
-                      >
-                        <option value="">-- Select Ingredient --</option>
-                        {ingredients.map((ing) => (
-                          <option key={ing._id} value={ing._id}>
-                            {ing.name} ({ing.currentStock} {ing.unit})
-                          </option>
-                        ))}
-                      </select>
+                      <div className="col-span-5">
+                        <SnackSelect
+                          value={line.ingredientId}
+                          size="sm"
+                          placeholder="-- Select Ingredient --"
+                          onChange={(nextId) => {
+                            const nextIng = ingredientById.get(String(nextId));
+                            setRecipeModal((prev) => {
+                              if (!prev) return null;
+                              const nextLines = [...prev.lines];
+                              nextLines[idx] = {
+                                ...nextLines[idx],
+                                ingredientId: nextId,
+                                unit: nextIng?.unit || 'g',
+                              };
+                              return { ...prev, lines: nextLines };
+                            });
+                          }}
+                          options={ingredients.map((ing) => ({
+                            value: ing._id,
+                            label: `${ing.name} (${ing.currentStock} ${ing.unit})`,
+                          }))}
+                          className="h-9 rounded-lg bg-white"
+                        />
+                      </div>
                       <input
                         type="number"
                         min="0.001"
