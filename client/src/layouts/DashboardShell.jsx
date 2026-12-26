@@ -29,7 +29,6 @@ import { useToast } from '../hooks/useToast';
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
   { label: 'Orders', to: '/customer/orders-hub', icon: ShoppingBag },
-  { label: 'Menu Card', to: '/customer/menu-card', icon: BookOpen },
   { label: 'Live TV', to: '/tv', icon: Tv },
   { label: 'Bill History', to: '/customer/orders', icon: ClipboardList },
   { label: 'Sales Analytics', to: '/customer/analytics', icon: BarChart3 },
