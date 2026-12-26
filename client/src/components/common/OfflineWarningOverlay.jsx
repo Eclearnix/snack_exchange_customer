@@ -74,10 +74,10 @@ export default function OfflineWarningOverlay() {
 
         <div>
           <h2 className="text-lg font-extrabold text-[#0F172A]">
-            Slow Internet Connection
+            Network connection Failed
           </h2>
           <p className="text-xs sm:text-sm text-[#475569] mt-1.5 leading-relaxed">
-            Slow internet connection... trying to connect
+            Network connection Failed.. trying to reconnect..
           </p>
         </div>
 
