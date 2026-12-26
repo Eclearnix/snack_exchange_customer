@@ -38,7 +38,10 @@ router.post('/', validateBody(createMenuOrderSchema), async (req, res, next) => 
   try {
     const { customerName, customerPhone, items } = req.body;
     const productIds = items.map((i) => i.productId);
-    const products = await Product.find({ _id: { $in: productIds }, isActive: true }).lean();
+    const products = await Product.find({
+      _id: { $in: productIds },
+      isActive: { $ne: false },
+    }).lean();
     const productMap = new Map(products.map((p) => [String(p._id), p]));
 
     const resolvedItems = [];
