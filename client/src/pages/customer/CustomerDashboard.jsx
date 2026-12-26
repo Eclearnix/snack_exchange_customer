@@ -2485,7 +2485,7 @@ export default function CustomerDashboard() {
               <Zap className="h-4 w-4" />
               {submittingBill
                 ? 'Generating Bill...'
-                : `Complete Bill & Print Receipt (${formatINR(grandTotal)})`}
+                : `Proceed to Checkout (${formatINR(grandTotal)})`}
             </button>
           </div>
         </div>
