@@ -5,7 +5,7 @@ import { validateBody } from '../middleware/validate.middleware.js';
 import MenuOrderRequest from '../models/MenuOrderRequest.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
-import { emitMenuOrderCreated, emitMenuOrderUpdated } from '../sockets/socket.js';
+import { emitMenuOrderCreated, emitMenuOrderDeleted, emitMenuOrderUpdated } from '../sockets/socket.js';
 import { ApiError } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -205,6 +205,29 @@ router.patch(
             ? `Order ${updated.requestCode} accepted & saved to Billing History!`
             : `Order ${updated.requestCode} rejected.`,
         data: { orderRequest: updated, billedOrder },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+// Protected: Delete an individual incoming menu order request to free storage
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('customer', 'owner', 'admin'),
+  async (req, res, next) => {
+    try {
+      const deleted = await MenuOrderRequest.findByIdAndDelete(req.params.id).lean();
+      if (!deleted) {
+        throw new ApiError(404, 'Incoming order request not found.');
+      }
+      emitMenuOrderDeleted(deleted._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: `Incoming order ${deleted.requestCode} deleted.`,
+        data: { deletedId: String(deleted._id) },
       });
     } catch (error) {
       return next(error);

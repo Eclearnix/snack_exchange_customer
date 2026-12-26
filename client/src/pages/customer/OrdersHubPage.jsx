@@ -9,6 +9,7 @@ import {
   Printer,
   QrCode,
   RefreshCw,
+  Trash2,
   User,
   XCircle,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import OrderReceiptModal from '../../components/orders/OrderReceiptModal';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
+  deleteIncomingMenuOrder,
   getIncomingMenuOrders,
   respondMenuOrderRequest,
 } from '../../services/order.service';
@@ -84,11 +86,17 @@ export default function OrdersHubPage() {
         prev.map((o) => (String(o._id) === String(order._id) ? order : o))
       );
     };
+    const onDeleted = (payload) => {
+      if (!payload?._id) return;
+      setOrders((prev) => prev.filter((o) => String(o._id) !== String(payload._id)));
+    };
     socket.on('menu-order:created', onCreated);
     socket.on('menu-order:updated', onUpdated);
+    socket.on('menu-order:deleted', onDeleted);
     return () => {
       socket.off('menu-order:created', onCreated);
       socket.off('menu-order:updated', onUpdated);
+      socket.off('menu-order:deleted', onDeleted);
     };
   }, [socket]);
 
@@ -126,6 +134,19 @@ export default function OrdersHubPage() {
       );
     } catch (err) {
       showError(err.message || 'Could not update order request.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleDeleteOrder = async (order) => {
+    setBusyId(`${order._id}:delete`);
+    try {
+      await deleteIncomingMenuOrder(order._id);
+      setOrders((prev) => prev.filter((o) => String(o._id) !== String(order._id)));
+      showSuccess(`Incoming order ${order.requestCode} deleted.`, 'Order Deleted');
+    } catch (err) {
+      showError(err.message || 'Could not delete incoming order.');
     } finally {
       setBusyId('');
     }
@@ -331,6 +352,15 @@ export default function OrdersHubPage() {
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             <span>Accept</span>
                           </button>
+                          <button
+                            type="button"
+                            disabled={Boolean(busyId)}
+                            onClick={() => handleDeleteOrder(order)}
+                            title="Delete incoming order"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
@@ -347,6 +377,15 @@ export default function OrdersHubPage() {
                               <span>Print</span>
                             </button>
                           )}
+                          <button
+                            type="button"
+                            disabled={Boolean(busyId)}
+                            onClick={() => handleDeleteOrder(order)}
+                            title="Delete incoming order"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       )}
                     </div>

@@ -40,3 +40,8 @@ export const getIncomingMenuOrders = () => {
 export const respondMenuOrderRequest = (id, action) => {
   return api.patch(`/menu-orders/${id}/respond`, { action });
 };
+
+
+export const deleteIncomingMenuOrder = (id) => {
+  return api.delete(`/menu-orders/${id}`);
+};

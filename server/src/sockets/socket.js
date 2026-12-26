@@ -273,3 +273,10 @@ export const emitMenuOrderUpdated = (orderRequest) => {
     ])
     .emit('menu-order:updated', orderRequest);
 };
+
+export const emitMenuOrderDeleted = (orderId) => {
+  if (!ioInstance || !orderId) return;
+  ioInstance
+    .to([SOCKET_ROOMS.CUSTOMERS, SOCKET_ROOMS.OWNER, SOCKET_ROOMS.ADMIN])
+    .emit('menu-order:deleted', { _id: String(orderId) });
+};
