@@ -59,7 +59,7 @@ export default function MenuCardBooklet({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onProductsLoaded]);
 
   useEffect(() => {
     loadProducts();
@@ -123,6 +123,11 @@ export default function MenuCardBooklet({
     return Array.from(map.values());
   }, [servingProducts]);
 
+  const selectedCategoryCard = useMemo(
+    () => categoryCards.find((c) => c.name === selectedCategory) || null,
+    [categoryCards, selectedCategory]
+  );
+
   const isSearching = Boolean(search.trim());
   const showingDishes = Boolean(selectedCategory) || isSearching;
 
@@ -148,16 +153,22 @@ export default function MenuCardBooklet({
     [visibleDishes]
   );
 
-  const renderDishCard = (product) => {
+  const renderSquareDishCard = (product) => {
     const nonVeg = isNonVegProduct(product);
     const variants = sodaVariantMap.get(stripVariantSuffix(product.name));
+    const qty = Number(cartQuantities[product._id] || 0);
 
     return (
       <article
         key={product._id}
-        className="rounded-2xl bg-[#FAFAFC] hover:bg-white border border-[#E2E8F0] hover:border-[#047857]/40 p-3.5 transition-all flex gap-3.5 items-start shadow-2xs"
+        className={`rounded-2xl bg-white border overflow-hidden flex flex-col justify-between transition-all shadow-xs ${
+          qty > 0
+            ? 'border-[#047857] ring-1 ring-[#047857]/25'
+            : 'border-[#E2E8F0] hover:border-[#047857]/40'
+        }`}
       >
-        <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] p-1 shrink-0 flex items-center justify-center">
+        {/* Top Square Product Image */}
+        <div className="relative aspect-square w-full bg-white border-b border-[#F1F5F9] p-2.5 flex items-center justify-center overflow-hidden">
           <ProductImage
             src={product.image}
             alt={product.name}
@@ -167,7 +178,7 @@ export default function MenuCardBooklet({
           />
           <span
             title={nonVeg ? 'Non-Veg' : 'Veg'}
-            className={`absolute top-1.5 left-1.5 h-4 w-4 rounded bg-white/95 border flex items-center justify-center shadow-xs ${
+            className={`absolute top-2 left-2 h-4 w-4 rounded bg-white/95 border flex items-center justify-center shadow-xs ${
               nonVeg ? 'border-red-600' : 'border-emerald-600'
             }`}
           >
@@ -179,85 +190,71 @@ export default function MenuCardBooklet({
           </span>
         </div>
 
-        <div className="min-w-0 flex-1 flex flex-col justify-between min-h-[96px]">
+        {/* Bottom Details: Product Name, Cost, and ADD Button */}
+        <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
           <div>
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-[#0F172A] leading-snug">
-                {product.name}
-              </h3>
-              <span className="shrink-0 font-mono text-sm font-extrabold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded-lg">
-                {formatINR(product.currentPrice || 0)}
-              </span>
-            </div>
-            <p className="text-xs text-[#475569] mt-1.5 line-clamp-3 leading-relaxed">
-              {product.description?.trim() ||
-                'Freshly prepared and served at Snack Exchange.'}
-            </p>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] leading-snug line-clamp-2">
+              {product.name}
+            </h3>
+            {product.description?.trim() && (
+              <p className="text-[10px] sm:text-[11px] text-[#475569] mt-1 line-clamp-2 leading-snug">
+                {product.description}
+              </p>
+            )}
+            {variants && (variants.addonPrice != null || variants.reorderPrice != null) && (
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {variants.addonPrice != null && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#FAFAFC] border border-[#E2E8F0] text-[#475569]">
+                    Add-on {formatINR(variants.addonPrice)}
+                  </span>
+                )}
+                {variants.reorderPrice != null && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#FAFAFC] border border-[#E2E8F0] text-[#475569]">
+                    Re-order {formatINR(variants.reorderPrice)}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
-          {variants && (variants.addonPrice != null || variants.reorderPrice != null) && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {variants.addonPrice != null && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[#475569]">
-                  Add-on: {formatINR(variants.addonPrice)}
-                </span>
-              )}
-              {variants.reorderPrice != null && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[#475569]">
-                  Re-order: {formatINR(variants.reorderPrice)}
-                </span>
-              )}
-            </div>
-          )}
+          <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#F1F5F9]">
+            <span className="font-mono text-sm font-extrabold text-[#059669]">
+              {formatINR(product.currentPrice || 0)}
+            </span>
 
-          {enableCart && (
-            <div className="mt-2.5 flex items-center justify-end">
-              {Number(cartQuantities[product._id] || 0) <= 0 ? (
+            {enableCart &&
+              (qty <= 0 ? (
                 <button
                   type="button"
                   onClick={() => onChangeCartQty?.(product._id, 1, product)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#ECFDF5] border border-[#047857] text-[#047857] text-xs font-extrabold uppercase tracking-wide shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add to Cart</span>
+                  ADD
                 </button>
               ) : (
-                <div className="inline-flex items-center rounded-xl border border-[#047857]/40 bg-[#ECFDF5] overflow-hidden">
+                <div className="inline-flex items-center rounded-xl border border-[#047857] bg-[#047857] text-white overflow-hidden shadow-xs">
                   <button
                     type="button"
                     onClick={() =>
-                      onChangeCartQty?.(
-                        product._id,
-                        Math.max(0, Number(cartQuantities[product._id] || 0) - 1),
-                        product
-                      )
+                      onChangeCartQty?.(product._id, Math.max(0, qty - 1), product)
                     }
-                    className="h-8 w-8 flex items-center justify-center text-[#047857] hover:bg-[#D1FAE5] cursor-pointer"
+                    className="h-7 w-7 flex items-center justify-center hover:bg-[#065F46] cursor-pointer"
                     aria-label={`Remove ${product.name}`}
                   >
-                    <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    <Minus className="h-3 w-3 stroke-[2.5]" />
                   </button>
-                  <span className="px-2.5 text-xs font-mono font-extrabold text-[#065F46]">
-                    {cartQuantities[product._id]}
-                  </span>
+                  <span className="px-2 text-xs font-mono font-extrabold">{qty}</span>
                   <button
                     type="button"
-                    onClick={() =>
-                      onChangeCartQty?.(
-                        product._id,
-                        Number(cartQuantities[product._id] || 0) + 1,
-                        product
-                      )
-                    }
-                    className="h-8 w-8 flex items-center justify-center text-[#047857] hover:bg-[#D1FAE5] cursor-pointer"
+                    onClick={() => onChangeCartQty?.(product._id, qty + 1, product)}
+                    className="h-7 w-7 flex items-center justify-center hover:bg-[#065F46] cursor-pointer"
                     aria-label={`Add ${product.name}`}
                   >
-                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    <Plus className="h-3 w-3 stroke-[2.5]" />
                   </button>
                 </div>
-              )}
-            </div>
-          )}
+              ))}
+          </div>
         </div>
       </article>
     );
@@ -265,21 +262,145 @@ export default function MenuCardBooklet({
 
   return (
     <div className="space-y-4">
-      {/* Search & Controls */}
-      <div className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search dishes, sodas, burgers, pizzas..."
-              className="w-full h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-gray-400 focus:bg-white focus:border-[#047857] focus:outline-none"
+      {loading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-40 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
             />
+          ))}
+        </div>
+      ) : !showingDishes ? (
+        <>
+          {/* Search Bar on Category Home */}
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-xs">
+            <div className="relative">
+              <Search className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search for dishes, sodas, burgers, pizzas..."
+                className="w-full h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-gray-400 focus:bg-white focus:border-[#047857] focus:outline-none"
+              />
+            </div>
           </div>
 
-          {showingDishes && (
+          {/* Step 1: Category Grid with Full Category Images */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#475569]">
+                Select Category
+              </h2>
+              <span className="text-xs font-semibold text-[#64748B]">
+                {categoryCards.length} categories
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {categoryCards.map((cat) => (
+                <button
+                  key={cat.name}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat.name);
+                    setDietFilter('all');
+                  }}
+                  className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                >
+                  <div className="relative h-28 sm:h-40 w-full bg-white border-b border-[#F1F5F9] p-2 overflow-hidden flex items-center justify-center">
+                    <ProductImage
+                      src={cat.image}
+                      alt={cat.name}
+                      category={cat.name}
+                      variant="banner"
+                      className="h-full w-full group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5]/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
+                      {cat.count} {cat.count === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+                  <div className="p-2.5 sm:p-3 flex items-center justify-between gap-1.5">
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
+                        {cat.name}
+                      </p>
+                      <p className="text-[10px] sm:text-[11px] text-[#475569] mt-0.5">
+                        {cat.vegCount > 0 ? `${cat.vegCount} Veg` : ''}
+                        {cat.vegCount > 0 && cat.nonVegCount > 0 ? ' • ' : ''}
+                        {cat.nonVegCount > 0 ? `${cat.nonVegCount} Non-Veg` : ''}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        /* Step 2: Swiggy-Style Top Hero Image + Search/Diet Bar + 2-Per-Row Square Product Cards */
+        <div className="space-y-4">
+          {!isSearching && !useShellBack && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('');
+                setDietFilter('all');
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Categories</span>
+            </button>
+          )}
+
+          {/* 1. Top Category Hero Image */}
+          {!isSearching && selectedCategoryCard && (
+            <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-sm">
+              <ProductImage
+                src={selectedCategoryCard.image}
+                alt={selectedCategoryCard.name}
+                category={selectedCategoryCard.name}
+                variant="banner"
+                className="h-full w-full"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-4 flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-lg sm:text-2xl font-extrabold text-white leading-tight">
+                    {selectedCategoryCard.name}
+                  </h2>
+                  <p className="text-xs text-white/90 mt-0.5">
+                    {selectedCategoryCard.count}{' '}
+                    {selectedCategoryCard.count === 1 ? 'dish' : 'dishes'} available
+                    {selectedCategoryCard.vegCount > 0 ? ` • ${selectedCategoryCard.vegCount} Veg` : ''}
+                    {selectedCategoryCard.nonVegCount > 0 ? ` • ${selectedCategoryCard.nonVegCount} Non-Veg` : ''}
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#047857] text-white text-[11px] font-extrabold shrink-0">
+                  Open Now
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Search & Veg / Non-Veg Filter Bar */}
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="h-4 w-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  selectedCategory
+                    ? `Search in ${selectedCategory}...`
+                    : 'Search for dishes...'
+                }
+                className="w-full h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-gray-400 focus:bg-white focus:border-[#047857] focus:outline-none"
+              />
+            </div>
+
             <div className="inline-flex items-center gap-1.5 bg-[#F1F5F9] p-1 rounded-xl border border-[#E2E8F0] shrink-0">
               {[
                 { key: 'all', label: 'All' },
@@ -300,104 +421,9 @@ export default function MenuCardBooklet({
                 </button>
               ))}
             </div>
-          )}
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-40 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse"
-            />
-          ))}
-        </div>
-      ) : !showingDishes ? (
-        /* Step 1: Category Grid with Category Images */
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#475569]">
-              Select Category
-            </h2>
-            <span className="text-xs font-semibold text-[#64748B]">
-              {categoryCards.length} categories
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-            {categoryCards.map((cat) => (
-              <button
-                key={cat.name}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(cat.name);
-                  setDietFilter('all');
-                }}
-                className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
-              >
-                <div className="relative h-28 sm:h-40 w-full bg-white border-b border-[#F1F5F9] p-2 overflow-hidden flex items-center justify-center">
-                  <ProductImage
-                    src={cat.image}
-                    alt={cat.name}
-                    category={cat.name}
-                    variant="banner"
-                    className="h-full w-full group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5]/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
-                    {cat.count} {cat.count === 1 ? 'item' : 'items'}
-                  </span>
-                </div>
-                <div className="p-2.5 sm:p-3 flex items-center justify-between gap-1.5">
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
-                      {cat.name}
-                    </p>
-                    <p className="text-[10px] sm:text-[11px] text-[#475569] mt-0.5">
-                      {cat.vegCount > 0 ? `${cat.vegCount} Veg` : ''}
-                      {cat.vegCount > 0 && cat.nonVegCount > 0 ? ' • ' : ''}
-                      {cat.nonVegCount > 0 ? `${cat.nonVegCount} Non-Veg` : ''}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-[#047857] shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        /* Step 2: Veg and Non-Veg Products in Selected Category (or Search) */
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {!isSearching ? (
-              !useShellBack ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('');
-                    setDietFilter('all');
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back to Categories
-                </button>
-              ) : (
-                <span />
-              )
-            ) : (
-              <span className="text-sm font-extrabold text-[#0F172A]">
-                Search results for &ldquo;{search}&rdquo;
-              </span>
-            )}
-
-            {selectedCategory && !isSearching && (
-              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
-                {selectedCategory} • {visibleDishes.length}{' '}
-                {visibleDishes.length === 1 ? 'dish' : 'dishes'}
-              </span>
-            )}
           </div>
 
+          {/* 2. Square Product Cards (2 in a row on mobile, 3-4 on larger screens) */}
           {visibleDishes.length === 0 ? (
             <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center">
               <BookOpen className="h-10 w-10 text-[#94A3B8] mx-auto mb-2" />
@@ -409,43 +435,37 @@ export default function MenuCardBooklet({
           ) : (
             <div className="space-y-5">
               {vegDishes.length > 0 && (
-                <section className="rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-xs space-y-3.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
                       <span className="h-4 w-4 rounded border border-emerald-600 bg-white flex items-center justify-center">
                         <span className="h-2 w-2 rounded-full bg-emerald-600" />
                       </span>
                       <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-                        Veg
+                        Veg ({vegDishes.length})
                       </h3>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
-                      {vegDishes.length} {vegDishes.length === 1 ? 'item' : 'items'}
-                    </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                    {vegDishes.map(renderDishCard)}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                    {vegDishes.map(renderSquareDishCard)}
                   </div>
                 </section>
               )}
 
               {nonVegDishes.length > 0 && (
-                <section className="rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-xs space-y-3.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
                       <span className="h-4 w-4 rounded border border-red-600 bg-white flex items-center justify-center">
                         <span className="h-2 w-2 rounded-full bg-red-600" />
                       </span>
                       <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-                        Non-Veg
+                        Non-Veg ({nonVegDishes.length})
                       </h3>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
-                      {nonVegDishes.length} {nonVegDishes.length === 1 ? 'item' : 'items'}
-                    </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                    {nonVegDishes.map(renderDishCard)}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                    {nonVegDishes.map(renderSquareDishCard)}
                   </div>
                 </section>
               )}
