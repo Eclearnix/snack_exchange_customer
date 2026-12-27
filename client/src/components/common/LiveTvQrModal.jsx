@@ -55,19 +55,20 @@ export const getLiveTvUrl = () => {
   return getDefaultLiveTvUrl();
 };
 
-export const getMenuCardUrl = () => {
+export const getMenuCardUrl = (scanToken = '') => {
   const tvUrl = getLiveTvUrl();
   try {
     const parsed = new URL(tvUrl);
     parsed.pathname = '/menu-card';
-    parsed.search = '';
+    parsed.search = scanToken ? `?s=${encodeURIComponent(scanToken)}` : '';
     parsed.hash = '';
     return parsed.toString();
   } catch {
+    const suffix = scanToken ? `?s=${encodeURIComponent(scanToken)}` : '';
     if (typeof window !== 'undefined') {
-      return `${window.location.origin}/menu-card`;
+      return `${window.location.origin}/menu-card${suffix}`;
     }
-    return '/menu-card';
+    return `/menu-card${suffix}`;
   }
 };
 
@@ -312,16 +313,25 @@ export default function LiveTvQrModal({ isOpen, onClose }) {
  * Compact scannable QR code card for the Digital Menu Card on Public TV Display.
  */
 export function MenuCardQrBadge({ onOpenModal, isDay = false }) {
-  const [menuUrl, setMenuUrl] = useState(() => getMenuCardUrl());
+  const [scanToken, setScanToken] = useState(() => String(Math.floor(Date.now() / 15000)));
+  const [menuUrl, setMenuUrl] = useState(() => getMenuCardUrl(scanToken));
 
   useEffect(() => {
-    const syncUrl = () => setMenuUrl(getMenuCardUrl());
+    const syncUrl = () => setMenuUrl(getMenuCardUrl(scanToken));
+    syncUrl();
     window.addEventListener('snack-tv-url-updated', syncUrl);
     window.addEventListener('storage', syncUrl);
     return () => {
       window.removeEventListener('snack-tv-url-updated', syncUrl);
       window.removeEventListener('storage', syncUrl);
     };
+  }, [scanToken]);
+
+  useEffect(() => {
+    const rotate = setInterval(() => {
+      setScanToken(String(Math.floor(Date.now() / 15000)));
+    }, 15000);
+    return () => clearInterval(rotate);
   }, []);
 
   return (
@@ -365,11 +375,13 @@ export function MenuCardQrBadge({ onOpenModal, isDay = false }) {
  */
 export function MenuCardQrModal({ isOpen, onClose }) {
   const [copied, setCopied] = useState(false);
-  const [menuUrl, setMenuUrl] = useState(() => getMenuCardUrl());
+  const [menuUrl, setMenuUrl] = useState(() =>
+    getMenuCardUrl(String(Math.floor(Date.now() / 15000)))
+  );
 
   useEffect(() => {
     if (isOpen) {
-      setMenuUrl(getMenuCardUrl());
+      setMenuUrl(getMenuCardUrl(String(Math.floor(Date.now() / 15000))));
     }
   }, [isOpen]);
 

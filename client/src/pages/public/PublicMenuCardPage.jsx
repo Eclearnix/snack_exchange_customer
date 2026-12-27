@@ -25,6 +25,33 @@ import { getPublicShopSettings } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
 
 const MY_ORDERS_STORAGE_KEY = 'se_public_menu_orders_v1';
+const MENU_SESSION_STORAGE_KEY = 'se_public_menu_session_v1';
+
+const getScanTokenFromUrl = () => {
+  if (typeof window === 'undefined') return 'default';
+  try {
+    return new URLSearchParams(window.location.search).get('s') || 'default';
+  } catch {
+    return 'default';
+  }
+};
+
+const readStoredSession = () => {
+  try {
+    const raw = localStorage.getItem(MENU_SESSION_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredSession = (session) => {
+  try {
+    localStorage.setItem(MENU_SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage errors
+  }
+};
 
 const readStoredMyOrders = () => {
   try {
@@ -46,9 +73,23 @@ const formatCountdown = (totalSec) => {
 export default function PublicMenuCardPage() {
   const { socket } = useSocket();
   const { showError, showSuccess } = useToast();
-  const [durationMin, setDurationMin] = useState(5);
-  const [remainingSec, setRemainingSec] = useState(5 * 60);
-  const [expired, setExpired] = useState(false);
+  const scanToken = useMemo(() => getScanTokenFromUrl(), []);
+  const initialSession = useMemo(() => {
+    const stored = readStoredSession();
+    if (stored && stored.scanToken === scanToken && Number.isFinite(stored.expiresAt)) {
+      const rem = Math.max(0, Math.floor((stored.expiresAt - Date.now()) / 1000));
+      return {
+        durationMin: Number(stored.durationMin || 5),
+        remainingSec: rem,
+        expired: rem <= 0,
+      };
+    }
+    return null;
+  }, [scanToken]);
+
+  const [durationMin, setDurationMin] = useState(() => initialSession?.durationMin ?? 5);
+  const [remainingSec, setRemainingSec] = useState(() => initialSession?.remainingSec ?? 5 * 60);
+  const [expired, setExpired] = useState(() => initialSession?.expired ?? false);
   const alertedRef = useRef(false);
 
   // Cart, My Orders & Order Request state
@@ -79,21 +120,34 @@ export default function PublicMenuCardPage() {
       .then((res) => {
         if (!mounted) return;
         const mins = Math.max(1, Number(res?.data?.menuCardDurationMin || 5));
+        const stored = readStoredSession();
+        if (stored && stored.scanToken === scanToken && Number.isFinite(stored.expiresAt)) {
+          const rem = Math.max(0, Math.floor((stored.expiresAt - Date.now()) / 1000));
+          setDurationMin(Number(stored.durationMin || mins));
+          setRemainingSec(rem);
+          setExpired(rem <= 0);
+          return;
+        }
+        const expiresAt = Date.now() + mins * 60 * 1000;
+        writeStoredSession({ scanToken, durationMin: mins, expiresAt });
         setDurationMin(mins);
         setRemainingSec(mins * 60);
+        setExpired(false);
         alertedRef.current = false;
       })
       .catch(() => {});
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [scanToken]);
 
   useEffect(() => {
     if (!socket) return undefined;
     const onSettings = (payload) => {
       if (payload?.menuCardDurationMin) {
         const mins = Math.max(1, Number(payload.menuCardDurationMin));
+        const expiresAt = Date.now() + mins * 60 * 1000;
+        writeStoredSession({ scanToken, durationMin: mins, expiresAt });
         setDurationMin(mins);
         setRemainingSec(mins * 60);
         setExpired(false);
@@ -102,7 +156,7 @@ export default function PublicMenuCardPage() {
     };
     socket.on('shop:settings', onSettings);
     return () => socket.off('shop:settings', onSettings);
-  }, [socket]);
+  }, [socket, scanToken]);
 
   useEffect(() => {
     if (expired) return undefined;
