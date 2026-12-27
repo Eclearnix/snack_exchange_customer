@@ -179,7 +179,6 @@ export default function MenuCardBooklet({
           <ProductImage
             src={product.image}
             alt={product.name}
-            category={product.category}
             variant="banner"
             className="h-full w-full"
           />
