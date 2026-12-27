@@ -13,10 +13,12 @@ import {
   MAX_TV_SYNC_INTERVAL_SEC,
   MIN_SIREN_ALERT_DURATION_SEC,
   MIN_TV_SYNC_INTERVAL_SEC,
+  normalizeAdvertisements,
   normalizePrinterTemplate,
   normalizeSirenAlertDurationSec,
   normalizeMenuCardDurationMin,
   normalizeSyncIntervalSec,
+  updateAdvertisementsSettings,
   updateCounterAccessPin,
   updateMenuCardDuration,
   updatePrinterTemplateSettings,
@@ -89,6 +91,7 @@ router.get('/public', async (_req, res, next) => {
         tvSyncIntervalSec: normalizeSyncIntervalSec(settings?.tvSyncIntervalSec),
         sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings?.sirenAlertDurationSec),
         menuCardDurationMin: normalizeMenuCardDurationMin(settings?.menuCardDurationMin),
+        advertisements: normalizeAdvertisements(settings?.advertisements),
         printerTemplate: normalizePrinterTemplate(settings?.printerTemplate),
       },
     });
@@ -196,6 +199,24 @@ router.put(
       return sendSuccess(res, {
         statusCode: 200,
         message: 'Printer template and device settings saved.',
+        data: { settings },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+router.put(
+  '/advertisements',
+  authorizeRoles('owner', 'admin'),
+  requirePrimaryOwner,
+  async (req, res, next) => {
+    try {
+      const settings = await updateAdvertisementsSettings(req.body, req.user._id);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'Menu Card advertisements saved successfully.',
         data: { settings },
       });
     } catch (error) {

@@ -102,6 +102,13 @@ export default function PublicMenuCardPage() {
   const [cartQuantities, setCartQuantities] = useState({});
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [advertisements, setAdvertisements] = useState({
+    mode: 'images',
+    images: [],
+    video: '',
+    slideIntervalSec: 4,
+  });
+  const [adSlideIdx, setAdSlideIdx] = useState(0);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -124,6 +131,10 @@ export default function PublicMenuCardPage() {
       .then((res) => {
         if (!mounted) return;
         const mins = Math.max(1, Number(res?.data?.menuCardDurationMin || 5));
+        if (res?.data?.advertisements) {
+          setAdvertisements(res.data.advertisements);
+          setAdSlideIdx(0);
+        }
         const stored = readStoredSession();
         if (stored && stored.scanToken === scanToken && Number.isFinite(stored.expiresAt)) {
           const rem = Math.max(0, Math.floor((stored.expiresAt - Date.now()) / 1000));
@@ -148,6 +159,10 @@ export default function PublicMenuCardPage() {
   useEffect(() => {
     if (!socket) return undefined;
     const onSettings = (payload) => {
+      if (payload?.advertisements) {
+        setAdvertisements(payload.advertisements);
+        setAdSlideIdx(0);
+      }
       if (payload?.menuCardDurationMin) {
         const mins = Math.max(1, Number(payload.menuCardDurationMin));
         const expiresAt = Date.now() + mins * 60 * 1000;
@@ -161,6 +176,21 @@ export default function PublicMenuCardPage() {
     socket.on('shop:settings', onSettings);
     return () => socket.off('shop:settings', onSettings);
   }, [socket, scanToken]);
+
+  useEffect(() => {
+    if (
+      advertisements?.mode !== 'images' ||
+      !Array.isArray(advertisements.images) ||
+      advertisements.images.length <= 1
+    ) {
+      return undefined;
+    }
+    const sec = Math.max(2, Number(advertisements.slideIntervalSec || 4));
+    const timer = setInterval(() => {
+      setAdSlideIdx((prev) => (prev + 1) % advertisements.images.length);
+    }, sec * 1000);
+    return () => clearInterval(timer);
+  }, [advertisements]);
 
   useEffect(() => {
     if (expired) return undefined;
@@ -540,6 +570,44 @@ export default function PublicMenuCardPage() {
                 Select dishes, add them to your cart, and send your order request to the counter.
               </p>
             </div>
+
+            {((advertisements.mode === 'video' && advertisements.video) ||
+              (advertisements.mode === 'images' && advertisements.images?.length > 0)) && (
+              <div className="relative w-full rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm aspect-[16/7] sm:aspect-[16/5]">
+                {advertisements.mode === 'video' && advertisements.video ? (
+                  <video
+                    src={advertisements.video}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <>
+                    <img
+                      src={advertisements.images[adSlideIdx % advertisements.images.length]}
+                      alt={`Promotion ${(adSlideIdx % advertisements.images.length) + 1}`}
+                      className="w-full h-full object-cover transition-opacity duration-500"
+                    />
+                    {advertisements.images.length > 1 && (
+                      <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+                        {advertisements.images.map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`h-1.5 rounded-full transition-all ${
+                              idx === adSlideIdx % advertisements.images.length
+                                ? 'w-5 bg-[#047857]'
+                                : 'w-1.5 bg-white/75'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
             <MenuCardBooklet
               enableCart

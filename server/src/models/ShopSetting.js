@@ -30,6 +30,15 @@ const shopSettingSchema = new mongoose.Schema(
       min: 1,
       max: 120,
     },
+    advertisements: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({
+        mode: 'images',
+        images: [],
+        video: '',
+        slideIntervalSec: 4,
+      }),
+    },
     counterAccessPinHash: {
       type: String,
       default: '',

@@ -54,6 +54,7 @@ const emitSettingsPayload = (settings) => {
     tvSyncIntervalSec: normalizeSyncIntervalSec(settings.tvSyncIntervalSec),
     sirenAlertDurationSec: normalizeSirenAlertDurationSec(settings.sirenAlertDurationSec),
     menuCardDurationMin: normalizeMenuCardDurationMin(settings.menuCardDurationMin),
+    advertisements: normalizeAdvertisements(settings.advertisements),
     updatedAt: settings.updatedAt || new Date().toISOString(),
   });
 };
@@ -249,6 +250,17 @@ export const normalizePrinterTemplate = (raw = {}) => {
   };
 };
 
+export const normalizeAdvertisements = (raw = {}) => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const mode = src.mode === 'video' ? 'video' : 'images';
+  const images = Array.isArray(src.images)
+    ? src.images.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5)
+    : [];
+  const video = String(src.video || '').trim();
+  const slideIntervalSec = clampSettingSeconds(src.slideIntervalSec, 4, 2, 60);
+  return { mode, images, video, slideIntervalSec };
+};
+
 export const formatSafeShopSettings = (settings) => {
   if (!settings) return null;
   const plain = typeof settings.toJSON === 'function' ? settings.toJSON() : { ...settings };
@@ -262,10 +274,36 @@ export const formatSafeShopSettings = (settings) => {
     ...plain,
     counterPinEnabled,
     menuCardDurationMin: normalizeMenuCardDurationMin(plain.menuCardDurationMin),
+    advertisements: normalizeAdvertisements(plain.advertisements),
     printerTemplate: activeTemplate,
     printerTemplates: rawList,
     activePrinterTemplateId: String(plain.activePrinterTemplateId || activeTemplate.id || 'default'),
   };
+};
+
+export const updateAdvertisementsSettings = async (payload, userId) => {
+  const advertisements = normalizeAdvertisements(payload);
+  const settings = await withDbRetry(() =>
+    ShopSetting.findOneAndUpdate(
+      { key: 'global' },
+      {
+        $set: {
+          advertisements,
+          updatedBy: userId || null,
+        },
+        $setOnInsert: {
+          key: 'global',
+          allowCounterProductManipulation: false,
+          tvSyncIntervalSec: DEFAULT_TV_SYNC_INTERVAL_SEC,
+          sirenAlertDurationSec: DEFAULT_SIREN_ALERT_DURATION_SEC,
+          menuCardDurationMin: DEFAULT_MENU_CARD_DURATION_MIN,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    )
+  );
+  emitSettingsPayload(settings);
+  return formatSafeShopSettings(settings);
 };
 
 export const updatePrinterTemplateSettings = async (payload, userId) => {

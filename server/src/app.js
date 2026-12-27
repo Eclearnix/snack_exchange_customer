@@ -57,9 +57,9 @@ app.use(
   })
 );
 
-// Request body parsing (allow base64 product image uploads)
-app.use(express.json({ limit: '8mb' }));
-app.use(express.urlencoded({ extended: true, limit: '8mb' }));
+// Request body parsing (allow base64 product image & advertisement uploads)
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // Static uploaded product images
 app.use('/uploads', express.static(uploadsDir));
