@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import SnackExchangeLogo from '../../components/common/SnackExchangeLogo';
 import MenuCardBooklet from '../../components/menu/MenuCardBooklet';
+import ProductImage from '../../components/products/ProductImage';
 import { useSocket } from '../../hooks/useSocket';
 import { useToast } from '../../hooks/useToast';
 import {
@@ -347,6 +348,8 @@ export default function PublicMenuCardPage() {
             ? {
                 productId: id,
                 name: prod.name,
+                image: prod.image || '',
+                category: prod.category || '',
                 quantity: qty,
                 unitPrice: Number(prod.currentPrice || 0),
                 lineTotal: Number(prod.currentPrice || 0) * qty,
@@ -752,6 +755,15 @@ export default function PublicMenuCardPage() {
                   key={item.productId}
                   className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3 flex items-center justify-between gap-3"
                 >
+                  <div className="h-12 w-12 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] p-1 shrink-0 flex items-center justify-center">
+                    <ProductImage
+                      src={item.image}
+                      alt={item.name}
+                      category={item.category}
+                      variant="banner"
+                      className="h-full w-full"
+                    />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
                       {item.name}

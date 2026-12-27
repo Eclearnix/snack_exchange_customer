@@ -203,11 +203,6 @@ export default function MenuCardBooklet({
             <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] leading-snug line-clamp-2">
               {product.name}
             </h3>
-            {product.description?.trim() && (
-              <p className="text-[10px] sm:text-[11px] text-[#475569] mt-1 line-clamp-2 leading-snug">
-                {product.description}
-              </p>
-            )}
             {variants && (variants.addonPrice != null || variants.reorderPrice != null) && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {variants.addonPrice != null && (
