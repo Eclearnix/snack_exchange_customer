@@ -4,9 +4,12 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronUp,
   ClipboardList,
   Clock,
+  Minus,
   Phone,
+  Plus,
   QrCode,
   ShoppingBag,
   User,
@@ -97,6 +100,7 @@ export default function PublicMenuCardPage() {
   const [myOrders, setMyOrders] = useState(() => readStoredMyOrders());
   const [productMap, setProductMap] = useState({});
   const [cartQuantities, setCartQuantities] = useState({});
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -551,26 +555,131 @@ export default function PublicMenuCardPage() {
       {!expired && view === 'menu' && totalCartQty > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E2E8F0] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="h-10 w-10 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setCartDrawerOpen(true)}
+              className="flex items-center gap-2.5 text-left rounded-xl hover:bg-[#F8FAFC] px-2 py-1 -ml-2 transition-colors cursor-pointer min-w-0"
+              aria-label="View and edit cart items"
+            >
+              <span className="h-10 w-10 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
                 <ShoppingBag className="h-5 w-5" />
               </span>
-              <div>
-                <p className="text-xs font-bold text-[#475569]">
-                  {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} in cart
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#475569] inline-flex items-center gap-1">
+                  <span>
+                    {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} in cart
+                  </span>
+                  <ChevronUp className="h-3.5 w-3.5 text-[#047857]" />
                 </p>
                 <p className="text-base font-mono font-extrabold text-[#0F172A]">
                   {formatINR(totalCartAmount)}
                 </p>
               </div>
-            </div>
+            </button>
             <button
               type="button"
               onClick={() => setOrderModalOpen(true)}
-              className="px-6 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-extrabold shadow-md cursor-pointer transition-colors"
+              className="px-6 py-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-extrabold shadow-md cursor-pointer transition-colors shrink-0"
             >
               Order
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Cart Items Popup (Remove / Adjust Qty directly with - / +) */}
+      {cartDrawerOpen && totalCartQty > 0 && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Your Cart"
+          onClick={() => setCartDrawerOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E8F0] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#047857] text-white">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="h-5 w-5" />
+                <div>
+                  <h3 className="text-sm font-extrabold">Your Cart</h3>
+                  <p className="text-[11px] text-emerald-100">
+                    {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} • {formatINR(totalCartAmount)}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer"
+                aria-label="Close cart popup"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto">
+              {cartItems.map((item) => (
+                <div
+                  key={item.productId}
+                  className="rounded-xl bg-[#FAFAFC] border border-[#E2E8F0] p-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
+                      {item.name}
+                    </p>
+                    <p className="text-xs font-mono font-bold text-[#059669] mt-0.5">
+                      {formatINR(item.unitPrice)} × {item.quantity} = {formatINR(item.lineTotal)}
+                    </p>
+                  </div>
+
+                  <div className="inline-flex items-center rounded-xl border border-[#047857] bg-[#047857] text-white overflow-hidden shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleChangeCartQty(item.productId, Math.max(0, item.quantity - 1))
+                      }
+                      className="h-8 w-8 flex items-center justify-center hover:bg-[#065F46] cursor-pointer"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    </button>
+                    <span className="px-2.5 text-xs font-mono font-extrabold">
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleChangeCartQty(item.productId, item.quantity + 1)}
+                      className="h-8 w-8 flex items-center justify-center hover:bg-[#065F46] cursor-pointer"
+                      aria-label={`Add ${item.name}`}
+                    >
+                      <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3 bg-white">
+              <div>
+                <p className="text-[11px] font-bold text-[#475569]">Total Amount</p>
+                <p className="text-base font-mono font-extrabold text-[#0F172A]">
+                  {formatINR(totalCartAmount)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCartDrawerOpen(false);
+                  setOrderModalOpen(true);
+                }}
+                className="px-6 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-extrabold shadow-md cursor-pointer transition-colors"
+              >
+                Order
+              </button>
+            </div>
           </div>
         </div>
       )}
