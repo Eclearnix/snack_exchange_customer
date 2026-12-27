@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
@@ -162,15 +162,61 @@ export default function DashboardShell({ title, description, actions = null, chi
     }
   };
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     const evt = new CustomEvent('se:pwa-back', { cancelable: true });
     const notCancelled = window.dispatchEvent(evt);
     if (!notCancelled) return;
-    if (window.history.state?.idx > 0) {
-      navigate(-1);
+    if (location.pathname !== '/customer/dashboard') {
+      navigate('/customer/dashboard');
       return;
     }
-    navigate(location.pathname === '/customer/dashboard' ? '/tv' : '/customer/dashboard');
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    }
+  }, [location.pathname, navigate]);
+
+  // Prevent mobile edge-swipe back from exiting the PWA; route it through in-app Back
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (!window.history.state?.seGuard) {
+      window.history.pushState({ ...(window.history.state || {}), seGuard: true }, '');
+    }
+
+    const onPopState = () => {
+      const evt = new CustomEvent('se:pwa-back', { cancelable: true });
+      const notCancelled = window.dispatchEvent(evt);
+      if (!notCancelled) {
+        window.history.pushState({ ...(window.history.state || {}), seGuard: true }, '');
+        return;
+      }
+      if (location.pathname !== '/customer/dashboard') {
+        navigate('/customer/dashboard', { replace: true });
+      }
+      window.history.pushState({ ...(window.history.state || {}), seGuard: true }, '');
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [location.pathname, navigate]);
+
+  // Also support horizontal swipe-right gesture on mobile PWA content to go back
+  const swipeStartRef = useRef(null);
+  const handleTouchStart = (e) => {
+    if (window.innerWidth >= 1024 || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    swipeStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+  };
+  const handleTouchEnd = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || window.innerWidth >= 1024 || e.changedTouches.length !== 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = Math.abs(t.clientY - start.y);
+    const dt = Date.now() - start.time;
+    if (dx > 80 && dy < 45 && dt < 550) {
+      handleBack();
+    }
   };
 
   const handleLogout = () => {
@@ -337,7 +383,11 @@ export default function DashboardShell({ title, description, actions = null, chi
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-full overflow-x-hidden lg:pl-20 px-3 sm:px-6 lg:pr-8 py-4 pb-24 lg:pb-6">
+      <main
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="flex-1 w-full max-w-full overflow-x-hidden lg:pl-20 px-3 sm:px-6 lg:pr-8 py-4 pb-24 lg:pb-6"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 print:hidden">
           <div className="flex items-start gap-3">
             <button
