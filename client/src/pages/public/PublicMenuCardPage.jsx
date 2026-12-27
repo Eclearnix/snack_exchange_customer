@@ -192,6 +192,57 @@ export default function PublicMenuCardPage() {
     return () => clearInterval(timer);
   }, [advertisements]);
 
+  // Prevent mobile sideways edge-swipe from exiting QR Menu Card; route it to in-app Back
+  const handleSwipeBack = useCallback(() => {
+    if (orderModalOpen) {
+      setOrderModalOpen(false);
+      return true;
+    }
+    if (cartDrawerOpen) {
+      setCartDrawerOpen(false);
+      return true;
+    }
+    if (view === 'my_orders') {
+      setView('menu');
+      return true;
+    }
+    const evt = new CustomEvent('se:menu-back', { cancelable: true });
+    const notCancelled = window.dispatchEvent(evt);
+    return !notCancelled;
+  }, [orderModalOpen, cartDrawerOpen, view]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (!window.history.state?.seMenuGuard) {
+      window.history.pushState({ ...(window.history.state || {}), seMenuGuard: true }, '');
+    }
+    const onPopState = () => {
+      handleSwipeBack();
+      window.history.pushState({ ...(window.history.state || {}), seMenuGuard: true }, '');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [handleSwipeBack]);
+
+  const swipeStartRef = useRef(null);
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    swipeStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+  };
+  const handleTouchEnd = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = Math.abs(t.clientY - start.y);
+    const dt = Date.now() - start.time;
+    if (dx > 75 && dy < 45 && dt < 550) {
+      handleSwipeBack();
+    }
+  };
+
   useEffect(() => {
     if (expired) return undefined;
     const timer = setInterval(() => {
@@ -422,7 +473,11 @@ export default function PublicMenuCardPage() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+      <main
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4"
+      >
         {activeRequest && (
           <div
             className={`rounded-2xl border p-4 shadow-sm flex items-start justify-between gap-3 ${
@@ -574,6 +629,9 @@ export default function PublicMenuCardPage() {
             {((advertisements.mode === 'video' && advertisements.video) ||
               (advertisements.mode === 'images' && advertisements.images?.length > 0)) && (
               <div className="relative w-full rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm aspect-[16/7] sm:aspect-[16/5]">
+                <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-xs text-white text-[10px] font-extrabold uppercase tracking-wider border border-white/20 shadow-sm">
+                  Ads
+                </span>
                 {advertisements.mode === 'video' && advertisements.video ? (
                   <video
                     src={advertisements.video}

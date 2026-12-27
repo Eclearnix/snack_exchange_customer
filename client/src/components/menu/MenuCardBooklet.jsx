@@ -27,8 +27,7 @@ export default function MenuCardBooklet({
   const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
 
   useEffect(() => {
-    if (!useShellBack) return undefined;
-    const onShellBack = (e) => {
+    const onStepBack = (e) => {
       if (selectedCategory) {
         e.preventDefault();
         setSelectedCategory('');
@@ -38,8 +37,16 @@ export default function MenuCardBooklet({
         setSearch('');
       }
     };
-    window.addEventListener('se:pwa-back', onShellBack);
-    return () => window.removeEventListener('se:pwa-back', onShellBack);
+    if (useShellBack) {
+      window.addEventListener('se:pwa-back', onStepBack);
+    }
+    window.addEventListener('se:menu-back', onStepBack);
+    return () => {
+      if (useShellBack) {
+        window.removeEventListener('se:pwa-back', onStepBack);
+      }
+      window.removeEventListener('se:menu-back', onStepBack);
+    };
   }, [useShellBack, selectedCategory, search]);
 
   const loadProducts = useCallback(async ({ silent = false } = {}) => {
