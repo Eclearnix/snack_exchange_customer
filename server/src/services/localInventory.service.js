@@ -57,7 +57,7 @@ const getIngredientStockStatus = (ing) => {
   return 'in_stock';
 };
 
-const computeRecipeAvailability = (recipe, ingredientMap) => {
+export const computeRecipeAvailability = (recipe, ingredientMap) => {
   if (!recipe || !Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) {
     return {
       hasRecipe: false,

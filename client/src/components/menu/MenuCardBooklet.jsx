@@ -81,11 +81,15 @@ export default function MenuCardBooklet({
     socket.on('product:created', onPriceOrProduct);
     socket.on('product:updated', onPriceOrProduct);
     socket.on('product:deleted', onPriceOrProduct);
+    socket.on('inventory:updated', onPriceOrProduct);
+    socket.on('local_inventory:updated', onPriceOrProduct);
     return () => {
       socket.off('pricing:update', onPriceOrProduct);
       socket.off('product:created', onPriceOrProduct);
       socket.off('product:updated', onPriceOrProduct);
       socket.off('product:deleted', onPriceOrProduct);
+      socket.off('inventory:updated', onPriceOrProduct);
+      socket.off('local_inventory:updated', onPriceOrProduct);
     };
   }, [socket, loadProducts]);
 
@@ -170,6 +174,14 @@ export default function MenuCardBooklet({
     const nonVeg = isNonVegProduct(product);
     const variants = sodaVariantMap.get(stripVariantSuffix(product.name));
     const qty = Number(cartQuantities[product._id] || 0);
+    const isOutOfStock = Boolean(
+      product.stock?.hasRecipe
+        ? product.stock?.hasExpiredIngredient ||
+          product.stock?.ingredientStockStatus === 'out_of_stock' ||
+          Number(product.stock?.maxMakeableUnits ?? 0) <= 0
+        : product.stock?.isOutOfStock ||
+          (product.stock && Number(product.stock.availableStock ?? 0) <= 0)
+    );
 
     return (
       <article
@@ -177,7 +189,9 @@ export default function MenuCardBooklet({
         className={`rounded-2xl bg-white border overflow-hidden flex flex-col justify-between transition-all shadow-xs ${
           qty > 0
             ? 'border-[#047857] ring-1 ring-[#047857]/25'
-            : 'border-[#E2E8F0] hover:border-[#047857]/40'
+            : isOutOfStock
+              ? 'border-[#E2E8F0] opacity-80'
+              : 'border-[#E2E8F0] hover:border-[#047857]/40'
         }`}
       >
         {/* Top Square Product Image */}
@@ -225,7 +239,7 @@ export default function MenuCardBooklet({
           </div>
 
           <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#F1F5F9]">
-            <span className="font-mono text-sm font-extrabold text-[#059669]">
+            <span className="font-mono text-lg sm:text-xl font-extrabold text-[#059669] leading-none">
               {formatINR(product.currentPrice || 0)}
             </span>
 
@@ -233,8 +247,13 @@ export default function MenuCardBooklet({
               (qty <= 0 ? (
                 <button
                   type="button"
+                  disabled={isOutOfStock}
                   onClick={() => onChangeCartQty?.(product._id, 1, product)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#ECFDF5] border border-[#047857] text-[#047857] text-xs font-extrabold uppercase tracking-wide shadow-2xs transition-colors cursor-pointer"
+                  className={`px-3.5 py-1.5 rounded-xl border text-xs font-extrabold uppercase tracking-wide shadow-2xs transition-colors ${
+                    isOutOfStock
+                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#94A3B8] cursor-not-allowed'
+                      : 'bg-white hover:bg-[#ECFDF5] border-[#047857] text-[#047857] cursor-pointer'
+                  }`}
                 >
                   ADD
                 </button>
@@ -262,6 +281,11 @@ export default function MenuCardBooklet({
                 </div>
               ))}
           </div>
+          {isOutOfStock && (
+            <div className="rounded-lg bg-red-50 border border-red-200 px-2 py-1 text-center text-[11px] font-extrabold uppercase tracking-wide text-[#DC2626]">
+              Out of Stock
+            </div>
+          )}
         </div>
       </article>
     );

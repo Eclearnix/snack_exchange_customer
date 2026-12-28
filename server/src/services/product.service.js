@@ -3,11 +3,13 @@ import Product, {
   isPlanetSodaCategory,
   resolveParentCategory,
 } from '../models/Product.js';
+import Ingredient from '../models/Ingredient.js';
 import Inventory from '../models/Inventory.js';
 import PriceConfig from '../models/PriceConfig.js';
 import PriceHistory from '../models/PriceHistory.js';
 import ProductRecipe from '../models/ProductRecipe.js';
 import { ensureInventoryForProduct } from './inventory.service.js';
+import { computeRecipeAvailability } from './localInventory.service.js';
 import { ensurePriceConfigForProduct } from './pricing.service.js';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -28,7 +30,13 @@ const isDateExpired = (expiryDate) => {
   return Date.now() > endOfDay.getTime();
 };
 
-const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistoryDoc) => {
+const attachMarketMetadata = (
+  productDoc,
+  inventoryDoc,
+  configDoc,
+  latestHistoryDoc,
+  recipeAvailability = null
+) => {
   const productObj = productDoc.toJSON ? productDoc.toJSON() : { ...productDoc };
   const expiryDate = inventoryDoc?.expiryDate || null;
   const isExpired = isDateExpired(expiryDate);
@@ -38,6 +46,16 @@ const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistory
   const piecesSold = (inventoryDoc?.soldStock ?? 0) + (inventoryDoc?.reservedStock ?? 0);
   const isLowStock = !isExpired && availableStock > 0 && availableStock <= lowStockThreshold;
   const demandState = availableStock <= lowStockThreshold ? 'HIGH' : configDoc?.currentDemandState || 'NORMAL';
+
+  const hasRecipe = Boolean(recipeAvailability?.hasRecipe);
+  const recipeOutOfStock = hasRecipe
+    ? Boolean(
+        recipeAvailability.hasExpiredIngredient ||
+          recipeAvailability.ingredientStockStatus === 'out_of_stock' ||
+          Number(recipeAvailability.maxMakeableUnits ?? 0) <= 0
+      )
+    : false;
+  const computedOutOfStock = hasRecipe ? recipeOutOfStock : isExpired || availableStock === 0;
 
   const delta = latestHistoryDoc
     ? Math.round((latestHistoryDoc.newPrice - latestHistoryDoc.previousPrice) * 100) / 100
@@ -52,9 +70,13 @@ const attachMarketMetadata = (productDoc, inventoryDoc, configDoc, latestHistory
       piecesSold,
       expiryDate,
       isExpired,
-      inStock: !isExpired && availableStock > 0,
+      hasRecipe,
+      maxMakeableUnits: hasRecipe ? recipeAvailability.maxMakeableUnits : null,
+      ingredientStockStatus: hasRecipe ? recipeAvailability.ingredientStockStatus : 'no_recipe',
+      hasExpiredIngredient: Boolean(recipeAvailability?.hasExpiredIngredient),
+      inStock: !computedOutOfStock,
       isLowStock,
-      isOutOfStock: isExpired || availableStock === 0,
+      isOutOfStock: computedOutOfStock,
     },
     pricing: {
       demandState,
@@ -100,7 +122,7 @@ export const listProducts = async ({
   const products = await Product.find(filter).sort({ createdAt: 1 });
   const productIds = products.map((p) => p._id);
 
-  const [inventories, configs, latestHistories] = await Promise.all([
+  const [inventories, configs, latestHistories, recipes, ingredients] = await Promise.all([
     Inventory.find({ productId: { $in: productIds } }),
     PriceConfig.find({ productId: { $in: productIds } }),
     PriceHistory.aggregate([
@@ -108,19 +130,26 @@ export const listProducts = async ({
       { $sort: { createdAt: -1 } },
       { $group: { _id: '$productId', doc: { $first: '$$ROOT' } } },
     ]),
+    ProductRecipe.find({ productId: { $in: productIds } }).lean(),
+    Ingredient.find({}).lean(),
   ]);
 
   const invMap = new Map(inventories.map((inv) => [inv.productId.toString(), inv]));
   const cfgMap = new Map(configs.map((cfg) => [cfg.productId.toString(), cfg]));
   const histMap = new Map(latestHistories.map((h) => [h._id.toString(), h.doc]));
+  const recipeMap = new Map(recipes.map((r) => [r.productId.toString(), r]));
+  const ingredientMap = new Map(ingredients.map((i) => [i._id.toString(), i]));
 
   return products.map((product) => {
     const idStr = product._id.toString();
+    const recipe = recipeMap.get(idStr);
+    const recipeAvailability = recipe ? computeRecipeAvailability(recipe, ingredientMap) : null;
     return attachMarketMetadata(
       product,
       invMap.get(idStr),
       cfgMap.get(idStr),
-      histMap.get(idStr)
+      histMap.get(idStr),
+      recipeAvailability
     );
   });
 };
