@@ -195,11 +195,11 @@ export default function MenuCardBooklet({
         }`}
       >
         {/* Top Square Product Image */}
-        <div className="relative aspect-square w-full bg-[#F5F5F4] flex items-center justify-center overflow-hidden">
+        <div className="relative aspect-square w-full bg-white border-b border-[#F1F5F9] p-2.5 flex items-center justify-center overflow-hidden">
           <ProductImage
             src={product.image}
             alt={product.name}
-            variant="cover"
+            variant="banner"
             className="h-full w-full"
           />
           <span
@@ -340,12 +340,12 @@ export default function MenuCardBooklet({
                   }}
                   className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                 >
-                  <div className="relative h-32 sm:h-40 w-full bg-[#F5F5F4] overflow-hidden flex items-center justify-center">
+                  <div className="relative h-28 sm:h-40 w-full bg-white border-b border-[#F1F5F9] p-2 overflow-hidden flex items-center justify-center">
                     <ProductImage
                       src={cat.image}
                       alt={cat.name}
                       category={cat.name}
-                      variant="cover"
+                      variant="banner"
                       className="h-full w-full group-hover:scale-105 transition-transform duration-300"
                     />
                     <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5]/95 text-[#065F46] border border-[#A7F3D0] shadow-xs">
@@ -390,12 +390,12 @@ export default function MenuCardBooklet({
 
           {/* 1. Top Category Hero Image */}
           {!isSearching && selectedCategoryCard && (
-            <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden bg-[#F5F5F4] border border-[#E2E8F0] shadow-sm">
+            <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-sm">
               <ProductImage
                 src={selectedCategoryCard.image}
                 alt={selectedCategoryCard.name}
                 category={selectedCategoryCard.name}
-                variant="cover"
+                variant="banner"
                 className="h-full w-full"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-4 flex items-end justify-between gap-3">

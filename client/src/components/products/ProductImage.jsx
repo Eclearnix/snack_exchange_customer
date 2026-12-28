@@ -21,18 +21,17 @@ export default function ProductImage({
   }, [resolvedSrc, fallbackSrc]);
 
   const isBanner = variant === 'banner';
-  const isCover = variant === 'cover';
 
   if (!displaySrc || (failed && fallbackFailed)) {
     return (
       <div
         className={`${className} ${
-          isBanner || isCover
+          isBanner
             ? 'rounded-none bg-gradient-to-br from-[#ECFDF5] via-[#FAFAFC] to-[#A7F3D0]'
             : 'rounded-xl bg-[#ECFDF5] border border-[#047857]/20 shrink-0'
         } flex items-center justify-center`}
       >
-        <CupSoda className={isBanner || isCover ? 'h-14 w-14 text-[#047857]/70' : 'h-6 w-6 text-[#047857]'} />
+        <CupSoda className={isBanner ? 'h-14 w-14 text-[#047857]/70' : 'h-6 w-6 text-[#047857]'} />
       </div>
     );
   }
@@ -46,11 +45,9 @@ export default function ProductImage({
         else setFallbackFailed(true);
       }}
       className={
-        isCover
-          ? `${className} object-cover object-center`
-          : isBanner
-            ? `${className} object-contain object-center bg-[#FAFAFC]`
-            : `${className} rounded-xl object-cover border border-[#E2E8F0] bg-[#FAFAFC] shrink-0`
+        isBanner
+          ? `${className} object-contain object-center bg-[#FAFAFC]`
+          : `${className} rounded-xl object-cover border border-[#E2E8F0] bg-[#FAFAFC] shrink-0`
       }
     />
   );
