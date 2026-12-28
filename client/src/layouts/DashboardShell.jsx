@@ -314,22 +314,6 @@ export default function DashboardShell({ title, description, actions = null, chi
 
           <button
             type="button"
-            onClick={toggleTheme}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-[#ECFDF5] border border-[#E2E8F0] hover:border-[#047857]/40 text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {isDark ? (
-              <Sun className="h-4 w-4 text-amber-500 shrink-0" />
-            ) : (
-              <Moon className="h-4 w-4 text-[#047857] shrink-0" />
-            )}
-            <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-              {isDark ? 'Light Mode' : 'Dark Mode'}
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleLogout}
             title="Logout"
             className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 text-xs font-semibold text-[#0F172A] hover:text-red-600 transition-colors cursor-pointer whitespace-nowrap"
