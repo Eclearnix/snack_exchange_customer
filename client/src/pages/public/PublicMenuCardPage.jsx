@@ -83,6 +83,7 @@ export default function PublicMenuCardPage() {
     if (stored && stored.scanToken === scanToken && Number.isFinite(stored.expiresAt)) {
       const rem = Math.max(0, Math.floor((stored.expiresAt - Date.now()) / 1000));
       return {
+        sessionId: stored.sessionId || `${scanToken}:${stored.expiresAt}`,
         durationMin: Number(stored.durationMin || 5),
         remainingSec: rem,
         expired: rem <= 0,
@@ -91,6 +92,7 @@ export default function PublicMenuCardPage() {
     return null;
   }, [scanToken]);
 
+  const [sessionId, setSessionId] = useState(() => initialSession?.sessionId || '');
   const [durationMin, setDurationMin] = useState(() => initialSession?.durationMin ?? 5);
   const [remainingSec, setRemainingSec] = useState(() => initialSession?.remainingSec ?? 5 * 60);
   const [expired, setExpired] = useState(() => initialSession?.expired ?? false);
@@ -98,6 +100,7 @@ export default function PublicMenuCardPage() {
 
   // Cart, My Orders & Order Request state
   const [view, setView] = useState('menu'); // 'menu' | 'my_orders'
+  const [orderTab, setOrderTab] = useState('current'); // 'current' | 'past'
   const [myOrders, setMyOrders] = useState(() => readStoredMyOrders());
   const [productMap, setProductMap] = useState({});
   const [cartQuantities, setCartQuantities] = useState({});
@@ -115,7 +118,9 @@ export default function PublicMenuCardPage() {
   const [submitting, setSubmitting] = useState(false);
   const [activeRequest, setActiveRequest] = useState(() => {
     const stored = readStoredMyOrders();
-    return stored[0] || null;
+    const sid = initialSession?.sessionId;
+    if (!sid) return null;
+    return stored.find((o) => o.sessionId === sid) || null;
   });
 
   useEffect(() => {
@@ -139,13 +144,17 @@ export default function PublicMenuCardPage() {
         const stored = readStoredSession();
         if (stored && stored.scanToken === scanToken && Number.isFinite(stored.expiresAt)) {
           const rem = Math.max(0, Math.floor((stored.expiresAt - Date.now()) / 1000));
+          setSessionId(stored.sessionId || `${scanToken}:${stored.expiresAt}`);
           setDurationMin(Number(stored.durationMin || mins));
           setRemainingSec(rem);
           setExpired(rem <= 0);
           return;
         }
         const expiresAt = Date.now() + mins * 60 * 1000;
-        writeStoredSession({ scanToken, durationMin: mins, expiresAt });
+        const nextSessionId = `${scanToken}:${expiresAt}`;
+        writeStoredSession({ scanToken, sessionId: nextSessionId, durationMin: mins, expiresAt });
+        setSessionId(nextSessionId);
+        setActiveRequest(null);
         setDurationMin(mins);
         setRemainingSec(mins * 60);
         setExpired(false);
@@ -167,7 +176,9 @@ export default function PublicMenuCardPage() {
       if (payload?.menuCardDurationMin) {
         const mins = Math.max(1, Number(payload.menuCardDurationMin));
         const expiresAt = Date.now() + mins * 60 * 1000;
-        writeStoredSession({ scanToken, durationMin: mins, expiresAt });
+        const nextSessionId = `${scanToken}:${expiresAt}`;
+        writeStoredSession({ scanToken, sessionId: nextSessionId, durationMin: mins, expiresAt });
+        setSessionId(nextSessionId);
         setDurationMin(mins);
         setRemainingSec(mins * 60);
         setExpired(false);
@@ -396,8 +407,13 @@ export default function PublicMenuCardPage() {
       });
       const created = res?.data?.orderRequest;
       if (created) {
-        setMyOrders((prev) => [created, ...prev.filter((o) => o._id !== created._id)]);
-        setActiveRequest(created);
+        const taggedOrder = {
+          ...created,
+          sessionId: sessionId || scanToken,
+        };
+        setMyOrders((prev) => [taggedOrder, ...prev.filter((o) => o._id !== taggedOrder._id)]);
+        setActiveRequest(taggedOrder);
+        setOrderTab('current');
       }
       setCartQuantities({});
       setOrderModalOpen(false);
@@ -527,7 +543,16 @@ export default function PublicMenuCardPage() {
           </div>
         )}
 
-        {view === 'my_orders' ? (
+        {view === 'my_orders' ? (() => {
+          const currentOrders = myOrders.filter(
+            (o) => sessionId && o.sessionId === sessionId
+          );
+          const pastOrders = myOrders.filter(
+            (o) => !sessionId || o.sessionId !== sessionId
+          );
+          const activeOrderList = orderTab === 'past' ? pastOrders : currentOrders;
+
+          return (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <button
@@ -541,33 +566,91 @@ export default function PublicMenuCardPage() {
               <h1 className="text-lg sm:text-xl font-extrabold text-[#0F172A]">My Orders</h1>
             </div>
 
-            {myOrders.length === 0 ? (
+            {/* Category Tabs: Current Orders vs Past Orders */}
+            <div className="inline-flex rounded-xl bg-white border border-[#E2E8F0] p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setOrderTab('current')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
+                  orderTab === 'current'
+                    ? 'bg-[#047857] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Current Orders ({currentOrders.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setOrderTab('past')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
+                  orderTab === 'past'
+                    ? 'bg-[#047857] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Past Orders ({pastOrders.length})
+              </button>
+            </div>
+
+            {activeOrderList.length === 0 ? (
               <div className="rounded-2xl bg-white border border-[#E2E8F0] p-10 text-center">
                 <ClipboardList className="h-10 w-10 text-[#94A3B8] mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#0F172A]">No orders placed yet</p>
+                <p className="text-sm font-bold text-[#0F172A]">
+                  {orderTab === 'current'
+                    ? 'No current orders in this session'
+                    : 'No past orders'}
+                </p>
                 <p className="text-xs text-[#475569] mt-1">
-                  Add items from the Menu Card and tap Order to place your first request.
+                  {orderTab === 'current'
+                    ? pastOrders.length > 0
+                      ? 'Add items from the Menu Card to place a new order, or switch to Past Orders to view earlier orders.'
+                      : 'Add items from the Menu Card and tap Order to place your first request.'
+                    : 'Orders from previous QR scan sessions will appear here.'}
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {myOrders.map((order) => {
+                {activeOrderList.map((order) => {
                   const isAccepted = order.status === 'accepted';
                   const isPending = order.status === 'pending';
+                  const isPast = orderTab === 'past';
                   return (
                     <div
                       key={order._id}
-                      className="rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-3"
+                      className={`rounded-2xl bg-white border border-[#E2E8F0] p-4 shadow-sm space-y-3 ${
+                        isPast ? 'opacity-90' : ''
+                      }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-xs font-mono font-extrabold text-[#047857]">
-                            {order.requestCode}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-mono font-extrabold text-[#047857]">
+                              {order.requestCode}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase border ${
+                                isPast
+                                  ? 'bg-slate-100 text-[#475569] border-slate-200'
+                                  : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+                              }`}
+                            >
+                              {isPast ? 'Past Order' : 'Current Order'}
+                            </span>
+                          </div>
                           <p className="text-sm font-extrabold text-[#0F172A] mt-0.5">
                             {order.customerName}
                             {order.customerPhone ? ` • ${order.customerPhone}` : ''}
                           </p>
+                          {order.createdAt && (
+                            <p className="text-[11px] text-[#64748B] mt-0.5">
+                              {new Date(order.createdAt).toLocaleString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
+                          )}
                         </div>
                         <span
                           className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border ${
@@ -606,7 +689,8 @@ export default function PublicMenuCardPage() {
               </div>
             )}
           </div>
-        ) : expired ? (
+          );
+        })() : expired ? (
           <div className="max-w-md mx-auto mt-10 rounded-3xl bg-white border border-[#E2E8F0] p-8 text-center shadow-md space-y-4">
             <div className="h-14 w-14 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto">
               <QrCode className="h-7 w-7" />
