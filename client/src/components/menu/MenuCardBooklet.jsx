@@ -4,7 +4,7 @@ import ProductImage from '../products/ProductImage';
 import { useSocket } from '../../hooks/useSocket';
 import { getProducts } from '../../services/product.service';
 import { formatINR } from '../../utils/currency';
-import { isNonVegProduct, isSodaAddonOrReorderVariant } from '../../utils/diet';
+import { getMrpSubcategory, isNonVegProduct, isSodaAddonOrReorderVariant, MRP_SUBCATEGORIES } from '../../utils/diet';
 
 const stripVariantSuffix = (name = '') =>
   String(name)
@@ -25,6 +25,7 @@ export default function MenuCardBooklet({
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
+  const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
 
   useEffect(() => {
     const onStepBack = (e) => {
@@ -32,6 +33,7 @@ export default function MenuCardBooklet({
         e.preventDefault();
         setSelectedCategory('');
         setDietFilter('all');
+        setMrpSubcategory('all');
       } else if (search.trim()) {
         e.preventDefault();
         setSearch('');
@@ -140,16 +142,20 @@ export default function MenuCardBooklet({
 
   const visibleDishes = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const isMrpCategory = !isSearching && selectedCategory.toLowerCase() === 'mrp items';
     return servingProducts.filter((p) => {
       const cat = String(p.category || 'Menu Items').trim() || 'Menu Items';
       if (!isSearching && selectedCategory && cat !== selectedCategory) return false;
+      if (isMrpCategory && mrpSubcategory !== 'all' && getMrpSubcategory(p) !== mrpSubcategory) {
+        return false;
+      }
       const nonVeg = isNonVegProduct(p);
       if (dietFilter === 'veg' && nonVeg) return false;
       if (dietFilter === 'non_veg' && !nonVeg) return false;
       if (!q) return true;
       return `${p.name || ''} ${p.description || ''} ${cat}`.toLowerCase().includes(q);
     });
-  }, [servingProducts, selectedCategory, isSearching, dietFilter, search]);
+  }, [servingProducts, selectedCategory, isSearching, mrpSubcategory, dietFilter, search]);
 
   const vegDishes = useMemo(
     () => visibleDishes.filter((p) => !isNonVegProduct(p)),
@@ -306,6 +312,7 @@ export default function MenuCardBooklet({
                   onClick={() => {
                     setSelectedCategory(cat.name);
                     setDietFilter('all');
+                    setMrpSubcategory('all');
                   }}
                   className="group rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#047857] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                 >
@@ -348,6 +355,7 @@ export default function MenuCardBooklet({
               onClick={() => {
                 setSelectedCategory('');
                 setDietFilter('all');
+                setMrpSubcategory('all');
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
             >
@@ -423,6 +431,29 @@ export default function MenuCardBooklet({
               ))}
             </div>
           </div>
+
+          {/* MRP Items Subcategory Filter Pills */}
+          {!isSearching && selectedCategory.toLowerCase() === 'mrp items' && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {[
+                { key: 'all', label: 'All MRP' },
+                ...MRP_SUBCATEGORIES,
+              ].map((sub) => (
+                <button
+                  key={sub.key}
+                  type="button"
+                  onClick={() => setMrpSubcategory(sub.key)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-colors cursor-pointer ${
+                    mrpSubcategory === sub.key
+                      ? 'bg-[#047857] text-white border-[#047857] shadow-xs'
+                      : 'bg-white text-[#475569] border-[#CBD5E1] hover:border-[#047857] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* 2. Square Product Cards (2 in a row on mobile, 3-4 on larger screens) */}
           {visibleDishes.length === 0 ? (
