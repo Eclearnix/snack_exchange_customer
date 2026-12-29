@@ -60,3 +60,52 @@ export const playNewOrderChime = () => {
     // ignore Web Audio errors on restricted devices
   }
 };
+
+export const requestSystemNotificationPermission = () => {
+  try {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  } catch {
+    // ignore permission errors
+  }
+};
+
+export const showSystemOrderNotification = async ({ title, body, tag, url = '/customer/orders-hub' }) => {
+  try {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+
+    const options = {
+      body,
+      icon: '/images/snack-exchange-logo.jpg',
+      badge: '/images/snack-exchange-logo.jpg',
+      tag: tag || `qr-order-${Date.now()}`,
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [200, 100, 200],
+      data: { url },
+    };
+
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, options);
+        return;
+      }
+    }
+
+    const n = new Notification(title, options);
+    n.onclick = () => {
+      try {
+        window.focus();
+        window.location.assign(url);
+      } catch {
+        // ignore
+      }
+    };
+  } catch {
+    // ignore system notification errors
+  }
+};

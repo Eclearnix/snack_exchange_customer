@@ -1,4 +1,4 @@
-const CACHE_NAME = 'se-counter-pwa-v4';
+const CACHE_NAME = 'se-counter-pwa-v5';
 
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <html lang="en">
@@ -184,5 +184,27 @@ self.addEventListener('fetch', (event) => {
         }
         return Response.error();
       })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/customer/orders-hub';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client) {
+            return client.navigate(targetUrl);
+          }
+          return client;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });

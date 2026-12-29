@@ -29,7 +29,12 @@ import { useSocket } from '../hooks/useSocket';
 import { useToast } from '../hooks/useToast';
 import { getIncomingMenuOrders } from '../services/order.service';
 import { formatINR } from '../utils/currency';
-import { playNewOrderChime, unlockNotificationAudio } from '../utils/notificationSound';
+import {
+  playNewOrderChime,
+  requestSystemNotificationPermission,
+  showSystemOrderNotification,
+  unlockNotificationAudio,
+} from '../utils/notificationSound';
 
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
@@ -62,7 +67,10 @@ export default function DashboardShell({ title, description, actions = null, chi
   const bannerTimerRef = useRef(null);
 
   useEffect(() => {
-    const onUnlock = () => unlockNotificationAudio();
+    const onUnlock = () => {
+      unlockNotificationAudio();
+      requestSystemNotificationPermission();
+    };
     window.addEventListener('pointerdown', onUnlock, { passive: true });
     window.addEventListener('keydown', onUnlock, { passive: true });
     return () => {
@@ -77,10 +85,17 @@ export default function DashboardShell({ title, description, actions = null, chi
       seenOrderIdsRef.current.add(String(order._id));
       playNewOrderChime();
       const itemCount = (order.items || []).reduce((sum, i) => sum + Number(i.quantity || 1), 0);
+      const summaryText = `${order.customerName} • ${itemCount} item${itemCount === 1 ? '' : 's'} • ${formatINR(order.totalAmount || 0)}`;
       showInfo(
         `New QR order ${order.requestCode} from ${order.customerName} (${itemCount} item${itemCount === 1 ? '' : 's'} • ${formatINR(order.totalAmount || 0)}).`,
         'Incoming QR Order'
       );
+      showSystemOrderNotification({
+        title: `New QR Order • ${order.requestCode}`,
+        body: `${summaryText}. Tap to view & accept.`,
+        tag: `qr-order-${order._id}`,
+        url: '/customer/orders-hub',
+      });
       setIncomingBannerOrder(order);
       if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
       bannerTimerRef.current = setTimeout(() => {
