@@ -34,6 +34,18 @@ const getCategoryHeroVideo = (categoryName = '') => {
   return CATEGORY_HERO_VIDEOS[normalized] || '';
 };
 
+const prefetchedVideos = new Set();
+const prefetchCategoryVideo = (categoryName) => {
+  const src = getCategoryHeroVideo(categoryName);
+  if (!src || prefetchedVideos.has(src) || typeof document === 'undefined') return;
+  prefetchedVideos.add(src);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.as = 'video';
+  link.href = src;
+  document.head.appendChild(link);
+};
+
 export default function MenuCardBooklet({
   useShellBack = false,
   enableCart = false,
@@ -360,7 +372,10 @@ export default function MenuCardBooklet({
                 <button
                   key={cat.name}
                   type="button"
+                  onMouseEnter={() => prefetchCategoryVideo(cat.name)}
+                  onTouchStart={() => prefetchCategoryVideo(cat.name)}
                   onClick={() => {
+                    prefetchCategoryVideo(cat.name);
                     setSelectedCategory(cat.name);
                     setDietFilter('all');
                     setMrpSubcategory('all');
@@ -424,11 +439,12 @@ export default function MenuCardBooklet({
                   <video
                     key={heroVideoSrc}
                     src={heroVideoSrc}
+                    poster={selectedCategoryCard.image || undefined}
                     autoPlay
                     loop
                     muted
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     onError={() => setVideoFailed(true)}
                     className="h-full w-full object-cover object-center"
                   />
