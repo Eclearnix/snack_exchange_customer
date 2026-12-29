@@ -1,6 +1,9 @@
-import webpush from 'web-push';
+import { createRequire } from 'node:module';
 import PushSubscription from '../models/PushSubscription.js';
 import PushVapidKey from '../models/PushVapidKey.js';
+
+const require = createRequire(import.meta.url);
+const webpush = require('web-push');
 
 let cachedVapidKeys = null;
 
