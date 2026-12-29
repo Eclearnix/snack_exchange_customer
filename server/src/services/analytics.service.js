@@ -1,4 +1,5 @@
 import DemandEvent from '../models/DemandEvent.js';
+import HeatmapOrderSnapshot from '../models/HeatmapOrderSnapshot.js';
 import Order from '../models/Order.js';
 import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
@@ -158,8 +159,9 @@ export const getCustomerAnalytics = async (customerId) => {
  * Store-level analytics ready for the shared Shop Owner dashboard.
  */
 export const getOwnerAnalytics = async () => {
-  const [orders, products, inventories, configs, recentHistory] = await Promise.all([
+  const [orders, heatmapSnapshots, products, inventories, configs, recentHistory] = await Promise.all([
     Order.find({}).sort({ createdAt: 1 }).lean(),
+    HeatmapOrderSnapshot.find({}).sort({ createdAt: 1 }).lean(),
     Product.find({}).sort({ createdAt: 1 }).lean(),
     Inventory.find({}).lean(),
     PriceConfig.find({}).lean(),
@@ -237,6 +239,24 @@ export const getOwnerAnalytics = async () => {
     { autoIncreases: 0, autoDecreases: 0, priceBreaks: 0 }
   );
 
+  const seenHeatmapIds = new Set(orders.map((o) => String(o._id)));
+  const heatmapOrders = [
+    ...orders.map((o) => ({
+      _id: String(o._id),
+      createdAt: o.createdAt,
+      totalAmount: o.totalAmount,
+      orderStatus: o.orderStatus,
+    })),
+    ...heatmapSnapshots
+      .filter((s) => !seenHeatmapIds.has(String(s.sourceOrderId)))
+      .map((s) => ({
+        _id: String(s.sourceOrderId),
+        createdAt: s.createdAt,
+        totalAmount: s.totalAmount,
+        orderStatus: s.orderStatus,
+      })),
+  ];
+
   return {
     summary: {
       totalOrders: activeOrders.length,
@@ -252,6 +272,7 @@ export const getOwnerAnalytics = async () => {
     productPerformance,
     revenueTimeline: buildDailyTimeline(activeOrders, 30),
     pricingBreakdown,
+    heatmapOrders,
   };
 };
 
@@ -296,6 +317,7 @@ export const resetNewDayAnalytics = async ({ resetTanksToZero = false } = {}) =>
     Transaction.deleteMany({}),
     DemandEvent.deleteMany({}),
     PriceHistory.deleteMany({}),
+    HeatmapOrderSnapshot.deleteMany({}),
   ]);
 
   const [products, configs, inventories] = await Promise.all([

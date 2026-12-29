@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
+import HeatmapOrderSnapshot from '../models/HeatmapOrderSnapshot.js';
 import Order from '../models/Order.js';
 import Product, { isPlanetSodaCategory } from '../models/Product.js';
 import Transaction from '../models/Transaction.js';
@@ -461,11 +462,36 @@ export const deleteAllCustomerOrders = async (customerId) => {
   return { deletedCount: result.deletedCount || 0 };
 };
 
+const archiveOrdersForHeatmap = async (orders = []) => {
+  const valid = (orders || []).filter((o) => o && o._id && o.orderStatus !== 'cancelled');
+  if (valid.length === 0) return;
+  const ops = valid.map((o) => ({
+    updateOne: {
+      filter: { sourceOrderId: String(o._id) },
+      update: {
+        $setOnInsert: {
+          sourceOrderId: String(o._id),
+          createdAt: o.createdAt || new Date(),
+          totalAmount: Number(o.totalAmount || 0),
+          orderStatus: o.orderStatus || 'completed',
+        },
+      },
+      upsert: true,
+    },
+  }));
+  await HeatmapOrderSnapshot.bulkWrite(ops, { ordered: false }).catch(() => {});
+};
+
 /**
  * Delete any single bill from shop owner billing history.
  */
 export const deleteOwnerOrder = async (orderId) => {
   ensureValidObjectId(orderId);
+  const existing = await Order.findById(orderId).lean();
+  if (!existing) {
+    throw new ApiError(404, 'Order bill not found.');
+  }
+  await archiveOrdersForHeatmap([existing]);
   const deleted = await Order.findByIdAndDelete(orderId);
   if (!deleted) {
     throw new ApiError(404, 'Order bill not found.');
@@ -478,6 +504,10 @@ export const deleteOwnerOrder = async (orderId) => {
  * Delete all bills across the shop from shop owner billing history.
  */
 export const deleteAllOwnerOrders = async () => {
+  const existingOrders = await Order.find({})
+    .select('_id createdAt totalAmount orderStatus')
+    .lean();
+  await archiveOrdersForHeatmap(existingOrders);
   const result = await Order.deleteMany({});
   await Transaction.deleteMany({});
   return { deletedCount: result.deletedCount || 0 };
