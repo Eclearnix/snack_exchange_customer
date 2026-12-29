@@ -398,6 +398,7 @@ export const resetNewDayAnalytics = async ({ resetTanksToZero = false } = {}) =>
             $set: {
               availableStock: nextAvailable,
               totalStock: nextAvailable,
+              ...(resetTanksToZero ? { lowStockThreshold: 0 } : {}),
               reservedStock: 0,
               soldStock: 0,
               damagedStock: 0,
