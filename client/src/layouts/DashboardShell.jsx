@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
+  BellRing,
   BookOpen,
   Boxes,
   ClipboardList,
@@ -16,6 +17,7 @@ import {
   Sun,
   Tv,
   User,
+  X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import JellyRadio from '../components/common/JellyRadio';
@@ -25,6 +27,9 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
 import { useToast } from '../hooks/useToast';
+import { getIncomingMenuOrders } from '../services/order.service';
+import { formatINR } from '../utils/currency';
+import { playNewOrderChime, unlockNotificationAudio } from '../utils/notificationSound';
 
 const COUNTER_NAV_LINKS = [
   { label: 'Counter Billing', to: '/customer/dashboard', icon: Receipt },
@@ -50,19 +55,96 @@ export default function DashboardShell({ title, description, actions = null, chi
   const location = useLocation();
   const [installPrompt, setInstallPrompt] = useState(null);
   const [pwaRefreshing, setPwaRefreshing] = useState(false);
+  const [pendingOrderCount, setPendingOrderCount] = useState(0);
+  const [incomingBannerOrder, setIncomingBannerOrder] = useState(null);
+  const seenOrderIdsRef = useRef(new Set());
+  const seededOrdersRef = useRef(false);
+  const bannerTimerRef = useRef(null);
+
+  useEffect(() => {
+    const onUnlock = () => unlockNotificationAudio();
+    window.addEventListener('pointerdown', onUnlock, { passive: true });
+    window.addEventListener('keydown', onUnlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onUnlock);
+      window.removeEventListener('keydown', onUnlock);
+    };
+  }, []);
+
+  const triggerIncomingOrderAlert = useCallback(
+    (order) => {
+      if (!order?._id || seenOrderIdsRef.current.has(String(order._id))) return;
+      seenOrderIdsRef.current.add(String(order._id));
+      playNewOrderChime();
+      const itemCount = (order.items || []).reduce((sum, i) => sum + Number(i.quantity || 1), 0);
+      showInfo(
+        `New QR order ${order.requestCode} from ${order.customerName} (${itemCount} item${itemCount === 1 ? '' : 's'} • ${formatINR(order.totalAmount || 0)}).`,
+        'Incoming QR Order'
+      );
+      setIncomingBannerOrder(order);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+      bannerTimerRef.current = setTimeout(() => {
+        setIncomingBannerOrder((curr) =>
+          curr && String(curr._id) === String(order._id) ? null : curr
+        );
+      }, 12000);
+    },
+    [showInfo]
+  );
+
+  const syncPendingOrders = useCallback(async () => {
+    try {
+      const res = await getIncomingMenuOrders();
+      const list = res?.data?.orders || [];
+      const pending = list.filter((o) => o.status === 'pending');
+      setPendingOrderCount(pending.length);
+
+      if (!seededOrdersRef.current) {
+        list.forEach((o) => {
+          if (o?._id) seenOrderIdsRef.current.add(String(o._id));
+        });
+        seededOrdersRef.current = true;
+        return;
+      }
+
+      pending.forEach((o) => {
+        if (o?._id && !seenOrderIdsRef.current.has(String(o._id))) {
+          triggerIncomingOrderAlert(o);
+        }
+      });
+    } catch {
+      // ignore transient network errors
+    }
+  }, [triggerIncomingOrderAlert]);
+
+  useEffect(() => {
+    syncPendingOrders();
+    const timer = setInterval(syncPendingOrders, 12000);
+    return () => {
+      clearInterval(timer);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    };
+  }, [syncPendingOrders]);
 
   useEffect(() => {
     if (!socket) return undefined;
     const onNewMenuOrder = (order) => {
       if (!order?.requestCode) return;
-      showInfo(
-        `New QR order ${order.requestCode} from ${order.customerName}${order.customerPhone ? ` (${order.customerPhone})` : ''}.`,
-        'Incoming QR Order'
-      );
+      triggerIncomingOrderAlert(order);
+      setPendingOrderCount((prev) => prev + 1);
+    };
+    const onOrderChanged = () => {
+      syncPendingOrders();
     };
     socket.on('menu-order:created', onNewMenuOrder);
-    return () => socket.off('menu-order:created', onNewMenuOrder);
-  }, [socket, showInfo]);
+    socket.on('menu-order:updated', onOrderChanged);
+    socket.on('menu-order:deleted', onOrderChanged);
+    return () => {
+      socket.off('menu-order:created', onNewMenuOrder);
+      socket.off('menu-order:updated', onOrderChanged);
+      socket.off('menu-order:deleted', onOrderChanged);
+    };
+  }, [socket, triggerIncomingOrderAlert, syncPendingOrders]);
 
   const handleMobileRefresh = () => {
     setPwaRefreshing(true);
@@ -262,9 +344,21 @@ export default function DashboardShell({ title, description, actions = null, chi
                       : 'text-[#64748B] font-medium hover:text-[#047857] hover:bg-gray-50/70'
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
-                  <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                    {item.label}
+                  <div className="relative shrink-0">
+                    <Icon className="h-[18px] w-[18px]" />
+                    {item.to === '/customer/orders-hub' && pendingOrderCount > 0 && (
+                      <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                        {pendingOrderCount > 9 ? '9+' : pendingOrderCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-1 flex items-center justify-between gap-2">
+                    <span>{item.label}</span>
+                    {item.to === '/customer/orders-hub' && pendingOrderCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
+                        {pendingOrderCount}
+                      </span>
+                    )}
                   </span>
                 </NavLink>
               );
@@ -419,6 +513,51 @@ export default function DashboardShell({ title, description, actions = null, chi
         {children}
       </main>
 
+      {/* Mobile-Style Floating Incoming QR Order Notification Banner */}
+      {incomingBannerOrder && (
+        <div
+          role="alert"
+          className="fixed top-3 left-1/2 -translate-x-1/2 z-[130] w-[calc(100%-1.5rem)] max-w-md rounded-2xl bg-[#0F172A] text-white border border-[#047857] shadow-2xl p-3.5 flex items-center gap-3 print:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setIncomingBannerOrder(null);
+              navigate('/customer/orders-hub');
+            }}
+            className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
+          >
+            <div className="h-10 w-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0 animate-pulse">
+              <BellRing className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                  New QR Order
+                </span>
+                <span className="text-[11px] font-mono font-bold text-white/80">
+                  {incomingBannerOrder.requestCode}
+                </span>
+              </div>
+              <p className="text-sm font-extrabold text-white truncate">
+                {incomingBannerOrder.customerName} • {formatINR(incomingBannerOrder.totalAmount || 0)}
+              </p>
+              <p className="text-[11px] text-emerald-200 font-semibold">
+                Tap here to view &amp; accept order
+              </p>
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIncomingBannerOrder(null)}
+            aria-label="Dismiss order notification"
+            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Mobile PWA Bottom Navigation (Only Essential Features: Billing, Products, Stocks) */}
       <nav
         aria-label="Mobile Counter Bottom Navigation"
@@ -438,11 +577,16 @@ export default function DashboardShell({ title, description, actions = null, chi
                 }`}
               >
                 <span
-                  className={`px-3.5 py-1 rounded-full transition-colors ${
+                  className={`relative px-3.5 py-1 rounded-full transition-colors ${
                     active ? 'bg-[#ECFDF5]' : ''
                   }`}
                 >
                   <Icon className="h-4 w-4" />
+                  {tab.to === '/customer/orders-hub' && pendingOrderCount > 0 && (
+                    <span className="absolute -top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                      {pendingOrderCount > 9 ? '9+' : pendingOrderCount}
+                    </span>
+                  )}
                 </span>
                 <span>{tab.label}</span>
               </NavLink>
