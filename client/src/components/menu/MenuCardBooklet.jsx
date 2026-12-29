@@ -12,6 +12,28 @@ const stripVariantSuffix = (name = '') =>
     .trim()
     .toLowerCase();
 
+const CATEGORY_HERO_VIDEOS = {
+  'crunchies and fries corner': '/videos/crunchies%20and%20fries%20corner%20-%20menu%20card.mp4',
+  'french fries': '/videos/French%20Fries%20-%20menu%20card.mp4',
+  'gourmet and bespoke foods': '/videos/Gourmet%20and%20Bespoke%20Foods%20-%20menu%20card.mp4',
+  mojito: '/videos/mojito%20-%20menu%20card.mp4',
+  mojitos: '/videos/mojito%20-%20menu%20card.mp4',
+  'mrp items': '/videos/MRP%20items%20-%20menu%20card.mp4',
+  pizza: '/videos/pizza%20-%20menu%20card.mp4',
+  pizzas: '/videos/pizza%20-%20menu%20card.mp4',
+  'planet sodas': '/videos/planet%20sodas%20-%20menu%20card.mp4',
+  popcorn: '/videos/popcorn%20-%20menu%20card.mp4',
+};
+
+const getCategoryHeroVideo = (categoryName = '') => {
+  const normalized = String(categoryName || '')
+    .replace(/&/g, 'and')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  return CATEGORY_HERO_VIDEOS[normalized] || '';
+};
+
 export default function MenuCardBooklet({
   useShellBack = false,
   enableCart = false,
@@ -26,6 +48,11 @@ export default function MenuCardBooklet({
   const [selectedCategory, setSelectedCategory] = useState('');
   const [dietFilter, setDietFilter] = useState('all'); // 'all' | 'veg' | 'non_veg'
   const [mrpSubcategory, setMrpSubcategory] = useState('all'); // 'all' | 'water_bottles' | 'sodas' | 'kulfi'
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    setVideoFailed(false);
+  }, [selectedCategory]);
 
   useEffect(() => {
     const onStepBack = (e) => {
@@ -388,16 +415,32 @@ export default function MenuCardBooklet({
             </button>
           )}
 
-          {/* 1. Top Category Hero Image */}
-          {!isSearching && selectedCategoryCard && (
-            <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-sm">
-              <ProductImage
-                src={selectedCategoryCard.image}
-                alt={selectedCategoryCard.name}
-                category={selectedCategoryCard.name}
-                variant="banner"
-                className="h-full w-full"
-              />
+          {/* 1. Top Category Hero Video / Image */}
+          {!isSearching && selectedCategoryCard && (() => {
+            const heroVideoSrc = getCategoryHeroVideo(selectedCategoryCard.name);
+            return (
+              <div className="relative h-44 sm:h-56 w-full rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-sm">
+                {heroVideoSrc && !videoFailed ? (
+                  <video
+                    key={heroVideoSrc}
+                    src={heroVideoSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onError={() => setVideoFailed(true)}
+                    className="h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <ProductImage
+                    src={selectedCategoryCard.image}
+                    alt={selectedCategoryCard.name}
+                    category={selectedCategoryCard.name}
+                    variant="banner"
+                    className="h-full w-full"
+                  />
+                )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-4 flex items-end justify-between gap-3">
                 <div>
                   <h2 className="text-lg sm:text-2xl font-extrabold text-white leading-tight">
@@ -415,7 +458,8 @@ export default function MenuCardBooklet({
                 </span>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* Search & Veg / Non-Veg Filter Bar */}
           <div className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center gap-3">
