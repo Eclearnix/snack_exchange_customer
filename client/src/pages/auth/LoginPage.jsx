@@ -68,7 +68,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (showLoginForm) return undefined;
-    const timer = setTimeout(() => setShowLoginForm(true), 5000);
+    const timer = setTimeout(() => setShowLoginForm(true), 2000);
     return () => clearTimeout(timer);
   }, [showLoginForm]);
 
