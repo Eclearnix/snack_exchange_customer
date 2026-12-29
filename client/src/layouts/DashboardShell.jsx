@@ -139,7 +139,10 @@ export default function DashboardShell({ title, description, actions = null, chi
 
   useEffect(() => {
     syncPendingOrders();
-    const timer = setInterval(syncPendingOrders, 12000);
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      syncPendingOrders();
+    }, 30000);
     return () => {
       clearInterval(timer);
       if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);

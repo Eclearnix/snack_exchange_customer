@@ -1,4 +1,4 @@
-const CACHE_NAME = 'se-counter-pwa-v8';
+const CACHE_NAME = 'se-counter-pwa-v9';
 
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <html lang="en">
@@ -141,8 +141,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api') || url.pathname.startsWith('/socket.io')) return;
 
-  // Cache-first for static product images, icons, and hashed Vite assets
+  // Cache-first for static product images, videos, icons, and hashed Vite assets
   if (
+    url.pathname.startsWith('/videos/') ||
     url.pathname.startsWith('/images/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/assets/')
