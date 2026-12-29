@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import GoogleIcon from '../../components/common/GoogleIcon';
@@ -147,27 +147,7 @@ export default function LoginPage() {
         </div>
         <div className={styles.promoOverlay} aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={() => {
-            if (window.history.state?.idx > 0) {
-              navigate(-1);
-              return;
-            }
-            navigate('/tv');
-          }}
-          className={styles.backBtn}
-        >
-          <ArrowLeft size={14} />
-          <span>Back</span>
-        </button>
-
-        <div className={styles.liveBadge}>
-          <span className={styles.liveDot} aria-hidden="true" />
-          <span>Live Market</span>
-        </div>
-
-        {/* Centered Transparent Glassmorphic Login Form */}
+        {/* Centered / Left-Aligned Transparent Glassmorphic Login Form */}
         <section className={styles.formPanel} aria-label="Snack Exchange Login">
           <div className={styles.formInner}>
             <div className={styles.brandWrap}>
