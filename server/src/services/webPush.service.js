@@ -1,9 +1,6 @@
-import { createRequire } from 'node:module';
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from 'web-push';
 import PushSubscription from '../models/PushSubscription.js';
 import PushVapidKey from '../models/PushVapidKey.js';
-
-const require = createRequire(import.meta.url);
-const webpush = require('web-push');
 
 let cachedVapidKeys = null;
 
@@ -20,7 +17,7 @@ export const getVapidKeys = async () => {
 
   let doc = await PushVapidKey.findOne({ singletonKey: 'default' }).lean();
   if (!doc) {
-    const generated = webpush.generateVAPIDKeys();
+    const generated = generateVAPIDKeys();
     try {
       doc = await PushVapidKey.create({
         singletonKey: 'default',
@@ -73,7 +70,7 @@ export const sendNewOrderPush = async (order) => {
 
     const { publicKey, privateKey } = await getVapidKeys();
     const subject = process.env.VAPID_SUBJECT || 'mailto:support@snackexchange.in';
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    setVapidDetails(subject, publicKey, privateKey);
 
     const itemCount = (order.items || []).reduce((sum, i) => sum + Number(i.quantity || 1), 0);
     const total = Math.round(Number(order.totalAmount || 0) * 100) / 100;
@@ -89,7 +86,7 @@ export const sendNewOrderPush = async (order) => {
     await Promise.all(
       subscriptions.map(async (sub) => {
         try {
-          await webpush.sendNotification(
+          await sendNotification(
             {
               endpoint: sub.endpoint,
               keys: sub.keys,
