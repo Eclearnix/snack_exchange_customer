@@ -1,4 +1,4 @@
-const CACHE_NAME = 'se-counter-pwa-v5';
+const CACHE_NAME = 'se-counter-pwa-v6';
 
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <html lang="en">
@@ -185,6 +185,29 @@ self.addEventListener('fetch', (event) => {
         return Response.error();
       })
   );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : 'New QR order received.' };
+  }
+
+  const title = payload.title || 'New QR Order';
+  const options = {
+    body: payload.body || 'Tap to view & accept the incoming order.',
+    icon: '/images/snack-exchange-logo.jpg',
+    badge: '/images/snack-exchange-logo.jpg',
+    tag: payload.tag || `qr-order-${Date.now()}`,
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [200, 100, 200],
+    data: { url: payload.url || '/customer/orders-hub' },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (event) => {

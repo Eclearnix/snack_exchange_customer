@@ -45,3 +45,11 @@ export const respondMenuOrderRequest = (id, action) => {
 export const deleteIncomingMenuOrder = (id) => {
   return api.delete(`/menu-orders/${id}`);
 };
+
+export const getVapidPublicKey = () => {
+  return api.get('/menu-orders/push/vapid-public-key');
+};
+
+export const subscribeOrderPush = (subscription) => {
+  return api.post('/menu-orders/push/subscribe', { subscription });
+};

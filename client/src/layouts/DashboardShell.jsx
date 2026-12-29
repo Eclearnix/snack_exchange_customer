@@ -27,9 +27,10 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
 import { useToast } from '../hooks/useToast';
-import { getIncomingMenuOrders } from '../services/order.service';
+import { getIncomingMenuOrders, getVapidPublicKey, subscribeOrderPush } from '../services/order.service';
 import { formatINR } from '../utils/currency';
 import {
+  ensurePushSubscription,
   playNewOrderChime,
   requestSystemNotificationPermission,
   showSystemOrderNotification,
@@ -67,9 +68,13 @@ export default function DashboardShell({ title, description, actions = null, chi
   const bannerTimerRef = useRef(null);
 
   useEffect(() => {
-    const onUnlock = () => {
+    ensurePushSubscription({ getVapidPublicKey, subscribeOrderPush });
+    const onUnlock = async () => {
       unlockNotificationAudio();
-      requestSystemNotificationPermission();
+      const perm = await requestSystemNotificationPermission();
+      if (perm === 'granted') {
+        ensurePushSubscription({ getVapidPublicKey, subscribeOrderPush });
+      }
     };
     window.addEventListener('pointerdown', onUnlock, { passive: true });
     window.addEventListener('keydown', onUnlock, { passive: true });

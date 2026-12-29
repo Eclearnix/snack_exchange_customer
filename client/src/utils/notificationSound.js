@@ -61,14 +61,70 @@ export const playNewOrderChime = () => {
   }
 };
 
-export const requestSystemNotificationPermission = () => {
+export const requestSystemNotificationPermission = async () => {
   try {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'denied';
     if (Notification.permission === 'default') {
-      Notification.requestPermission().catch(() => {});
+      return await Notification.requestPermission().catch(() => 'default');
+    }
+    return Notification.permission;
+  } catch {
+    return 'denied';
+  }
+};
+
+const urlBase64ToUint8Array = (base64String) => {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+};
+
+let pushSyncStarted = false;
+
+export const ensurePushSubscription = async ({ getVapidPublicKey, subscribeOrderPush }) => {
+  try {
+    if (
+      pushSyncStarted ||
+      typeof window === 'undefined' ||
+      !('Notification' in window) ||
+      !('serviceWorker' in navigator) ||
+      !('PushManager' in window)
+    ) {
+      return;
+    }
+    if (Notification.permission !== 'granted') return;
+
+    pushSyncStarted = true;
+    const reg = await navigator.serviceWorker.ready;
+    if (!reg?.pushManager) {
+      pushSyncStarted = false;
+      return;
+    }
+
+    const res = await getVapidPublicKey();
+    const publicKey = res?.data?.publicKey;
+    if (!publicKey) {
+      pushSyncStarted = false;
+      return;
+    }
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+    }
+    if (sub) {
+      await subscribeOrderPush(sub.toJSON());
     }
   } catch {
-    // ignore permission errors
+    pushSyncStarted = false;
   }
 };
 

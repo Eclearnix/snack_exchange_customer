@@ -6,6 +6,12 @@ import MenuOrderRequest from '../models/MenuOrderRequest.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { emitMenuOrderCreated, emitMenuOrderDeleted, emitMenuOrderUpdated } from '../sockets/socket.js';
+import {
+  getVapidKeys,
+  removePushSubscription,
+  savePushSubscription,
+  sendNewOrderPush,
+} from '../services/webPush.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -83,6 +89,7 @@ router.post('/', validateBody(createMenuOrderSchema), async (req, res, next) => 
 
     const plain = created.toJSON();
     emitMenuOrderCreated(plain);
+    await sendNewOrderPush(plain);
 
     return sendSuccess(res, {
       statusCode: 201,
@@ -93,6 +100,68 @@ router.post('/', validateBody(createMenuOrderSchema), async (req, res, next) => 
     return next(error);
   }
 });
+
+// Counter / Owner: Get VAPID public key for background Web Push notifications
+router.get(
+  '/push/vapid-public-key',
+  authenticate,
+  authorizeRoles('customer', 'owner', 'admin'),
+  async (req, res, next) => {
+    try {
+      const { publicKey } = await getVapidKeys();
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'VAPID public key retrieved',
+        data: { publicKey },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+// Counter / Owner: Save browser PushSubscription for closed-app notifications
+router.post(
+  '/push/subscribe',
+  authenticate,
+  authorizeRoles('customer', 'owner', 'admin'),
+  async (req, res, next) => {
+    try {
+      const saved = await savePushSubscription({
+        userId: req.user?.userId,
+        role: req.user?.role,
+        subscription: req.body?.subscription,
+        userAgent: req.headers['user-agent'] || '',
+      });
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'Push subscription saved',
+        data: { subscribed: Boolean(saved) },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+// Counter / Owner: Remove browser PushSubscription
+router.post(
+  '/push/unsubscribe',
+  authenticate,
+  authorizeRoles('customer', 'owner', 'admin'),
+  async (req, res, next) => {
+    try {
+      await removePushSubscription(req.body?.endpoint);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'Push subscription removed',
+        data: { unsubscribed: true },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
 
 // Public: Customer checks live status of their submitted order request
 router.get('/:id/status', async (req, res, next) => {
