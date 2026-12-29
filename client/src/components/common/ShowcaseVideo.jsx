@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const SHOWCASE_VIDEO_SRC = '/videos/snack%20Exchange%20-%20Admin%203.mp4';
+const SHOWCASE_VIDEO_SRC = '/videos/snack%20Exchange%20-%20Admin%203.mp4?v=3';
 
 /**
  * Plays the auth showcase video reliably once per page load/refresh.
@@ -33,6 +33,7 @@ export default function ShowcaseVideo({ className = '' }) {
     endedRef.current = false;
     video.defaultMuted = true;
     video.muted = true;
+    video.load();
     if (video.readyState >= 2) {
       video.currentTime = 0;
       tryPlayOnce();
@@ -56,6 +57,8 @@ export default function ShowcaseVideo({ className = '' }) {
       onCanPlay={tryPlayOnce}
       className={className}
       aria-label="Snack Exchange beverage market showcase video"
-    />
+    >
+      <source src={SHOWCASE_VIDEO_SRC} type="video/mp4" />
+    </video>
   );
 }
