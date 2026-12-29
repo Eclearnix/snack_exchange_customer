@@ -252,19 +252,21 @@ export const addStock = async ({
 
   await syncPriceAfterStockChange(productId, userId);
 
-  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  const costNum = Math.round(Math.max(0, Number(payload.purchaseCost || 0)) * 100) / 100;
   if (costNum > 0) {
+    const parsedCostExpiry = payload.expiryDate ? new Date(payload.expiryDate) : null;
     await PurchaseEntry.create({
       itemType: 'product',
       itemId: product._id,
       itemName: product.name,
-      quantity,
+      quantity: Number(payload.quantity ?? payload.availableStock ?? 0),
       unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
-      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
+      expiryDate:
+        parsedCostExpiry && !Number.isNaN(parsedCostExpiry.getTime()) ? parsedCostExpiry : null,
+      note: payload.reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
-      purchasedByName: userName || '',
+      purchasedByName: '',
     });
   }
 
@@ -337,19 +339,21 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
     await syncPriceAfterStockChange(productId, userId);
 
-  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  const costNum = Math.round(Math.max(0, Number(payload.purchaseCost || 0)) * 100) / 100;
   if (costNum > 0) {
+    const parsedCostExpiry = payload.expiryDate ? new Date(payload.expiryDate) : null;
     await PurchaseEntry.create({
       itemType: 'product',
       itemId: product._id,
       itemName: product.name,
-      quantity,
+      quantity: Number(payload.quantity ?? payload.availableStock ?? 0),
       unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
-      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
+      expiryDate:
+        parsedCostExpiry && !Number.isNaN(parsedCostExpiry.getTime()) ? parsedCostExpiry : null,
+      note: payload.reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
-      purchasedByName: userName || '',
+      purchasedByName: '',
     });
   }
 
@@ -476,19 +480,21 @@ export const updateInventory = async (productId, payload, userId = null) => {
 
   await syncPriceAfterStockChange(productId, userId);
 
-  const costNum = Math.round(Math.max(0, Number(purchaseCost || 0)) * 100) / 100;
+  const costNum = Math.round(Math.max(0, Number(payload.purchaseCost || 0)) * 100) / 100;
   if (costNum > 0) {
+    const parsedCostExpiry = payload.expiryDate ? new Date(payload.expiryDate) : null;
     await PurchaseEntry.create({
       itemType: 'product',
       itemId: product._id,
       itemName: product.name,
-      quantity,
+      quantity: Number(payload.quantity ?? payload.availableStock ?? 0),
       unit: isSodaTank ? 'bottles' : 'pcs',
       purchaseCost: costNum,
-      expiryDate: parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : null,
-      note: reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
+      expiryDate:
+        parsedCostExpiry && !Number.isNaN(parsedCostExpiry.getTime()) ? parsedCostExpiry : null,
+      note: payload.reason || (isSodaTank ? 'Soda bottle purchase' : 'Product stock purchase'),
       purchasedBy: userId || null,
-      purchasedByName: userName || '',
+      purchasedByName: '',
     });
   }
 
