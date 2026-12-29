@@ -56,8 +56,14 @@ export default function LoginPage() {
   const { showError, showSuccess } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const isMobileOrPwa =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(max-width: 640px)')?.matches ||
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.navigator?.standalone === true);
+
   const [showLoginForm, setShowLoginForm] = useState(
-    Boolean(location.state?.registeredEmail || location.state?.skipShowcase)
+    Boolean(isMobileOrPwa || location.state?.registeredEmail || location.state?.skipShowcase)
   );
 
   useEffect(() => {
