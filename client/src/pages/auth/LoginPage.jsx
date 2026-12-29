@@ -141,62 +141,34 @@ export default function LoginPage() {
   return (
     <div className={styles.pageWrapper}>
       <div className={`${styles.loginCard} ${showLoginForm ? '' : styles.loginCardIntro}`}>
-        {/* Left Panel: Full-Background Video Visual Side */}
-        <section className={styles.promoPanel} aria-label="Snack Exchange Beverage Showcase">
-          <div className={styles.showcaseWrap}>
-            <ShowcaseVideo className={styles.showcaseImage} />
-          </div>
-          <div className={styles.promoOverlay} aria-hidden="true" />
+        {/* Full-Screen Background Video */}
+        <div className={styles.showcaseWrap} aria-hidden="true">
+          <ShowcaseVideo className={styles.showcaseImage} />
+        </div>
+        <div className={styles.promoOverlay} aria-hidden="true" />
 
-          <div className={styles.promoContent}>
-            <h2 className={styles.promoHeading}>
-              Trade Beverages.
-              <br />
-              Grow Your Portfolio.
-            </h2>
-            <p className={styles.promoSubtitle}>
-              Explore the beverage market, buy and sell shares in real-time.
-            </p>
-            <div className={styles.promoDivider} />
-          </div>
-        </section>
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.state?.idx > 0) {
+              navigate(-1);
+              return;
+            }
+            navigate('/tv');
+          }}
+          className={styles.backBtn}
+        >
+          <ArrowLeft size={14} />
+          <span>Back</span>
+        </button>
 
-        {/* Right Panel: Form Side */}
-        <section className={styles.formPanel}>
-          <svg
-            className={styles.panelCurve}
-            viewBox="0 0 48 540"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M48 0C16 110 6 210 18 320C28 410 38 480 48 540H48V0Z"
-              fill="#FFFFFF"
-            />
-          </svg>
+        <div className={styles.liveBadge}>
+          <span className={styles.liveDot} aria-hidden="true" />
+          <span>Live Market</span>
+        </div>
 
-          <div className={styles.bottomCornerDecor} aria-hidden="true" />
-
-          <button
-            type="button"
-            onClick={() => {
-              if (window.history.state?.idx > 0) {
-                navigate(-1);
-                return;
-              }
-              navigate('/tv');
-            }}
-            className={styles.backBtn}
-          >
-            <ArrowLeft size={14} className="text-[#047857]" />
-            <span>Back</span>
-          </button>
-
-          <div className={styles.liveBadge}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            <span>Live Market</span>
-          </div>
-
+        {/* Centered Transparent Glassmorphic Login Form */}
+        <section className={styles.formPanel} aria-label="Snack Exchange Login">
           <div className={styles.formInner}>
             <div className={styles.brandWrap}>
               <div className={styles.brandRow}>
