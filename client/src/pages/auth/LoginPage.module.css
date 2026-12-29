@@ -18,8 +18,8 @@
   min-height: 100dvh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 68px 16px 28px;
+  justify-content: flex-start;
+  padding: 68px 24px 28px 64px;
   overflow: hidden;
 }
 
@@ -423,6 +423,7 @@
 
 @media (max-width: 640px) {
   .loginCard {
+    justify-content: center;
     padding: 64px 14px 24px;
   }
 
