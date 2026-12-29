@@ -1,4 +1,4 @@
-const CACHE_NAME = 'se-counter-pwa-v7';
+const CACHE_NAME = 'se-counter-pwa-v8';
 
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <html lang="en">

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const SHOWCASE_VIDEO_SRC = '/videos/snack%20Exchange%20-%20Admin%203.mp4?v=3';
+const SHOWCASE_VIDEO_SRC = '/videos/snack%20Exchange%20-%20Admin%203.mp4?v=4';
 
 /**
  * Plays the auth showcase video reliably once per page load/refresh.
